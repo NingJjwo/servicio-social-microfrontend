@@ -7,6 +7,11 @@ export const routes: Routes = [
       import('./components/home/home.component').then((m) => m.HomeComponent),
   },
   {
+    path: 'login',
+    loadComponent: () =>
+      import('feature-auth').then((m) => m.LoginPageComponent),
+  },
+  {
     path: '**',
     redirectTo: '',
   },

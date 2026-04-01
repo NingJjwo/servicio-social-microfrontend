@@ -63,7 +63,8 @@ export class HomeComponent {
   constructor(private readonly router: Router) { }
 
   navigate(route: string): void {
-    this.router.navigate([route]);
+    const roleId = route.replace(/^\/+/, '');
+    this.router.navigate(['/login'], { queryParams: { role: roleId } });
   }
 
   setHovered(cardId: string | null): void {
