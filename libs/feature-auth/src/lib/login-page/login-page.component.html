@@ -36,12 +36,6 @@
       class="bg-white/10 backdrop-blur-[28px] border border-white/20 rounded-[1.5rem] pt-14 px-10 pb-12 shadow-[0_10px_40px_rgba(0,0,0,0.15)] w-full block">
       <div class="flex flex-col gap-6 w-full">
 
-        @if (roleContext()) {
-        <div class="text-center text-[#a5f3fc]/90 text-sm font-semibold tracking-wider uppercase mb-1">
-          Plataforma: {{ roleContext() }}
-        </div>
-        }
-
         <div class="flex flex-col gap-2">
           <label for="username" class="text-white/80 text-sm font-medium pl-1">Usuario</label>
           <input id="username" type="text" pInputText [ngModel]="email()" (ngModelChange)="email.set($event)"
