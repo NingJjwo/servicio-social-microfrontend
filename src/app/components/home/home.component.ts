@@ -4,7 +4,7 @@ import { Router } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
 import { RippleModule } from 'primeng/ripple';
 
-import { RoleCard } from '@core/models/role-card.model';
+import { RoleCard } from '@models/role-card.model';
 
 export const ROLE_CARDS: RoleCard[] = [
   {
