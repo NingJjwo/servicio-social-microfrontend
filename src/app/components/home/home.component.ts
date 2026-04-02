@@ -43,6 +43,7 @@ export const ROLE_CARDS: RoleCard[] = [
 ];
 export const PAGE_CONTENT = {
   appName: 'ServiSocial',
+  logoUrl: 'full-logo.png',
   tagline: 'Gestiona el servicio social con',
   taglineEmphasis: 'propósito',
   enterButton: 'Ingresar',

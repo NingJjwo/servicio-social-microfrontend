@@ -3,23 +3,8 @@
   <header class="flex flex-col items-center gap-3 mb-16 text-center mt-8">
 
     <div class="flex flex-row items-center justify-center gap-4">
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 70" class="w-24 h-24 drop-shadow-md"
-        aria-label="ServiSocial logo">
-        <path d="M10 52 Q40 44 70 52 L70 68 Q40 60 10 68 Z" fill="white" opacity="0.95" />
-        <path d="M40 44 L40 68" stroke="#0d1b4b" stroke-width="1.5" opacity="0.5" />
-        <path d="M16 55 Q28 51 38 53" stroke="#0d1b4b" stroke-width="1" fill="none" opacity="0.4" />
-        <path d="M42 53 Q52 51 64 55" stroke="#0d1b4b" stroke-width="1" fill="none" opacity="0.4" />
-        <circle cx="40" cy="22" r="6" fill="white" />
-        <path d="M30 40 Q40 32 50 40" fill="white" />
-        <circle cx="22" cy="26" r="5" fill="white" opacity="0.85" />
-        <path d="M13 42 Q22 35 31 42" fill="white" opacity="0.85" />
-        <circle cx="58" cy="26" r="5" fill="white" opacity="0.85" />
-        <path d="M49 42 Q58 35 67 42" fill="white" opacity="0.85" />
-      </svg>
-
-      <h1 class="text-6xl font-extrabold text-white tracking-tight leading-none" style="letter-spacing: -0.02em;">
-        {{ content().appName }}
-      </h1>
+      <img [src]="content().logoUrl" [alt]="content().appName" class="h-32 drop-shadow-md"
+        aria-label="ServiSocial logo" />
     </div>
 
     <p class="text-2xl text-blue-50/95 font-medium tracking-wide mt-2">
