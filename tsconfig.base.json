@@ -9,7 +9,10 @@
     "baseUrl": ".",
     "paths": {
       "shared-ui": ["libs/shared-ui/src/index.ts"],
-      "feature-auth": ["libs/feature-auth/src/index.ts"]
+      "feature-auth": ["libs/feature-auth/src/index.ts"],
+      "@env/*": ["src/environments/*"],
+      "@core/*": ["src/app/core/*"],
+      "@components/*": ["src/app/components/*"]
     }
   }
 }
