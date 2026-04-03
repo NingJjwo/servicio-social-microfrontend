@@ -7,6 +7,7 @@ import { InputTextModule } from 'primeng/inputtext';
 import { PasswordModule } from 'primeng/password';
 import { ButtonModule } from 'primeng/button';
 import { RippleModule } from 'primeng/ripple';
+import { firstValueFrom } from 'rxjs';
 import { AuthService } from '../services/auth.service';
 
 @Component({
@@ -36,22 +37,21 @@ export class LoginPageComponent {
   private readonly params = toSignal(this.route.queryParams);
   protected readonly roleContext = computed(() => this.params()?.['role'] || null);
 
-  onSubmit(): void {
+  async onSubmit(): Promise<void> {
     if (!this.email() || !this.password()) return;
     this.loading.set(true);
     this.errorMessage.set(null);
 
-    this.authService.login(this.email(), this.password()).subscribe({
-      next: () => {
-        this.loading.set(false);
-        const targetRole = this.roleContext() || 'estudiante';
-        this.router.navigate(['/', targetRole]);
-      },
-      error: (err) => {
-        this.loading.set(false);
-        this.errorMessage.set('Credenciales incorrectas o error en autenticación.');
-        console.error('Login error', err);
-      }
-    });
+    try {
+      await firstValueFrom(this.authService.login(this.email(), this.password()));
+      
+      this.loading.set(false);
+      const targetRole = this.roleContext() || 'estudiante';
+      this.router.navigate(['/', targetRole]);
+    } catch (err) {
+      this.loading.set(false);
+      this.errorMessage.set('Credenciales incorrectas o error en autenticación.');
+      console.error('Login error', err);
+    }
   }
 }
