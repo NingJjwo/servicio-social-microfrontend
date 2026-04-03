@@ -5,6 +5,7 @@ import { KeycloakTokenResponse, JwtPayload } from '../models/auth.model';
 import { tap, catchError } from 'rxjs/operators';
 import { throwError, Observable } from 'rxjs';
 import { Router } from '@angular/router';
+import { jwtDecode } from 'jwt-decode';
 
 @Injectable({
   providedIn: 'root'
@@ -87,12 +88,7 @@ export class AuthService {
 
   private decodeToken(token: string): JwtPayload | null {
     try {
-      const parts = token.split('.');
-      if (parts.length !== 3) return null;
-      const decodedInfo = decodeURIComponent(atob(parts[1]).split('').map(function(c) {
-          return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
-      }).join(''));
-      return JSON.parse(decodedInfo);
+      return jwtDecode<JwtPayload>(token);
     } catch (e) {
       console.error('Error decoding JWT', e);
       return null;
