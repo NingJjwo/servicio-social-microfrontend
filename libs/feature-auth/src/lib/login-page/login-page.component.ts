@@ -37,6 +37,9 @@ export class LoginPageComponent {
   private readonly params = toSignal(this.route.queryParams);
   protected readonly roleContext = computed(() => this.params()?.['role'] || null);
 
+  protected readonly logoUrl = signal('full-logo.png');
+  protected readonly appName = signal('ServiSocial');
+
   async onSubmit(): Promise<void> {
     if (!this.email() || !this.password()) return;
     this.loading.set(true);
