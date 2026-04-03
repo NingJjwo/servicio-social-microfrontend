@@ -1,4 +1,5 @@
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, signal, inject, computed } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -22,26 +23,18 @@ import { AuthService } from '../services/auth.service';
   templateUrl: './login-page.component.html',
   styleUrl: './login-page.component.scss',
 })
-export class LoginPageComponent implements OnInit {
-  protected loading = signal(false);
-  protected email = signal('');
-  protected password = signal('');
-  protected roleContext = signal<string | null>(null);
-  protected errorMessage = signal<string | null>(null);
+export class LoginPageComponent {
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly authService = inject(AuthService);
 
-  constructor(
-    private route: ActivatedRoute,
-    private router: Router,
-    private authService: AuthService
-  ) { }
+  protected readonly loading = signal(false);
+  protected readonly email = signal('');
+  protected readonly password = signal('');
+  protected readonly errorMessage = signal<string | null>(null);
 
-  ngOnInit(): void {
-    this.route.queryParams.subscribe((params) => {
-      if (params['role']) {
-        this.roleContext.set(params['role']);
-      }
-    });
-  }
+  private readonly params = toSignal(this.route.queryParams);
+  protected readonly roleContext = computed(() => this.params()?.['role'] || null);
 
   onSubmit(): void {
     if (!this.email() || !this.password()) return;

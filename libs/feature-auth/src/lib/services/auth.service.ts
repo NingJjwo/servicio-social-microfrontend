@@ -1,4 +1,4 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, signal, inject } from '@angular/core';
 import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { environment } from '@env/environment';
 import { KeycloakTokenResponse, JwtPayload } from '../models/auth.model';
@@ -10,11 +10,14 @@ import { Router } from '@angular/router';
   providedIn: 'root'
 })
 export class AuthService {
+  private readonly http = inject(HttpClient);
+  private readonly router = inject(Router);
   private readonly TOKEN_KEY = 'auth_token';
   
-  currentUser = signal<JwtPayload | null>(null);
+  private readonly _currentUser = signal<JwtPayload | null>(null);
+  readonly currentUser = this._currentUser.asReadonly();
 
-  constructor(private http: HttpClient, private router: Router) {
+  constructor() {
     this.loadToken();
   }
 
@@ -43,7 +46,7 @@ export class AuthService {
 
   logout(): void {
     localStorage.removeItem(this.TOKEN_KEY);
-    this.currentUser.set(null);
+    this._currentUser.set(null);
     this.router.navigate(['/']);
   }
 
@@ -71,14 +74,14 @@ export class AuthService {
   private storeToken(token: string): void {
     localStorage.setItem(this.TOKEN_KEY, token);
     const payload = this.decodeToken(token);
-    this.currentUser.set(payload);
+    this._currentUser.set(payload);
   }
 
   private loadToken(): void {
     const token = this.getToken();
     if (token) {
       const payload = this.decodeToken(token);
-      this.currentUser.set(payload);
+      this._currentUser.set(payload);
     }
   }
 
