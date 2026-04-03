@@ -14,9 +14,9 @@ export const ROLE_CARDS: RoleCard[] = [
       'Gestionar todos los procesos del servicio social, supervisando estudiantes y generando reportes institucionales',
     route: '/coordinador',
     iconClass: 'pi pi-chart-bar',
-    iconBg: 'bg-purple-700',
-    buttonClass: 'bg-purple-900 hover:bg-purple-800',
-    badgeClass: 'text-purple-300',
+    iconBg: 'bg-[var(--p-primary-coordinador-700)]',
+    buttonClass: 'bg-[var(--p-primary-coordinador-900)] hover:bg-[var(--p-primary-coordinador-800)]',
+    badgeClass: 'text-[var(--p-primary-coordinador-300)]',
   },
   {
     id: 'estudiante',
@@ -25,9 +25,9 @@ export const ROLE_CARDS: RoleCard[] = [
       'Inscríbete, explora entidades, registra tus horas y obtén tu certificado de cumplimiento',
     route: '/estudiante',
     iconClass: 'pi pi-book',
-    iconBg: 'bg-blue-500',
-    buttonClass: 'bg-blue-600 hover:bg-blue-500',
-    badgeClass: 'text-blue-300',
+    iconBg: 'bg-[var(--p-primary-estudiante-500)]',
+    buttonClass: 'bg-[var(--p-primary-estudiante-600)] hover:bg-[var(--p-primary-estudiante-500)]',
+    badgeClass: 'text-[var(--p-primary-estudiante-300)]',
   },
   {
     id: 'entidad',
@@ -36,9 +36,9 @@ export const ROLE_CARDS: RoleCard[] = [
       'Publicar cupos disponibles, validar las horas de servicio y evaluar el desempeño de los estudiantes',
     route: '/entidad',
     iconClass: 'pi pi-briefcase',
-    iconBg: 'bg-teal-600',
-    buttonClass: 'bg-teal-700 hover:bg-teal-600',
-    badgeClass: 'text-teal-300',
+    iconBg: 'bg-[var(--p-primary-entidad-600)]',
+    buttonClass: 'bg-[var(--p-primary-entidad-700)] hover:bg-[var(--p-primary-entidad-600)]',
+    badgeClass: 'text-[var(--p-primary-entidad-300)]',
   },
 ];
 export const PAGE_CONTENT = {
