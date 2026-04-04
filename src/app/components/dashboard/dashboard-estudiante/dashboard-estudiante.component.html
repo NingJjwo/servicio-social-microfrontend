@@ -98,7 +98,7 @@
 
           <div class="flex items-center gap-1.5 mt-4">
             <div class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></div>
-            <span class="text-emerald-300 text-xs font-semibold">En curso · Etapa 3 activa</span>
+            <span class="text-emerald-300 text-xs font-semibold">En curso · Etapa {{ etapaActual() }} activa</span>
           </div>
         </div>
 
@@ -134,7 +134,7 @@
             <h2 class="text-sm font-bold text-slate-800">Mis etapas del proceso</h2>
           </div>
           <span
-            class="text-[10px] font-bold text-[var(--p-primary-estudiante-600)] bg-[var(--p-primary-estudiante-50)] px-2 py-0.5 rounded-full border border-[var(--p-primary-estudiante-100)]">3
+            class="text-[10px] font-bold text-[var(--p-primary-estudiante-600)] bg-[var(--p-primary-estudiante-50)] px-2 py-0.5 rounded-full border border-[var(--p-primary-estudiante-100)]">{{ etapaActual() }}
             / 4</span>
         </div>
 

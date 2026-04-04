@@ -2,7 +2,9 @@ import { Component, signal, computed, OnInit, inject } from '@angular/core';
 import { CommonModule, DecimalPipe } from '@angular/common';
 import { AuthService } from 'feature-auth';
 import { UsuarioService } from '../../../core/services/usuario.service';
+import { PostulacionService } from '../../../core/services/postulacion.service';
 import { Usuario } from '../../../core/models/usuario.model';
+import { Postulacion } from '../../../core/models/postulacion.model';
 import { ButtonModule } from 'primeng/button';
 import { ProgressBarModule } from 'primeng/progressbar';
 import { TagModule } from 'primeng/tag';
@@ -63,6 +65,7 @@ export interface StatProgreso {
 export class DashboardEstudianteComponent implements OnInit {
   private readonly authService = inject(AuthService);
   private readonly usuarioService = inject(UsuarioService);
+  private readonly postulacionService = inject(PostulacionService);
 
   readonly usuario = signal<Usuario | null>(null);
 
@@ -79,7 +82,18 @@ export class DashboardEstudianteComponent implements OnInit {
   readonly horasCompletadas = signal(70);
   readonly horasTotales = signal(80);
   readonly porcentajeCompletado = signal(90);
-  readonly etapaActual = signal(3);
+  readonly etapaActual = computed(() => {
+    const ets = this.etapas();
+    const indexActiva = ets.findIndex((e) => e.estado === 'activa');
+    if (indexActiva !== -1) return indexActiva + 1;
+    const indexUltimaCompletada = ets
+      .map((e) => e.estado)
+      .lastIndexOf('completada');
+    if (indexUltimaCompletada !== -1) {
+      return Math.min(indexUltimaCompletada + 2, ets.length);
+    }
+    return 1;
+  });
   readonly calificacion = signal(4.5);
   readonly horasRestantes = signal(10);
   readonly notificacionesPendientes = signal(2);
@@ -88,48 +102,128 @@ export class DashboardEstudianteComponent implements OnInit {
     () => (this.horasCompletadas() / this.horasTotales()) * 100
   );
 
-  readonly statsProgreso = signal<StatProgreso[]>([
-    { icon: 'pi pi-chart-pie', value: '90%', label: 'Completado' },
-    { icon: 'pi pi-map', value: '3', label: 'Etapa actual' },
-    { icon: 'pi pi-star-fill', value: '4.5', label: 'Calificación' },
-    { icon: 'pi pi-clock', value: '10h', label: 'Horas restantes' },
+  readonly statsProgreso = computed<StatProgreso[]>(() => [
+    {
+      icon: 'pi pi-chart-pie',
+      value: `${this.porcentajeCompletado()}%`,
+      label: 'Completado',
+    },
+    {
+      icon: 'pi pi-map',
+      value: `${this.etapaActual()}`,
+      label: 'Etapa actual',
+    },
+    { icon: 'pi pi-star-fill', value: `${this.calificacion()}`, label: 'Calificación' },
+    {
+      icon: 'pi pi-clock',
+      value: `${this.horasRestantes()}h`,
+      label: 'Horas restantes',
+    },
   ]);
 
   ngOnInit(): void {
     const tokenPayload = this.authService.currentUser();
-    console.log('Token decodificado:', tokenPayload);
-    
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const ssId = (tokenPayload as any)?.['ss-id'];
-    
+
     if (ssId) {
       this.usuarioService.getUsuario(ssId).subscribe({
         next: (usr: Usuario) => {
           this.usuario.set(usr);
+          this.cargarPostulaciones(ssId);
         },
         error: (err: any) => console.error('Error fetching usuario:', err)
       });
     }
   }
 
+  private cargarPostulaciones(idEstudiante: string): void {
+    this.postulacionService.getByEstudiante(idEstudiante).subscribe({
+      next: (postulaciones: Postulacion[]) => {
+        this.actualizarEtapas(postulaciones);
+      },
+      error: (err: any) => console.error('Error fetching postulaciones:', err)
+    });
+  }
+
+  private actualizarEtapas(postulaciones: Postulacion[]): void {
+    const defaultEtapas = [...this.etapas()];
+    const postulacionAceptada = postulaciones.find(p => p.estado === true);
+
+    // Fase 1: Inscripción y documentos
+    if (postulaciones.length === 0) {
+      defaultEtapas[0] = {
+        ...defaultEtapas[0],
+        subtitulo: 'Debes realizar la postulacion a una oferta de servicio social',
+        estado: 'activa' // Cambiado de pendiente a activa para resaltar la acción requerida
+      };
+    } else if (postulacionAceptada) {
+      const fecha = postulacionAceptada.fechaAceptado
+        ? new Date(postulacionAceptada.fechaAceptado).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' })
+        : 'Pendiente';
+      defaultEtapas[0] = {
+        ...defaultEtapas[0],
+        subtitulo: `Completado · ${fecha}`,
+        estado: 'completada'
+      };
+    } else {
+      defaultEtapas[0] = {
+        ...defaultEtapas[0],
+        subtitulo: 'esperando aceptacion de tu postulacion',
+        estado: 'activa'
+      };
+    }
+
+    // Fase 2: Asignación de entidad
+    if (defaultEtapas[0].estado === 'completada' && postulacionAceptada) {
+      defaultEtapas[1] = {
+        ...defaultEtapas[1],
+        subtitulo: postulacionAceptada.idOfertaEntSs,
+        estado: 'completada'
+      };
+    } else if (defaultEtapas[0].estado === 'activa') {
+      defaultEtapas[1] = {
+        ...defaultEtapas[1],
+        subtitulo: 'pendiente',
+        estado: 'pendiente'
+      };
+    }
+
+    // Fase 3: Cumplimiento de horas (Solo resaltar si las anteriores están completas)
+    if (defaultEtapas[1].estado === 'completada') {
+      defaultEtapas[2] = {
+        ...defaultEtapas[2],
+        subtitulo: '70/80h · En curso', // Mantenemos el mock por ahora
+        estado: 'activa'
+      };
+    } else {
+      defaultEtapas[2] = {
+        ...defaultEtapas[2],
+        subtitulo: 'pendiente',
+        estado: 'pendiente'
+      };
+    }
+
+    this.etapas.set(defaultEtapas);
+  }
+
   readonly etapas = signal<Etapa[]>([
     {
       numero: 1,
       titulo: 'Inscripción y documentos',
-      subtitulo: 'Completado · 10 Feb 2026',
-      estado: 'completada',
+      subtitulo: 'Pendiente',
+      estado: 'pendiente',
     },
     {
       numero: 2,
       titulo: 'Asignación de entidad',
-      subtitulo: 'Policía de infancia',
-      estado: 'completada',
+      subtitulo: 'Pendiente',
+      estado: 'pendiente',
     },
     {
       numero: 3,
       titulo: 'Cumplimiento de horas',
-      subtitulo: '70/80h · En curso',
-      estado: 'activa',
+      subtitulo: 'Pendiente',
+      estado: 'pendiente',
     },
     {
       numero: 4,
