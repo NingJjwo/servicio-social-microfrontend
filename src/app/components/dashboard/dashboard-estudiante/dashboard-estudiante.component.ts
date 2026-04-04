@@ -1,10 +1,10 @@
 import { Component, signal, computed, OnInit, inject } from '@angular/core';
 import { CommonModule, DecimalPipe } from '@angular/common';
 import { AuthService } from 'feature-auth';
-import { UsuarioService } from '../../../core/services/usuario.service';
-import { PostulacionService } from '../../../core/services/postulacion.service';
-import { Usuario } from '../../../core/models/usuario.model';
-import { Postulacion } from '../../../core/models/postulacion.model';
+import { UsuarioService } from '@services/usuario.service';
+import { PostulacionService } from '@services/postulacion.service';
+import { Usuario } from '@models/usuario.model';
+import { Postulacion } from '@models/postulacion.model';
 import { ButtonModule } from 'primeng/button';
 import { ProgressBarModule } from 'primeng/progressbar';
 import { TagModule } from 'primeng/tag';
@@ -82,6 +82,8 @@ export class DashboardEstudianteComponent implements OnInit {
   readonly horasCompletadas = signal(70);
   readonly horasTotales = signal(80);
   readonly porcentajeCompletado = signal(90);
+  readonly postulaciones = signal<Postulacion[]>([]);
+
   readonly etapaActual = computed(() => {
     const ets = this.etapas();
     const indexActiva = ets.findIndex((e) => e.estado === 'activa');
@@ -139,99 +141,82 @@ export class DashboardEstudianteComponent implements OnInit {
   private cargarPostulaciones(idEstudiante: string): void {
     this.postulacionService.getByEstudiante(idEstudiante).subscribe({
       next: (postulaciones: Postulacion[]) => {
-        this.actualizarEtapas(postulaciones);
+        this.postulaciones.set(postulaciones);
       },
       error: (err: any) => console.error('Error fetching postulaciones:', err)
     });
   }
 
-  private actualizarEtapas(postulaciones: Postulacion[]): void {
-    const defaultEtapas = [...this.etapas()];
-    const postulacionAceptada = postulaciones.find(p => p.estado === true);
+  readonly etapas = computed<Etapa[]>(() => {
+    const data = this.postulaciones();
+    const ets: Etapa[] = [
+      {
+        numero: 1,
+        titulo: 'Inscripción y documentos',
+        subtitulo: 'Pendiente',
+        estado: 'pendiente',
+      },
+      {
+        numero: 2,
+        titulo: 'Asignación de entidad',
+        subtitulo: 'Pendiente',
+        estado: 'pendiente',
+      },
+      {
+        numero: 3,
+        titulo: 'Cumplimiento de horas',
+        subtitulo: 'Pendiente',
+        estado: 'pendiente',
+      },
+      {
+        numero: 4,
+        titulo: 'Evaluación por entidad',
+        subtitulo: 'Pendiente',
+        estado: 'pendiente',
+      },
+    ];
+
+    const postulacionAceptada = data.find((p) => p.estado === true);
 
     // Fase 1: Inscripción y documentos
-    if (postulaciones.length === 0) {
-      defaultEtapas[0] = {
-        ...defaultEtapas[0],
-        subtitulo: 'Debes realizar la postulacion a una oferta de servicio social',
-        estado: 'activa' // Cambiado de pendiente a activa para resaltar la acción requerida
-      };
+    if (data.length === 0) {
+      ets[0].subtitulo = 'Debes realizar la postulacion a una oferta de servicio social';
+      ets[0].estado = 'activa';
     } else if (postulacionAceptada) {
       const fecha = postulacionAceptada.fechaAceptado
-        ? new Date(postulacionAceptada.fechaAceptado).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' })
+        ? new Date(postulacionAceptada.fechaAceptado).toLocaleDateString('es-ES', {
+          day: 'numeric',
+          month: 'short',
+          year: 'numeric',
+        })
         : 'Pendiente';
-      defaultEtapas[0] = {
-        ...defaultEtapas[0],
-        subtitulo: `Completado · ${fecha}`,
-        estado: 'completada'
-      };
+      ets[0].subtitulo = `Completado · ${fecha}`;
+      ets[0].estado = 'completada';
     } else {
-      defaultEtapas[0] = {
-        ...defaultEtapas[0],
-        subtitulo: 'esperando aceptacion de tu postulacion',
-        estado: 'activa'
-      };
+      ets[0].subtitulo = 'esperando aceptacion de tu postulacion';
+      ets[0].estado = 'activa';
     }
 
     // Fase 2: Asignación de entidad
-    if (defaultEtapas[0].estado === 'completada' && postulacionAceptada) {
-      defaultEtapas[1] = {
-        ...defaultEtapas[1],
-        subtitulo: postulacionAceptada.idOfertaEntSs,
-        estado: 'completada'
-      };
-    } else if (defaultEtapas[0].estado === 'activa') {
-      defaultEtapas[1] = {
-        ...defaultEtapas[1],
-        subtitulo: 'pendiente',
-        estado: 'pendiente'
-      };
+    if (ets[0].estado === 'completada' && postulacionAceptada) {
+      ets[1].subtitulo = postulacionAceptada.nombreOferta;
+      ets[1].estado = 'completada';
+    } else if (ets[0].estado === 'activa') {
+      ets[1].subtitulo = 'pendiente';
+      ets[1].estado = 'pendiente';
     }
 
-    // Fase 3: Cumplimiento de horas (Solo resaltar si las anteriores están completas)
-    if (defaultEtapas[1].estado === 'completada') {
-      defaultEtapas[2] = {
-        ...defaultEtapas[2],
-        subtitulo: '70/80h · En curso', // Mantenemos el mock por ahora
-        estado: 'activa'
-      };
+    // Fase 3: Cumplimiento de horas
+    if (ets[1].estado === 'completada') {
+      ets[2].subtitulo = '70/80h · En curso';
+      ets[2].estado = 'activa';
     } else {
-      defaultEtapas[2] = {
-        ...defaultEtapas[2],
-        subtitulo: 'pendiente',
-        estado: 'pendiente'
-      };
+      ets[2].subtitulo = 'pendiente';
+      ets[2].estado = 'pendiente';
     }
 
-    this.etapas.set(defaultEtapas);
-  }
-
-  readonly etapas = signal<Etapa[]>([
-    {
-      numero: 1,
-      titulo: 'Inscripción y documentos',
-      subtitulo: 'Pendiente',
-      estado: 'pendiente',
-    },
-    {
-      numero: 2,
-      titulo: 'Asignación de entidad',
-      subtitulo: 'Pendiente',
-      estado: 'pendiente',
-    },
-    {
-      numero: 3,
-      titulo: 'Cumplimiento de horas',
-      subtitulo: 'Pendiente',
-      estado: 'pendiente',
-    },
-    {
-      numero: 4,
-      titulo: 'Evaluación por entidad',
-      subtitulo: 'Pendiente',
-      estado: 'pendiente',
-    },
-  ]);
+    return ets;
+  });
 
   readonly notificacionesHoy = signal<Notificacion[]>([
     {
