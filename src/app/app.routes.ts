@@ -12,6 +12,11 @@ export const routes: Routes = [
       import('feature-auth').then((m) => m.LoginPageComponent),
   },
   {
+    path: 'estudiante',
+    loadComponent: () =>
+      import('./components/dashboard/dashboard-estudiante/dashboard-estudiante.component').then((m) => m.DashboardEstudianteComponent),
+  },
+  {
     path: '**',
     redirectTo: '',
   },
