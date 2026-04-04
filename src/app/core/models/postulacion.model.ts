@@ -1,7 +1,6 @@
 export interface Postulacion {
     id: string;
-    idEstudiante: string;
-    idOfertaEntSs: string;
+    nombreOferta: string;
     estado: boolean;
     fechaAceptado?: Date;
 }
