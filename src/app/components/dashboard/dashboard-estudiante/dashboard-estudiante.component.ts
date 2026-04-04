@@ -1,5 +1,8 @@
-import { Component, signal, computed } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, signal, computed, OnInit, inject } from '@angular/core';
+import { CommonModule, DecimalPipe } from '@angular/common';
+import { AuthService } from 'feature-auth';
+import { UsuarioService } from '../../../core/services/usuario.service';
+import { Usuario } from '../../../core/models/usuario.model';
 import { ButtonModule } from 'primeng/button';
 import { ProgressBarModule } from 'primeng/progressbar';
 import { TagModule } from 'primeng/tag';
@@ -32,11 +35,18 @@ export interface Actividad {
   estado: 'Aprobado' | 'Pendiente' | 'Rechazado';
 }
 
+export interface StatProgreso {
+  icon: string;
+  value: string;
+  label: string;
+}
+
 @Component({
   selector: 'app-dashboard-estudiante',
   standalone: true,
   imports: [
     CommonModule,
+    DecimalPipe,
     ButtonModule,
     ProgressBarModule,
     TagModule,
@@ -50,8 +60,22 @@ export interface Actividad {
   templateUrl: './dashboard-estudiante.component.html',
   styleUrl: './dashboard-estudiante.component.scss',
 })
-export class DashboardEstudianteComponent {
-  readonly nombreUsuario = signal('María García');
+export class DashboardEstudianteComponent implements OnInit {
+  private readonly authService = inject(AuthService);
+  private readonly usuarioService = inject(UsuarioService);
+
+  readonly usuario = signal<Usuario | null>(null);
+
+  readonly nombreCompleto = computed(() => {
+    const usr = this.usuario();
+    return usr ? `${usr.nombres} ${usr.apellidos}` : 'Cargando...';
+  });
+
+  readonly iniciales = computed(() => {
+    const usr = this.usuario();
+    if (!usr) return '';
+    return `${usr.nombres.charAt(0)}${usr.apellidos.charAt(0)}`.toUpperCase();
+  });
   readonly horasCompletadas = signal(70);
   readonly horasTotales = signal(80);
   readonly porcentajeCompletado = signal(90);
@@ -63,6 +87,30 @@ export class DashboardEstudianteComponent {
   readonly progresoPorcentaje = computed(
     () => (this.horasCompletadas() / this.horasTotales()) * 100
   );
+
+  readonly statsProgreso = signal<StatProgreso[]>([
+    { icon: 'pi pi-chart-pie', value: '90%', label: 'Completado' },
+    { icon: 'pi pi-map', value: '3', label: 'Etapa actual' },
+    { icon: 'pi pi-star-fill', value: '4.5', label: 'Calificación' },
+    { icon: 'pi pi-clock', value: '10h', label: 'Horas restantes' },
+  ]);
+
+  ngOnInit(): void {
+    const tokenPayload = this.authService.currentUser();
+    console.log('Token decodificado:', tokenPayload);
+    
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const ssId = (tokenPayload as any)?.['ss-id'];
+    
+    if (ssId) {
+      this.usuarioService.getUsuario(ssId).subscribe({
+        next: (usr: Usuario) => {
+          this.usuario.set(usr);
+        },
+        error: (err: any) => console.error('Error fetching usuario:', err)
+      });
+    }
+  }
 
   readonly etapas = signal<Etapa[]>([
     {
