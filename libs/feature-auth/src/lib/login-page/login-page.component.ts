@@ -40,8 +40,6 @@ export class LoginPageComponent {
 
   protected readonly logoUrl = signal('full-logo.png');
   protected readonly appName = signal('ServiSocial');
-
-  // URL de registro dinámica basada en el rol actual (Elite Pattern)
   protected readonly registerUrl = computed(() => `/register/${this.roleContext() || 'estudiante'}`);
 
   async onSubmit(): Promise<void> {

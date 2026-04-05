@@ -43,7 +43,6 @@
             [class.pi-spin]="loading()"></i>
         </button>
 
-        <!-- Mensaje de Error con Transición -->
         @if (errorMessage()) {
         <div class="mt-4 p-3 bg-red-400/20 border border-red-400/40 rounded-2xl text-red-100 text-sm text-center animate-shake">
           {{ errorMessage() }}
@@ -53,7 +52,6 @@
       </div>
     </div>
 
-    <!-- Footer de Registro Dinámico (PRO Pattern) -->
     <footer class="mt-8 text-center animate-fade-in delay-200">
       <p class="text-white/60 text-[0.95rem] font-light tracking-wide">
         ¿Aún no tienes cuenta?

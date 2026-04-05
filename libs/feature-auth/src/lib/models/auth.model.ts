@@ -30,9 +30,6 @@ export interface JwtPayload {
   };
 }
 
-/**
- * DTO para el registro de usuarios sincronizado con el Backend Java.
- */
 export interface RegisterRequest {
   identificacion: string;
   idTipoIdentificacion: string;
