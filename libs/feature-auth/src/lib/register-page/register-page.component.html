@@ -1,0 +1,102 @@
+<p-toast></p-toast>
+
+<div class="min-h-screen bg-slate-50 flex items-center justify-center p-4 animate-fade-in">
+  <p-card
+    styleClass="w-full max-w-2xl shadow-xl border-none bg-white/80 backdrop-blur-md rounded-3xl overflow-hidden p-6 ring-1 ring-slate-200">
+
+    <div class="text-center mb-8">
+      <h1 class="text-4xl font-extralight text-slate-800 tracking-tight mb-2">Crear Cuenta</h1>
+      <p class="text-slate-500 font-light text-lg">Registro de <span class="capitalize font-normal text-slate-700">{{
+          type() }}</span></p>
+    </div>
+
+    <form [formGroup]="registerForm" (ngSubmit)="onSubmit()" class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
+
+      <div class="flex flex-col gap-2">
+        <p-floatlabel variant="on">
+          <p-select id="idTipoIdentificacion" [options]="idTypes()" formControlName="idTipoIdentificacion"
+            optionLabel="tipo" optionValue="id" styleClass="w-full bg-white/50 border-slate-200 rounded-xl"
+            appendTo="body">
+          </p-select>
+          <label for="idTipoIdentificacion">Tipo de Documento</label>
+        </p-floatlabel>
+      </div>
+
+      <div class="flex flex-col gap-2">
+        <p-floatlabel variant="on">
+          <input pInputText id="identificacion" formControlName="identificacion"
+            class="w-full bg-white/50 border-slate-200 rounded-xl h-12" />
+          <label for="identificacion">Número de Identificación</label>
+        </p-floatlabel>
+      </div>
+
+      <div class="flex flex-col gap-2">
+        <p-floatlabel variant="on">
+          <input pInputText id="nombres" formControlName="nombres"
+            class="w-full bg-white/50 border-slate-200 rounded-xl h-12" />
+          <label for="nombres">Nombres</label>
+        </p-floatlabel>
+      </div>
+
+
+      <div class="flex flex-col gap-2">
+        <p-floatlabel variant="on">
+          <input pInputText id="apellidos" formControlName="apellidos"
+            class="w-full bg-white/50 border-slate-200 rounded-xl h-12" />
+          <label for="apellidos">Apellidos</label>
+        </p-floatlabel>
+      </div>
+
+      <div class="col-span-full">
+        <p-floatlabel variant="on">
+          <input pInputText id="correo" formControlName="correo" type="email"
+            class="w-full bg-white/50 border-slate-200 rounded-xl h-12" />
+          <label for="correo">Correo Electrónico</label>
+        </p-floatlabel>
+      </div>
+
+      <div class="flex flex-col gap-2">
+        <p-floatlabel variant="on">
+          <input pInputText id="telefono" formControlName="telefono"
+            class="w-full bg-white/50 border-slate-200 rounded-xl h-12" />
+          <label for="telefono">Teléfono de Contacto</label>
+        </p-floatlabel>
+      </div>
+
+      <div class="col-span-full">
+        <p-floatlabel variant="on">
+          <input pInputText id="direccion" formControlName="direccion"
+            class="w-full bg-white/50 border-slate-200 rounded-xl h-12" />
+          <label for="direccion">Dirección de Residencia</label>
+        </p-floatlabel>
+      </div>
+
+      <div class="col-span-full">
+        <p-floatlabel variant="on">
+          <p-password id="clave" formControlName="clave" [toggleMask]="true" [feedback]="true" styleClass="w-full"
+            inputStyleClass="w-full bg-white/50 border-slate-200 rounded-xl h-12" appendTo="body">
+            <ng-template pTemplate="footer">
+              <p-divider></p-divider>
+              <p class="mt-2 text-xs font-light text-slate-500">Sugerencia: Usa mayúsculas, números y símbolos.</p>
+            </ng-template>
+          </p-password>
+          <label for="clave">Contraseña</label>
+        </p-floatlabel>
+      </div>
+
+      <div class="col-span-full mt-6">
+        <p-button [label]="loading() ? 'Procesando...' : 'Finalizar Registro'" [loading]="loading()" type="submit"
+          styleClass="w-full h-14 rounded-2xl bg-slate-900 border-none hover:bg-slate-800 active:scale-95 transition-all text-lg font-light tracking-wide shadow-lg shadow-slate-200">
+        </p-button>
+      </div>
+
+      <div class="col-span-full text-center mt-4">
+        <p class="text-slate-400 font-light text-sm">
+          ¿Ya eres parte del sistema?
+          <a href="/login" class="text-slate-800 font-medium hover:underline transition-all">Iniciar Sesión</a>
+        </p>
+      </div>
+
+    </form>
+  </p-card>
+</div>

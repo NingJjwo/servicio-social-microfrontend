@@ -12,6 +12,11 @@ export const routes: Routes = [
       import('feature-auth').then((m) => m.LoginPageComponent),
   },
   {
+    path: 'register/:type',
+    loadComponent: () =>
+      import('feature-auth').then((m) => m.RegisterPageComponent),
+  },
+  {
     path: '**',
     redirectTo: '',
   },

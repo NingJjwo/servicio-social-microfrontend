@@ -57,7 +57,8 @@
     "serve": {
       "executor": "@angular/build:dev-server",
       "options": {
-        "port": 4000
+        "port": 4000,
+        "proxyConfig": "proxy.conf.json"
       },
       "configurations": {
         "production": {
