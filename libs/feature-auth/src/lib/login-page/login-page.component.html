@@ -42,7 +42,25 @@
           <i class="pi font-bold text-lg" [class.pi-sign-in]="!loading()" [class.pi-spinner]="loading()"
             [class.pi-spin]="loading()"></i>
         </button>
+
+        @if (errorMessage()) {
+        <div class="mt-4 p-3 bg-red-400/20 border border-red-400/40 rounded-2xl text-red-100 text-sm text-center animate-shake">
+          {{ errorMessage() }}
+        </div>
+        }
+
       </div>
     </div>
+
+    <footer class="mt-8 text-center animate-fade-in delay-200">
+      <p class="text-white/60 text-[0.95rem] font-light tracking-wide">
+        ¿Aún no tienes cuenta?
+        <a [routerLink]="registerUrl()"
+          class="text-white font-medium hover:text-[#4975AD] hover:underline transition-all duration-300 ml-1">
+          Regístrate como {{ roleContext() || 'estudiante' }}
+        </a>
+      </p>
+    </footer>
+
   </div>
 </section>

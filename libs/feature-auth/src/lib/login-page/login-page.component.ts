@@ -2,13 +2,13 @@ import { Component, signal, inject, computed } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { InputTextModule } from 'primeng/inputtext';
 import { PasswordModule } from 'primeng/password';
 import { ButtonModule } from 'primeng/button';
 import { RippleModule } from 'primeng/ripple';
 import { firstValueFrom } from 'rxjs';
-import { AuthService } from '../services/auth.service';
+import { AuthService } from 'feature-auth';
 
 @Component({
   selector: 'app-login-page',
@@ -20,6 +20,7 @@ import { AuthService } from '../services/auth.service';
     PasswordModule,
     ButtonModule,
     RippleModule,
+    RouterLink
   ],
   templateUrl: './login-page.component.html',
   styleUrl: './login-page.component.scss',
@@ -39,6 +40,7 @@ export class LoginPageComponent {
 
   protected readonly logoUrl = signal('full-logo.png');
   protected readonly appName = signal('ServiSocial');
+  protected readonly registerUrl = computed(() => `/register/${this.roleContext() || 'estudiante'}`);
 
   async onSubmit(): Promise<void> {
     if (!this.email() || !this.password()) return;

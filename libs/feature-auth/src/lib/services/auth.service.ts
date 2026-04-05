@@ -1,11 +1,11 @@
 import { Injectable, signal, inject } from '@angular/core';
 import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { environment } from '@env/environment';
+import { Router } from '@angular/router';
+import { jwtDecode } from 'jwt-decode';
 import { KeycloakTokenResponse, JwtPayload } from '../models/auth.model';
 import { tap, catchError } from 'rxjs/operators';
 import { throwError, Observable } from 'rxjs';
-import { Router } from '@angular/router';
-import { jwtDecode } from 'jwt-decode';
 
 @Injectable({
   providedIn: 'root'
@@ -14,7 +14,9 @@ export class AuthService {
   private readonly http = inject(HttpClient);
   private readonly router = inject(Router);
   private readonly TOKEN_KEY = 'auth_token';
-  
+
+  private readonly keycloak = environment.keycloak.issuerUrl;
+
   private readonly _currentUser = signal<JwtPayload | null>(null);
   readonly currentUser = this._currentUser.asReadonly();
 
@@ -23,8 +25,8 @@ export class AuthService {
   }
 
   login(username: string, password: string): Observable<KeycloakTokenResponse> {
-    const url = `${environment.keycloak.issuerUrl}/protocol/openid-connect/token`;
-    
+    const url = `${this.keycloak}/protocol/openid-connect/token`;
+
     const body = new HttpParams()
       .set('client_id', environment.keycloak.clientId)
       .set('username', username)
@@ -58,7 +60,7 @@ export class AuthService {
   isLoggedIn(): boolean {
     const token = this.getToken();
     if (!token) return false;
-    
+
     const payload = this.currentUser();
     if (payload && payload.exp) {
       const now = Math.floor(Date.now() / 1000);
