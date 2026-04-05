@@ -1,4 +1,4 @@
-import { Component, inject, computed, OnInit, input, effect, signal } from '@angular/core';
+import { Component, inject, OnInit, input, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -14,7 +14,7 @@ import { CardModule } from 'primeng/card';
 import { DividerModule } from 'primeng/divider';
 import { AuthService, RegistrationService } from 'feature-auth';
 import { CatalogService } from '@services/catalog.service';
-import { RegisterType, RegisterRequest, TipoIdentificacion, Entidad } from '../models/auth.model';
+import { RegisterType, RegisterRequest, TipoIdentificacion } from '../models/auth.model';
 
 @Component({
   selector: 'app-register-page',
@@ -45,7 +45,6 @@ export class RegisterPageComponent implements OnInit {
   readonly type = input.required<RegisterType>();
 
   readonly idTypes = signal<TipoIdentificacion[]>([]);
-  readonly entidades = signal<Entidad[]>([]);
 
   readonly registerForm = this.fb.group({
     identificacion: ['', [Validators.required]],

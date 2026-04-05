@@ -15,8 +15,6 @@ export class AuthService {
   private readonly router = inject(Router);
   private readonly TOKEN_KEY = 'auth_token';
 
-  private readonly api = environment.apiUrl;
-  private readonly auth = `${this.api}/auth`;
   private readonly keycloak = environment.keycloak.issuerUrl;
 
   private readonly _currentUser = signal<JwtPayload | null>(null);
