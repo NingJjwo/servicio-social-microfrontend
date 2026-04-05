@@ -1,6 +1,6 @@
 import { Component, signal, inject, computed } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { CommonModule } from '@angular/common';
+import { CommonModule, Location } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { InputTextModule } from 'primeng/inputtext';
@@ -9,6 +9,8 @@ import { ButtonModule } from 'primeng/button';
 import { RippleModule } from 'primeng/ripple';
 import { firstValueFrom } from 'rxjs';
 import { AuthService } from 'feature-auth';
+import { MessageService } from 'primeng/api';
+import { ToastModule } from 'primeng/toast';
 
 @Component({
   selector: 'app-login-page',
@@ -20,15 +22,17 @@ import { AuthService } from 'feature-auth';
     PasswordModule,
     ButtonModule,
     RippleModule,
-    RouterLink
+    RouterLink,
+    ToastModule
   ],
+  providers: [MessageService],
   templateUrl: './login-page.component.html',
-  styleUrl: './login-page.component.scss',
 })
 export class LoginPageComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly authService = inject(AuthService);
+  private readonly location = inject(Location);
 
   protected readonly loading = signal(false);
   protected readonly email = signal('');
@@ -36,11 +40,17 @@ export class LoginPageComponent {
   protected readonly errorMessage = signal<string | null>(null);
 
   private readonly params = toSignal(this.route.queryParams);
-  protected readonly roleContext = computed(() => this.params()?.['role'] || null);
+
+  protected readonly roleContext = computed(() => (this.params()?.['role'] as any) || 'estudiante');
 
   protected readonly logoUrl = signal('full-logo.png');
   protected readonly appName = signal('ServiSocial');
-  protected readonly registerUrl = computed(() => `/register/${this.roleContext() || 'estudiante'}`);
+
+  protected readonly registerUrl = computed(() => {
+    const role = this.roleContext();
+    const target = role === 'coordinador' ? 'colegio' : role;
+    return `/register/${target}`;
+  });
 
   async onSubmit(): Promise<void> {
     if (!this.email() || !this.password()) return;
@@ -49,14 +59,18 @@ export class LoginPageComponent {
 
     try {
       await firstValueFrom(this.authService.login(this.email(), this.password()));
-      
+
       this.loading.set(false);
       const targetRole = this.roleContext() || 'estudiante';
       this.router.navigate(['/', targetRole]);
-    } catch (err) {
+    } catch (err: any) {
       this.loading.set(false);
       this.errorMessage.set('Credenciales incorrectas o error en autenticación.');
       console.error('Login error', err);
     }
+  }
+
+  goBack() {
+    this.location.back();
   }
 }
