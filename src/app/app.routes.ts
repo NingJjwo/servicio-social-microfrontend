@@ -22,6 +22,11 @@ export const routes: Routes = [
       import('feature-auth').then((m) => m.RegisterPageComponent),
   },
   {
+    path: 'catalogo-entidades',
+    loadComponent: () =>
+      import('./components/catalogo-entidades/catalogo-entidades.component').then((m) => m.CatalogoEntidadesComponent),
+  },
+  {
     path: '**',
     redirectTo: '',
   },
