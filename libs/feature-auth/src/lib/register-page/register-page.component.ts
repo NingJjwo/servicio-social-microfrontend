@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, input, signal } from '@angular/core';
+import { Component, inject, input, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -12,9 +12,12 @@ import { MessageService } from 'primeng/api';
 import { ToastModule } from 'primeng/toast';
 import { CardModule } from 'primeng/card';
 import { DividerModule } from 'primeng/divider';
-import { AuthService, RegistrationService } from 'feature-auth';
+import { RegistrationService } from 'feature-auth';
 import { CatalogService } from '@services/catalog.service';
+import { ConnectionService } from '@shared/resilience';
 import { RegisterType, RegisterRequest, TipoIdentificacion } from '../models/auth.model';
+import { lastValueFrom } from 'rxjs';
+import { resource } from '@angular/core';
 
 @Component({
   selector: 'app-register-page',
@@ -34,17 +37,26 @@ import { RegisterType, RegisterRequest, TipoIdentificacion } from '../models/aut
   providers: [MessageService],
   templateUrl: './register-page.component.html'
 })
-export class RegisterPageComponent implements OnInit {
+export class RegisterPageComponent {
   private readonly fb = inject(FormBuilder).nonNullable;
   private readonly router = inject(Router);
   private readonly registrationService = inject(RegistrationService);
   private readonly catalogService = inject(CatalogService);
+  private readonly connection = inject(ConnectionService);
   private readonly messageService = inject(MessageService);
 
   readonly loading = signal(false);
   readonly type = input.required<RegisterType>();
 
-  readonly idTypes = signal<TipoIdentificacion[]>([]);
+  readonly idTypesResource = resource<TipoIdentificacion[], unknown>({
+    loader: () => lastValueFrom(this.catalogService.getTiposIdentificacion())
+  });
+
+  constructor() {
+    this.connection.reconnected$.subscribe(() => {
+      this.idTypesResource.reload();
+    });
+  }
 
   readonly registerForm = this.fb.group({
     identificacion: ['', [Validators.required]],
@@ -56,17 +68,6 @@ export class RegisterPageComponent implements OnInit {
     correo: ['', [Validators.required, Validators.email]],
     clave: ['', [Validators.required, Validators.minLength(6)]]
   });
-
-  ngOnInit(): void {
-    this.loadCatalogs();
-  }
-
-  private loadCatalogs() {
-    this.catalogService.getTiposIdentificacion().subscribe({
-      next: (types: TipoIdentificacion[]) => this.idTypes.set(types),
-      error: () => this.messageService.add({ severity: 'error', summary: 'Error', detail: 'No se pudieron cargar los tipos de identificación' })
-    });
-  }
 
   async onSubmit() {
     if (this.registerForm.invalid) {

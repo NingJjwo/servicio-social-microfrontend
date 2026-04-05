@@ -14,7 +14,10 @@
 
       <div class="flex flex-col gap-2">
         <p-floatlabel variant="on">
-          <p-select id="idTipoIdentificacion" [options]="idTypes()" formControlName="idTipoIdentificacion"
+          <p-select id="idTipoIdentificacion" [options]="idTypesResource.value() || []" 
+            [loading]="idTypesResource.isLoading()"
+            [disabled]="idTypesResource.isLoading()"
+            formControlName="idTipoIdentificacion"
             optionLabel="tipo" optionValue="id" styleClass="w-full bg-white/50 border-slate-200 rounded-xl"
             appendTo="body">
           </p-select>
