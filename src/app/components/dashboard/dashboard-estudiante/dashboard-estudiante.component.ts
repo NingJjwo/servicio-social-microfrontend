@@ -1,5 +1,6 @@
 import { Component, signal, computed, OnInit, inject } from '@angular/core';
 import { CommonModule, DecimalPipe } from '@angular/common';
+import { NavbarEstudianteComponent } from '../../navbar/navbar-estudiante/navbar-estudiante.component';
 import { AuthService } from 'feature-auth';
 import { UsuarioService } from '@services/usuario.service';
 import { PostulacionService } from '@services/postulacion.service';
@@ -58,6 +59,7 @@ export interface StatProgreso {
     TooltipModule,
     AvatarModule,
     DividerModule,
+    NavbarEstudianteComponent,
   ],
   templateUrl: './dashboard-estudiante.component.html',
   styleUrl: './dashboard-estudiante.component.scss',
