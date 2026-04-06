@@ -1,103 +1,128 @@
 <p-toast></p-toast>
 
-<div class="min-h-screen bg-slate-50 flex items-center justify-center p-4 animate-fade-in">
-  <p-card
-    styleClass="w-full max-w-2xl shadow-xl border-none bg-white/80 backdrop-blur-md rounded-3xl overflow-hidden p-6 ring-1 ring-slate-200">
+<section class="min-h-screen w-full flex flex-col items-center justify-center px-4 py-12 relative overflow-x-hidden"
+  style="background: linear-gradient(160deg, #0d1b4b 0%, #0f4c8a 55%, #1a7fbf 100%)">
 
-    <div class="text-center mb-8">
-      <h1 class="text-4xl font-extralight text-slate-800 tracking-tight mb-2">Crear Cuenta</h1>
-      <p class="text-slate-500 font-light text-lg">Registro de <span class="capitalize font-normal text-slate-700">{{
-          type() }}</span></p>
+  <div class="absolute top-6 left-6 z-50 flex items-center gap-3">
+    <a routerLink="/"
+      class="flex items-center justify-center w-12 h-12 bg-white/10 backdrop-blur-md border border-white/20 rounded-full text-white hover:bg-white/20 transition-all shadow-lg group">
+      <i class="pi pi-home text-xl group-hover:scale-110 transition-transform"></i>
+    </a>
+    <button (click)="goBack()"
+      class="flex items-center justify-center w-12 h-12 bg-white/10 backdrop-blur-md border border-white/20 rounded-full text-white hover:bg-white/20 transition-all shadow-lg group">
+      <i class="pi pi-arrow-left text-xl group-hover:-translate-x-1 transition-transform"></i>
+    </button>
+  </div>
+
+  <div class="absolute top-[-5%] left-[-5%] w-[45%] h-[45%] rounded-full blur-[140px] opacity-20 pointer-events-none transition-all duration-700"
+    [style.background]="'var(--p-' + (type() === 'colegio' ? 'purple' : type() === 'entidad' ? 'teal' : 'blue') + '-400)'"></div>
+  <div class="absolute bottom-[-5%] right-[-5%] w-[40%] h-[40%] rounded-full blur-[140px] opacity-10 pointer-events-none transition-all duration-700 text-black"
+    [style.background]="'var(--p-' + (type() === 'colegio' ? 'purple' : type() === 'entidad' ? 'teal' : 'blue') + '-600)'"></div>
+
+  <header class="flex flex-col items-center gap-4 mb-16 text-center z-10 w-full px-4">
+    <h1 class="text-4xl md:text-5xl font-light text-white tracking-tight drop-shadow-lg">
+      Crear Cuenta
+    </h1>
+    <p class="text-white/70 font-light text-base md:text-lg tracking-wide uppercase">
+      Registro de <span class="font-medium text-white transition-all duration-300">{{ type() }}</span>
+    </p>
+  </header>
+
+  <div class="relative w-full max-w-3xl z-10 mx-auto px-2">
+
+    <div
+      class="absolute -top-[2.5rem] left-1/2 -translate-x-1/2 w-[5rem] h-[5rem] backdrop-blur-md border border-white/30 rounded-2xl flex items-center justify-center shadow-[0_8px_32px_rgba(0,0,0,0.3)] z-20 transition-all duration-500 hover:scale-110"
+      [style.background]="'var(--p-' + (type() === 'colegio' ? 'purple' : type() === 'entidad' ? 'teal' : 'blue') + '-400)'">
+      <i class="pi text-[2.5rem] text-white drop-shadow-sm" [class.pi-user-plus]="type() === 'estudiante'"
+        [class.pi-id-card]="type() === 'colegio'" [class.pi-building]="type() === 'entidad'"></i>
     </div>
 
-    <form [formGroup]="registerForm" (ngSubmit)="onSubmit()" class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
+    <div
+      class="bg-white/10 backdrop-blur-[32px] border border-white/20 rounded-[2.5rem] pt-16 px-6 md:px-12 pb-12 shadow-[0_20px_50px_rgba(0,0,0,0.3)] w-full overflow-hidden">
 
-      <div class="flex flex-col gap-2">
-        <p-floatlabel variant="on">
+      <form [formGroup]="registerForm" (ngSubmit)="onSubmit()"
+        class="grid grid-cols-1 md:grid-cols-2 gap-x-8 md:gap-x-10 gap-y-8">
+
+        <div class="flex flex-col gap-2">
+          <label for="idTipoIdentificacion" class="text-white/80 text-sm font-medium pl-1">Tipo de Documento</label>
           <p-select id="idTipoIdentificacion" [options]="idTypesResource.value() || []"
             [loading]="idTypesResource.isLoading()" [disabled]="idTypesResource.isLoading()"
-            formControlName="idTipoIdentificacion" optionLabel="tipo" optionValue="id"
-            styleClass="w-full bg-white/50 border-slate-200 rounded-xl" appendTo="body">
-          </p-select>
-          <label for="idTipoIdentificacion">Tipo de Documento</label>
-        </p-floatlabel>
-      </div>
+            formControlName="idTipoIdentificacion" optionLabel="tipo" optionValue="id" appendTo="body"
+            [class]="'w-full block'"
+            [styleClass]="'!bg-white/10 !border !border-white/25 !rounded-full !text-white !h-12 !flex !items-center !px-4 hover:!bg-white/20 focus:!bg-white/20 transition-all dropdown-glass shadow-none'"></p-select>
+        </div>
 
-      <div class="flex flex-col gap-2">
-        <p-floatlabel variant="on">
+        <div class="flex flex-col gap-2">
+          <label for="identificacion" class="text-white/80 text-sm font-medium pl-1">Número de Identificación</label>
           <input pInputText id="identificacion" formControlName="identificacion"
-            class="w-full bg-white/50 border-slate-200 rounded-xl h-12" />
-          <label for="identificacion">Número de Identificación</label>
-        </p-floatlabel>
-      </div>
+            class="!bg-white/10 !border !border-white/25 !rounded-full !text-white !px-6 !h-12 hover:!bg-white/20 focus:!bg-white/20 focus:!border-white/40 transition-all outline-none w-full shadow-none" />
+        </div>
 
-      <div class="flex flex-col gap-2">
-        <p-floatlabel variant="on">
+        <div class="flex flex-col gap-2">
+          <label for="nombres" class="text-white/80 text-sm font-medium pl-1">Nombres</label>
           <input pInputText id="nombres" formControlName="nombres"
-            class="w-full bg-white/50 border-slate-200 rounded-xl h-12" />
-          <label for="nombres">Nombres</label>
-        </p-floatlabel>
-      </div>
+            class="!bg-white/10 !border !border-white/25 !rounded-full !text-white !px-6 !h-12 hover:!bg-white/20 focus:!bg-white/20 transition-all outline-none w-full shadow-none" />
+        </div>
 
-
-      <div class="flex flex-col gap-2">
-        <p-floatlabel variant="on">
+        <div class="flex flex-col gap-2">
+          <label for="apellidos" class="text-white/80 text-sm font-medium pl-1">Apellidos</label>
           <input pInputText id="apellidos" formControlName="apellidos"
-            class="w-full bg-white/50 border-slate-200 rounded-xl h-12" />
-          <label for="apellidos">Apellidos</label>
-        </p-floatlabel>
-      </div>
+            class="!bg-white/10 !border !border-white/25 !rounded-full !text-white !px-6 !h-12 hover:!bg-white/20 focus:!bg-white/20 transition-all outline-none w-full shadow-none" />
+        </div>
 
-      <div class="col-span-full">
-        <p-floatlabel variant="on">
+        <div class="col-span-full flex flex-col gap-2">
+          <label for="correo" class="text-white/80 text-sm font-medium pl-1">Correo Electrónico</label>
           <input pInputText id="correo" formControlName="correo" type="email"
-            class="w-full bg-white/50 border-slate-200 rounded-xl h-12" />
-          <label for="correo">Correo Electrónico</label>
-        </p-floatlabel>
-      </div>
+            class="!bg-white/10 !border !border-white/25 !rounded-full !text-white !px-6 !h-12 hover:!bg-white/20 focus:!bg-white/20 transition-all outline-none w-full shadow-none" />
+        </div>
 
-      <div class="flex flex-col gap-2">
-        <p-floatlabel variant="on">
+        <div class="flex flex-col gap-2">
+          <label for="telefono" class="text-white/80 text-sm font-medium pl-1">Teléfono</label>
           <input pInputText id="telefono" formControlName="telefono"
-            class="w-full bg-white/50 border-slate-200 rounded-xl h-12" />
-          <label for="telefono">Teléfono de Contacto</label>
-        </p-floatlabel>
-      </div>
+            class="!bg-white/10 !border !border-white/25 !rounded-full !text-white !px-6 !h-12 hover:!bg-white/20 focus:!bg-white/20 transition-all outline-none w-full shadow-none" />
+        </div>
 
-      <div class="col-span-full">
-        <p-floatlabel variant="on">
+        <div class="flex flex-col gap-2">
+          <label for="direccion" class="text-white/80 text-sm font-medium pl-1">Dirección</label>
           <input pInputText id="direccion" formControlName="direccion"
-            class="w-full bg-white/50 border-slate-200 rounded-xl h-12" />
-          <label for="direccion">Dirección de Residencia</label>
-        </p-floatlabel>
-      </div>
+            class="!bg-white/10 !border !border-white/25 !rounded-full !text-white !px-6 !h-12 hover:!bg-white/20 focus:!bg-white/20 transition-all outline-none w-full shadow-none" />
+        </div>
 
-      <div class="col-span-full">
-        <p-floatlabel variant="on">
-          <p-password id="clave" formControlName="clave" [toggleMask]="true" [feedback]="true" styleClass="w-full"
-            inputStyleClass="w-full bg-white/50 border-slate-200 rounded-xl h-12" appendTo="body">
+        <div class="col-span-full flex flex-col gap-2">
+          <label for="clave" class="text-white/80 text-sm font-medium pl-1">Contraseña</label>
+          <p-password id="clave" formControlName="clave" [toggleMask]="true" [feedback]="true" [class]="'w-full block'"
+            [inputStyleClass]="'!bg-white/10 !border !border-white/25 !rounded-full !text-white !px-6 !py-3 hover:!bg-white/20 focus:!bg-white/20 transition-all outline-none w-full block shadow-none'"
+            appendTo="body">
             <ng-template pTemplate="footer">
               <p-divider></p-divider>
-              <p class="mt-2 text-xs font-light text-slate-500">Sugerencia: Usa mayúsculas, números y símbolos.</p>
+              <p class="mt-2 text-xs font-light text-white/60 text-center">Usa una combinación fuerte de letras y
+                números.</p>
             </ng-template>
           </p-password>
-          <label for="clave">Contraseña</label>
-        </p-floatlabel>
-      </div>
+        </div>
 
-      <div class="col-span-full mt-6">
-        <p-button [label]="loading() ? 'Procesando...' : 'Finalizar Registro'" [loading]="loading()" type="submit"
-          styleClass="w-full h-14 rounded-2xl bg-slate-900 border-none hover:bg-slate-800 active:scale-95 transition-all text-lg font-light tracking-wide shadow-lg shadow-slate-200">
-        </p-button>
-      </div>
+        <div class="col-span-full mt-6">
+          <button
+            class="w-full py-4 border border-white/25 rounded-full text-white text-lg font-semibold flex items-center justify-center gap-3 transition-all duration-300 shadow-[0_8px_32px_rgba(0,0,0,0.3)] hover:-translate-y-1 hover:brightness-110 disabled:opacity-50 disabled:cursor-not-allowed"
+            [style.background]="'var(--p-' + (type() === 'colegio' ? 'purple' : type() === 'entidad' ? 'teal' : 'blue') + '-500)'"
+            pRipple [disabled]="loading() || idTypesResource.isLoading()" type="submit">
+            {{ loading() ? 'Procesando...' : 'Finalizar Registro' }}
+            <i class="pi font-bold text-lg" [class.pi-check-circle]="!loading()" [class.pi-spinner]="loading()"
+              [class.pi-spin]="loading()"></i>
+          </button>
+        </div>
 
-      <div class="col-span-full text-center mt-4">
-        <p class="text-slate-400 font-light text-sm">
-          ¿Ya eres parte del sistema?
-          <a href="/login" class="text-slate-800 font-medium hover:underline transition-all">Iniciar Sesión</a>
-        </p>
-      </div>
+        <div class="col-span-full text-center mt-4">
+          <p class="text-white/50 font-light text-base">
+            ¿Ya eres parte del sistema?
+            <a [routerLink]="['/login']" [queryParams]="{ role: type() === 'colegio' ? 'coordinador' : type() }"
+              class="text-white font-medium hover:text-white/80 hover:underline transition-all ml-1">
+              Iniciar Sesión
+            </a>
+          </p>
+        </div>
 
-    </form>
-  </p-card>
-</div>
+      </form>
+    </div>
+  </div>
+</section>

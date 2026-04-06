@@ -1,7 +1,7 @@
 import { Component, inject, input, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { CommonModule, Location } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { InputTextModule } from 'primeng/inputtext';
 import { PasswordModule } from 'primeng/password';
@@ -9,6 +9,7 @@ import { ButtonModule } from 'primeng/button';
 import { SelectModule } from 'primeng/select';
 import { FloatLabelModule } from 'primeng/floatlabel';
 import { MessageService } from 'primeng/api';
+import { RippleModule } from 'primeng/ripple';
 import { ToastModule } from 'primeng/toast';
 import { CardModule } from 'primeng/card';
 import { DividerModule } from 'primeng/divider';
@@ -32,7 +33,9 @@ import { resource } from '@angular/core';
     FloatLabelModule,
     ToastModule,
     CardModule,
-    DividerModule
+    DividerModule,
+    RouterLink,
+    RippleModule
   ],
   providers: [MessageService],
   templateUrl: './register-page.component.html'
@@ -44,6 +47,7 @@ export class RegisterPageComponent {
   private readonly catalogService = inject(CatalogService);
   private readonly connection = inject(ConnectionService);
   private readonly messageService = inject(MessageService);
+  private readonly location = inject(Location);
 
   readonly loading = signal(false);
   readonly type = input.required<RegisterType>();
@@ -98,5 +102,9 @@ export class RegisterPageComponent {
       const detail = err.error?.message || 'Error al conectar con el servidor. Verifica que el backend esté arriba.';
       this.messageService.add({ severity: 'error', summary: 'Error de registro', detail });
     }
+  }
+
+  goBack() {
+    this.location.back();
   }
 }
