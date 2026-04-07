@@ -13,12 +13,27 @@ export class PostulacionService {
 
     constructor(private http: HttpClient) { }
 
+    getById(id: string): Observable<Postulacion> {
+        return this.http.get<Postulacion>(`${this.base}/${id}`);
+    }
+
     getByEstudiante(id: string): Observable<Postulacion[]> {
         return this.http.get<Postulacion[]>(`${this.base}/estudiante/${id}`);
     }
 
-    create(postulacion: PostulacionRequest): Observable<Postulacion> {
-        return this.http.post<Postulacion>(this.base, postulacion);
+    getByOfertaId(id: string): Observable<Postulacion[]> {
+        return this.http.get<Postulacion[]>(`${this.base}/oferta/${id}`);
     }
 
+    postular(postulacion: PostulacionRequest): Observable<Postulacion> {
+        return this.http.post<Postulacion>(`${this.base}`, postulacion);
+    }
+
+    aceptar(id: string): Observable<Postulacion> {
+        return this.http.patch<Postulacion>(`${this.base}/${id}/aceptar`, null);
+    }
+
+    rechazar(id: string): Observable<Postulacion> {
+        return this.http.patch<Postulacion>(`${this.base}/${id}/rechazar`, null);
+    }
 }
