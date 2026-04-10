@@ -17,7 +17,6 @@ export class SessionTimeoutComponent {
 
   handleFinalLogout(): void {
     this.idleService.isTimedOut.set(false);
-    this.idleService.minutesRemaining.set(null);
     this.authService.logout();
   }
 }

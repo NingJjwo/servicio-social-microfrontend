@@ -1,18 +1,16 @@
 import { Injectable, inject, NgZone, PLATFORM_ID, DestroyRef, signal } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Subject, Subscription, interval } from 'rxjs';
-import { tap, startWith } from 'rxjs/operators';
+import { fromEvent, merge, timer, Subject, Subscription, interval } from 'rxjs';
+import { throttleTime, switchMap, tap, filter, startWith } from 'rxjs/operators';
 import { AuthService } from './auth.service';
 
 const IDLE_TIMEOUT_MS = 45 * 60 * 1000;      // 45 minutes 
 const WARNING_BEFORE_MS = 40 * 60 * 1000;        // 40 minutes 
 const THROTTLE_MS = 1000;
 const COUNTDOWN_INTERVAL_MS = 10_000;
-const CHECK_INTERVAL_MS = 10_000;
 
-const TOKEN_WARNING_WINDOW_MS = 2 * 60 * 1000;
-
+const STORAGE_KEY = 'ss_last_activity';
 const STORAGE_LOGOUT_KEY = 'ss_force_logout';
 
 @Injectable({
@@ -24,6 +22,7 @@ export class IdleService {
   private readonly platformId = inject(PLATFORM_ID);
   private readonly destroyRef = inject(DestroyRef);
 
+  private activitySubscription: Subscription | null = null;
   private tickSubscription: Subscription | null = null;
   private storageListener: ((e: StorageEvent) => void) | null = null;
   private visibilityListener: (() => void) | null = null;
@@ -40,11 +39,13 @@ export class IdleService {
 
   start(): void {
     if (!isPlatformBrowser(this.platformId)) return;
-    if (this.tickSubscription) return;
+    if (this.activitySubscription) return;
 
+    this.recordActivity();
     this.isMonitoring.set(true);
 
     this.ngZone.runOutsideAngular(() => {
+      this.listenToUserActivity();
       this.listenToStorageEvents();
       this.listenToVisibilityChanges();
       this.startTickLoop();
@@ -54,6 +55,9 @@ export class IdleService {
   stop(): void {
     this.minutesRemaining.set(null);
     this.isMonitoring.set(false);
+
+    this.activitySubscription?.unsubscribe();
+    this.activitySubscription = null;
 
     this.tickSubscription?.unsubscribe();
     this.tickSubscription = null;
@@ -69,6 +73,22 @@ export class IdleService {
     }
   }
 
+  private listenToUserActivity(): void {
+    const activityEvents$ = merge(
+      fromEvent(document, 'mousemove'),
+      fromEvent(document, 'mousedown'),
+      fromEvent(document, 'keydown'),
+      fromEvent(document, 'scroll', { passive: true }),
+      fromEvent(document, 'touchstart', { passive: true })
+    );
+
+    this.activitySubscription = activityEvents$.pipe(
+      throttleTime(THROTTLE_MS),
+      tap(() => this.recordActivity()),
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe();
+  }
+
   private listenToStorageEvents(): void {
     this.storageListener = (e: StorageEvent) => {
       if (e.key === STORAGE_LOGOUT_KEY && e.newValue) {
@@ -81,37 +101,36 @@ export class IdleService {
   private listenToVisibilityChanges(): void {
     this.visibilityListener = () => {
       if (document.visibilityState === 'visible') {
-        this.evaluateTokenExpiry();
+        this.evaluateIdleState();
       }
     };
     document.addEventListener('visibilitychange', this.visibilityListener);
   }
 
   private startTickLoop(): void {
-    this.tickSubscription = interval(CHECK_INTERVAL_MS).pipe(
+    this.tickSubscription = interval(COUNTDOWN_INTERVAL_MS).pipe(
       startWith(0),
-      tap(() => this.evaluateTokenExpiry()),
+      tap(() => this.evaluateIdleState()),
       takeUntilDestroyed(this.destroyRef)
     ).subscribe();
   }
 
-  private evaluateTokenExpiry(): void {
+  private evaluateIdleState(): void {
     if (!this.isMonitoring()) return;
 
-    const payload = this.authService.currentUser();
-    if (!payload || !payload.exp) return;
+    const lastActivity = this.getLastActivityTime();
+    if (!lastActivity) return;
 
-    const serverNowMs = this.authService.getServerTimeSecs() * 1000;
-    const expTimeMs = payload.exp * 1000;
-    const remainingMs = expTimeMs - serverNowMs;
+    const elapsed = Date.now() - lastActivity;
+    const remaining = IDLE_TIMEOUT_MS - elapsed;
 
-    if (remainingMs <= 0) {
+    if (remaining <= 0) {
       this.ngZone.run(() => this.performAutoLogout(true));
       return;
     }
 
-    if (remainingMs <= TOKEN_WARNING_WINDOW_MS) {
-      const minutesLeft = Math.max(1, Math.ceil(remainingMs / 60_000));
+    if (remaining <= WARNING_BEFORE_MS) {
+      const minutesLeft = Math.max(1, Math.ceil(remaining / 60000));
       const previousMinutes = this.minutesRemaining();
 
       this.ngZone.run(() => {
@@ -127,15 +146,37 @@ export class IdleService {
     }
   }
 
+  private recordActivity(): void {
+    try {
+      localStorage.setItem(STORAGE_KEY, Date.now().toString());
+    } catch { }
+  }
+
+  private getLastActivityTime(): number | null {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? parseInt(raw, 10) : null;
+    } catch {
+      return null;
+    }
+  }
+
   private performAutoLogout(broadcast: boolean): void {
+    console.warn('[IdleService] Session expired — 45 minutes of inactivity.');
+
+    this.ngZone.run(() => {
+      this.isTimedOut.set(true);
+      this._timeoutTriggered.next();
+    });
+
     this.stop();
-    this.isTimedOut.set(true);
-    this._timeoutTriggered.next();
+
     if (broadcast) {
       try {
         localStorage.setItem(STORAGE_LOGOUT_KEY, Date.now().toString());
         setTimeout(() => localStorage.removeItem(STORAGE_LOGOUT_KEY), 1000);
       } catch { }
     }
+
   }
 }

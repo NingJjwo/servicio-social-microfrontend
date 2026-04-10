@@ -12,36 +12,14 @@ export const routes: Routes = [
       import('feature-auth').then((m) => m.LoginPageComponent),
   },
   {
-    path: 'register/:type',
-    loadComponent: () =>
-      import('feature-auth').then((m) => m.RegisterPageComponent),
-  },
-  {
     path: 'estudiante',
     loadComponent: () =>
       import('./components/dashboard/dashboard-estudiante/dashboard-estudiante.component').then((m) => m.DashboardEstudianteComponent),
   },
   {
-    path: 'coordinador',
+    path: 'register/:type',
     loadComponent: () =>
-      import('./components/dashboard/dashboard-coordinador/dashboard-coordinador.component').then((m) => m.DashboardCoordinadorComponent),
-    children: [
-      {
-        path: '',
-        redirectTo: 'panel',
-        pathMatch: 'full'
-      },
-      {
-        path: 'panel',
-        loadComponent: () =>
-          import('./components/dashboard/dashboard-coordinador/panel-general/panel-general.component').then((m) => m.PanelGeneralComponent),
-      },
-      {
-        path: 'estudiantes',
-        loadComponent: () =>
-          import('./components/dashboard/dashboard-coordinador/gestion-estudiantes/gestion-estudiantes.component').then((m) => m.GestionEstudiantesComponent),
-      }
-    ]
+      import('feature-auth').then((m) => m.RegisterPageComponent),
   },
   {
     path: 'catalogo-entidades',

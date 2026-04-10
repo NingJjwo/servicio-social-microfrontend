@@ -18,7 +18,7 @@ import { AuthService } from 'feature-auth';
 import { DialogService, DynamicDialogModule } from 'primeng/dynamicdialog';
 import { MessageService } from 'primeng/api';
 import { ToastModule } from 'primeng/toast';
-import { ModalInscripcionComponent } from '@components/modals/modal-inscripcion/modal-inscripcion.component';
+import { ModalInscripcionComponent } from '@components/catalogo-entidades/modal-inscripcion/modal-inscripcion.component';
 import { environment } from '@env/environment.development';
 import { firstValueFrom } from 'rxjs';
 

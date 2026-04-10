@@ -2,10 +2,6 @@ import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { NavbarCoordinadorComponent } from '../../navbar/navbar-coordinador/navbar-coordinador.component';
-import { RouterOutlet } from '@angular/router';
-import { NavbarCoordinadorComponent } from '../../navbar/navbar-coordinador/navbar-coordinador.component';
-import { ToastModule } from 'primeng/toast';
-import { MessageService } from 'primeng/api';
 
 @Component({
   selector: 'app-dashboard-coordinador',
@@ -30,8 +26,5 @@ import { MessageService } from 'primeng/api';
     </div>
   `,
   styles: [`:host { display: block; }`]
-  imports: [CommonModule, RouterOutlet, NavbarCoordinadorComponent, ToastModule],
-  providers: [MessageService],
-  templateUrl: './dashboard-coordinador.component.html'
 })
 export class DashboardCoordinadorComponent {}
