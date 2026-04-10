@@ -1,23 +1,17 @@
-import { Component, inject, input, signal } from '@angular/core';
+import { Component, inject, input, signal, resource } from '@angular/core';
 import { CommonModule, Location } from '@angular/common';
-import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
+import { ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, lastValueFrom } from 'rxjs';
 import { InputTextModule } from 'primeng/inputtext';
-import { PasswordModule } from 'primeng/password';
 import { ButtonModule } from 'primeng/button';
-import { SelectModule } from 'primeng/select';
-import { FloatLabelModule } from 'primeng/floatlabel';
 import { MessageService } from 'primeng/api';
 import { RippleModule } from 'primeng/ripple';
 import { ToastModule } from 'primeng/toast';
-import { CardModule } from 'primeng/card';
-import { DividerModule } from 'primeng/divider';
 import { RegistrationService, RegisterType, RegisterRequest, TipoIdentificacion } from 'feature-auth';
 import { CatalogService } from '@services/catalog.service';
 import { ConnectionService } from '@shared/resilience';
-import { lastValueFrom } from 'rxjs';
-import { resource } from '@angular/core';
+import { RegisterFormComponent } from '../ui/register-form/register-form.component';
 
 @Component({
   selector: 'app-register-page',
@@ -26,21 +20,16 @@ import { resource } from '@angular/core';
     CommonModule,
     ReactiveFormsModule,
     InputTextModule,
-    PasswordModule,
     ButtonModule,
-    SelectModule,
-    FloatLabelModule,
     ToastModule,
-    CardModule,
-    DividerModule,
     RouterLink,
-    RippleModule
+    RippleModule,
+    RegisterFormComponent
   ],
   providers: [MessageService],
   templateUrl: './register-page.component.html'
 })
 export class RegisterPageComponent {
-  private readonly fb = inject(FormBuilder).nonNullable;
   private readonly router = inject(Router);
   private readonly registrationService = inject(RegistrationService);
   private readonly catalogService = inject(CatalogService);
@@ -61,32 +50,11 @@ export class RegisterPageComponent {
     });
   }
 
-  readonly registerForm = this.fb.group({
-    identificacion: ['', [Validators.required]],
-    idTipoIdentificacion: ['', [Validators.required]],
-    nombres: ['', [Validators.required, Validators.minLength(2)]],
-    apellidos: ['', [Validators.required]],
-    telefono: ['', [Validators.required]],
-    direccion: ['', [Validators.required]],
-    correo: ['', [Validators.required, Validators.email]],
-    clave: ['', [Validators.required, Validators.minLength(6)]]
-  });
-
-  async onSubmit() {
-    if (this.registerForm.invalid) {
-      this.registerForm.markAllAsTouched();
-      this.messageService.add({
-        severity: 'error',
-        summary: 'Error',
-        detail: 'Por favor complete todos los campos correctamente'
-      });
-      return;
-    }
-
+  async onRegister(formData: any) {
     this.loading.set(true);
 
     try {
-      const payload = this.registerForm.getRawValue() as RegisterRequest;
+      const payload = formData as RegisterRequest;
       await firstValueFrom(this.registrationService.register(payload));
 
       this.messageService.add({
