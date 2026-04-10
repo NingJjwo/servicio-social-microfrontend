@@ -67,13 +67,13 @@
       styleClass="p-datatable-lg custom-table">
       <ng-template pTemplate="header">
         <tr class="!bg-slate-50/80">
-          <th class="!bg-transparent !text-slate-400 !text-[10px] uppercase font-black tracking-[0.2em] !py-6 text-center" style="width: 6%">N°</th>
+          <th class="!bg-transparent !text-slate-400 !text-[10px] uppercase font-black tracking-[0.2em] !py-6 text-center" style="width: 5%">N°</th>
           <th class="!bg-transparent !text-slate-400 !text-[10px] uppercase font-black tracking-[0.2em] !py-6 text-left" style="width: 26%">Estudiante</th>
-          <th class="!bg-transparent !text-slate-400 !text-[10px] uppercase font-black tracking-[0.2em] !py-6 text-center" style="width: 14%">Curso / Grado</th>
-          <th class="!bg-transparent !text-slate-400 !text-[10px] uppercase font-black tracking-[0.2em] !py-6 text-center" style="width: 12%">Horas</th>
-          <th class="!bg-transparent !text-slate-400 !text-[10px] uppercase font-black tracking-[0.2em] !py-6 text-center" style="width: 14%">Progreso</th>
-          <th class="!bg-transparent !text-slate-400 !text-[10px] uppercase font-black tracking-[0.2em] !py-6 text-center" style="width: 14%">Estado</th>
-          <th class="!bg-transparent !text-slate-400 !text-[10px] uppercase font-black tracking-[0.2em] !py-6 text-center" style="width: 14%">Acciones</th>
+          <th class="!bg-transparent !text-slate-400 !text-[10px] uppercase font-black tracking-[0.2em] !py-6 text-left" style="width: 25%">Entidad Asignada</th>
+          <th class="!bg-transparent !text-slate-400 !text-[10px] uppercase font-black tracking-[0.2em] !py-6 text-center" style="width: 12%">Curso / Grado</th>
+          <th class="!bg-transparent !text-slate-400 !text-[10px] uppercase font-black tracking-[0.2em] !py-6 text-center" style="width: 10%">Horas</th>
+          <th class="!bg-transparent !text-slate-400 !text-[10px] uppercase font-black tracking-[0.2em] !py-6 text-center" style="width: 12%">Progreso</th>
+          <th class="!bg-transparent !text-slate-400 !text-[10px] uppercase font-black tracking-[0.2em] !py-6 text-center" style="width: 10%">Estado</th>
         </tr>
       </ng-template>
 
@@ -91,6 +91,14 @@
                 <span class="font-bold text-slate-800 text-lg leading-tight">{{ student.nombres }}</span>
                 <span class="text-xs text-slate-400 font-medium lowercase">id: {{ student.identificacion }}</span>
               </div>
+            </div>
+          </td>
+          <td class="!py-6">
+            <div class="flex items-center gap-2">
+              <div class="w-2 h-2 rounded-full bg-slate-300"></div>
+              <span class="text-slate-600 font-bold hover:text-purple-600 transition-colors cursor-default">
+                {{ student.entidad }}
+              </span>
             </div>
           </td>
           <td class="!py-6">
@@ -115,14 +123,14 @@
                 </div>
                 <p-progressBar [value]="student.progreso" [showValue]="false"
                   [style]="{'height': '6px', 'border-radius': '10px', 'background': '#f1f5f9'}"
-                  [color]="'var(--' + student.color + '-500)'"></p-progressBar>
+                  [color]="'var(--p-' + student.color + '-500)'"></p-progressBar>
               </div>
             </div>
           </td>
           <td class="!py-6">
             <div class="flex justify-center">
               <div [ngClass]="{
-                'bg-amber-50 text-amber-700 border-amber-100': student.estado === 'En progreso',
+                'bg-amber-50 text-amber-700 border-amber-100': student.estado === 'En proceso',
                 'bg-rose-50 text-rose-700 border-rose-100': student.estado === 'Sin iniciar',
                 'bg-emerald-50 text-emerald-700 border-emerald-100': student.estado === 'Completado',
                 'bg-sky-50 text-sky-700 border-sky-100': student.estado === 'Asignado'
@@ -135,15 +143,6 @@
                 }"></i>
                 {{ student.estado }}
               </div>
-            </div>
-          </td>
-          <td class="!py-6 px-4">
-            <div class="flex items-center justify-center gap-3">
-              <button pButton icon="pi pi-eye-slash" label="Ver progreso" 
-                class="p-button-outlined !border-slate-100 !text-slate-600 !bg-white !rounded-xl !text-[11px] !font-black !uppercase !tracking-widest !py-2.5 !px-5 hover:!bg-slate-50 transition-all shadow-sm"></button>
-              
-              <button pButton icon="pi pi-ellipsis-v"
-                class="p-button-text !text-slate-300 hover:!text-slate-600 !p-2"></button>
             </div>
           </td>
         </tr>

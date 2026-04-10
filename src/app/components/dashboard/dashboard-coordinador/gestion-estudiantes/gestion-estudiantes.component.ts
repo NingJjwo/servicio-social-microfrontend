@@ -11,9 +11,11 @@ import { TooltipModule } from 'primeng/tooltip';
 import { DialogService, DynamicDialogRef } from 'primeng/dynamicdialog';
 import { ModalRegistroEstudianteComponent } from '@components/modals/modal-registro-estudiante/modal-registro-estudiante.component';
 import { EstudianteService, EstudianteRow } from '@services/estudiante.service';
+import { CoordinadorService } from '@services/coordinador.service';
+import { SeguimientoEstudiante } from '@models/coordinador.model';
 import { UsuarioService } from '@services/usuario.service';
 import { AuthService } from 'feature-auth';
-import { switchMap, catchError, of, filter } from 'rxjs';
+import { catchError, of, map } from 'rxjs';
 
 @Component({
   selector: 'app-gestion-estudiantes',
@@ -35,6 +37,7 @@ import { switchMap, catchError, of, filter } from 'rxjs';
 export class GestionEstudiantesComponent implements OnInit {
   private readonly dialogService = inject(DialogService);
   private readonly estudianteService = inject(EstudianteService);
+  private readonly coordinadorService = inject(CoordinadorService);
   private readonly usuarioService = inject(UsuarioService);
   private readonly authService = inject(AuthService);
   private ref: DynamicDialogRef<ModalRegistroEstudianteComponent> | undefined | null;
@@ -73,32 +76,51 @@ export class GestionEstudiantesComponent implements OnInit {
   }
 
   loadEstudiantes() {
-    const user = this.authService.currentUser();
-    const userId = user?.['ss-id'];
-
-    if (!userId) {
-      console.warn('[GestionEstudiantes] Acceso denegado: No se encontró el ID del usuario en el token.');
-      this.isLoading.set(false);
-      return;
-    }
-
     this.isLoading.set(true);
-    this.usuarioService.getUsuario(userId).pipe(
-      filter(profile => !!profile.entidadEducativa),
-      switchMap(profile => this.estudianteService.getAllEstudiantes(profile.entidadEducativa!)),
+
+    this.coordinadorService.getSeguimiento().pipe(
+      map(data => data.map(est => this.mapToEstudianteRow(est))),
       catchError(err => {
-        console.error('[GestionEstudiantes] Error fetching user or students:', err);
-        this.isLoading.set(false);
+        console.error('[GestionEstudiantes] Error fetching tracking data:', err);
         return of([] as EstudianteRow[]);
       })
     ).subscribe({
       next: (data) => {
-        const studentOnlyData = data.filter(s => s.id !== userId);
-        this.students.set(studentOnlyData);
-        this.updateStats(studentOnlyData);
+        this.students.set(data);
+        this.updateStats(data);
         this.isLoading.set(false);
       }
     });
+  }
+
+  private mapToEstudianteRow(est: SeguimientoEstudiante): EstudianteRow {
+    return {
+      id: est.estudianteId,
+      identificacion: '', // Se podría traer del detalle si es necesario
+      tipoIdentificacion: '',
+      nombres: est.nombre,
+      apellidos: '',
+      correo: '',
+      telefono: '',
+      direccion: '',
+      activo: true,
+      curso: est.grado || 'Por asignar',
+      entidad: est.entidadNombre || 'Sin asignar',
+      horas: `${est.horasValidadas}/${est.horasTotales}`,
+      progreso: est.porcentajeProgreso,
+      estado: est.estado,
+      color: this.getColorByEstado(est.estado)
+    };
+  }
+
+  private getColorByEstado(estado: string): string {
+    switch (estado) {
+      case 'Completado': return 'emerald';
+      case 'En proceso': return 'amber';
+      case 'Sin iniciar': return 'rose';
+      case 'Asignado': return 'sky';
+      default: return 'slate';
+    }
   }
 
   private updateStats(data: EstudianteRow[]) {
