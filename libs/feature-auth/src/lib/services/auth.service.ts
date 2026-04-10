@@ -54,7 +54,12 @@ export class AuthService {
     localStorage.removeItem('ss_last_activity');
     localStorage.removeItem('ss_force_logout');
     this._currentUser.set(null);
-    this.router.navigate(['/']);
+
+    const logoutUrl = `${this.keycloak}/protocol/openid-connect/logout`;
+    const clientId = environment.keycloak.clientId;
+    const redirectUri = window.location.origin + '/';
+
+    window.location.href = `${logoutUrl}?client_id=${clientId}&post_logout_redirect_uri=${encodeURIComponent(redirectUri)}`;
   }
 
   getServerTimeSecs(): number {

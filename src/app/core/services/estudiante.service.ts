@@ -36,8 +36,8 @@ export class EstudianteService {
       entidad: est.entidadSs || 'Sin asignar',
       horas: '0/80',
       progreso: 0,
-      estado: est.activo ? 'Registrado' : 'Inactivo',
-      color: est.activo ? 'sky' : 'slate'
+      estado: 'Sin iniciar',
+      color: 'rose'
     };
   }
 }

@@ -1,8 +1,7 @@
 <form [formGroup]="registerForm" class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
 
-  <!-- Tipo de Documento -->
   <div class="flex flex-col gap-2">
-    <label for="idTipoIdentificacion" 
+    <label for="idTipoIdentificacion"
       [class]="theme() === 'glass' ? 'text-white/80 text-sm font-medium pl-1' : 'text-slate-600 text-sm font-medium pl-1'">
       Tipo de Documento
     </label>
@@ -11,15 +10,14 @@
       [styleClass]="theme() === 'glass' 
         ? '!bg-white/10 !border !border-white/20 !rounded-xl !text-white !h-12 !flex !items-center !px-4 hover:!bg-white/15 focus:!bg-white/20 transition-all shadow-none'
         : '!bg-slate-50 !border !border-slate-200 !rounded-xl !text-slate-900 !h-12 !flex !items-center !px-4 hover:!bg-white transition-all shadow-none'"></p-select>
-    <small [class]="theme() === 'glass' ? 'text-red-300 px-2' : 'text-red-500 px-2'" 
+    <small [class]="theme() === 'glass' ? 'text-red-300 px-2' : 'text-red-500 px-2'"
       *ngIf="registerForm.get('idTipoIdentificacion')?.touched && registerForm.get('idTipoIdentificacion')?.invalid">
       Obligatorio
     </small>
   </div>
 
-  <!-- Identificación -->
   <div class="flex flex-col gap-2">
-    <label for="identificacion" 
+    <label for="identificacion"
       [class]="theme() === 'glass' ? 'text-white/80 text-sm font-medium pl-1' : 'text-slate-600 text-sm font-medium pl-1'">
       Número de Identificación
     </label>
@@ -27,15 +25,14 @@
       [class]="theme() === 'glass'
         ? '!bg-white/10 !border !border-white/20 !rounded-xl !text-white !px-4 !h-12 hover:!bg-white/15 focus:!bg-white/20 transition-all outline-none w-full shadow-none'
         : '!bg-slate-50 !border !border-slate-200 !rounded-xl !text-slate-900 !px-4 !h-12 hover:!bg-white transition-all outline-none w-full shadow-none'" />
-    <small [class]="theme() === 'glass' ? 'text-red-300 px-2' : 'text-red-500 px-2'" 
+    <small [class]="theme() === 'glass' ? 'text-red-300 px-2' : 'text-red-500 px-2'"
       *ngIf="registerForm.get('identificacion')?.touched && registerForm.get('identificacion')?.invalid">
       Obligatorio
     </small>
   </div>
 
-  <!-- Nombres -->
   <div class="flex flex-col gap-2">
-    <label for="nombres" 
+    <label for="nombres"
       [class]="theme() === 'glass' ? 'text-white/80 text-sm font-medium pl-1' : 'text-slate-600 text-sm font-medium pl-1'">
       Nombres
     </label>
@@ -45,9 +42,8 @@
         : '!bg-slate-50 !border !border-slate-200 !rounded-xl !text-slate-900 !px-4 !h-12 hover:!bg-white transition-all outline-none w-full shadow-none'" />
   </div>
 
-  <!-- Apellidos -->
   <div class="flex flex-col gap-2">
-    <label for="apellidos" 
+    <label for="apellidos"
       [class]="theme() === 'glass' ? 'text-white/80 text-sm font-medium pl-1' : 'text-slate-600 text-sm font-medium pl-1'">
       Apellidos
     </label>
@@ -57,9 +53,8 @@
         : '!bg-slate-50 !border !border-slate-200 !rounded-xl !text-slate-900 !px-4 !h-12 hover:!bg-white transition-all outline-none w-full shadow-none'" />
   </div>
 
-  <!-- Correo -->
   <div class="col-span-full flex flex-col gap-2">
-    <label for="correo" 
+    <label for="correo"
       [class]="theme() === 'glass' ? 'text-white/80 text-sm font-medium pl-1' : 'text-slate-600 text-sm font-medium pl-1'">
       Correo Electrónico
     </label>
@@ -69,9 +64,8 @@
         : '!bg-slate-50 !border !border-slate-200 !rounded-xl !text-slate-900 !px-4 !h-12 hover:!bg-white transition-all outline-none w-full shadow-none'" />
   </div>
 
-  <!-- Género (Specific H2) -->
   <div class="flex flex-col gap-2" *ngIf="type() === 'estudiante' || isAdminMode()">
-    <label for="genero" 
+    <label for="genero"
       [class]="theme() === 'glass' ? 'text-white/80 text-sm font-medium pl-1' : 'text-slate-600 text-sm font-medium pl-1'">
       Género
     </label>
@@ -82,9 +76,8 @@
         : '!bg-slate-50 !border !border-slate-200 !rounded-xl !text-slate-900 !h-12 !flex !items-center !px-4 hover:!bg-white transition-all shadow-none'"></p-select>
   </div>
 
-  <!-- Grado (Specific H2) -->
   <div class="flex flex-col gap-2" *ngIf="type() === 'estudiante'">
-    <label for="grado" 
+    <label for="grado"
       [class]="theme() === 'glass' ? 'text-white/80 text-sm font-medium pl-1' : 'text-slate-600 text-sm font-medium pl-1'">
       Grado
     </label>
@@ -95,9 +88,8 @@
         : '!bg-slate-50 !border !border-slate-200 !rounded-xl !text-slate-900 !h-12 !flex !items-center !px-4 hover:!bg-white transition-all shadow-none'"></p-select>
   </div>
 
-  <!-- Teléfono -->
   <div class="flex flex-col gap-2">
-    <label for="telefono" 
+    <label for="telefono"
       [class]="theme() === 'glass' ? 'text-white/80 text-sm font-medium pl-1' : 'text-slate-600 text-sm font-medium pl-1'">
       Teléfono
     </label>
@@ -107,9 +99,8 @@
         : '!bg-slate-50 !border !border-slate-200 !rounded-xl !text-slate-900 !px-4 !h-12 hover:!bg-white transition-all outline-none w-full shadow-none'" />
   </div>
 
-  <!-- Dirección -->
   <div class="flex flex-col gap-2">
-    <label for="direccion" 
+    <label for="direccion"
       [class]="theme() === 'glass' ? 'text-white/80 text-sm font-medium pl-1' : 'text-slate-600 text-sm font-medium pl-1'">
       Dirección
     </label>
@@ -119,9 +110,8 @@
         : '!bg-slate-50 !border !border-slate-200 !rounded-xl !text-slate-900 !px-4 !h-12 hover:!bg-white transition-all outline-none w-full shadow-none'" />
   </div>
 
-  <!-- Contraseña -->
   <div class="col-span-full flex flex-col gap-2" *ngIf="!isAdminMode()">
-    <label for="clave" 
+    <label for="clave"
       [class]="theme() === 'glass' ? 'text-white/80 text-sm font-medium pl-1' : 'text-slate-600 text-sm font-medium pl-1'">
       Contraseña
     </label>

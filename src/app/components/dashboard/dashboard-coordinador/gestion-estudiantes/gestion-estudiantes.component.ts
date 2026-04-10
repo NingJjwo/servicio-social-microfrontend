@@ -7,6 +7,7 @@ import { SelectModule } from 'primeng/select';
 import { TableModule } from 'primeng/table';
 import { TagModule } from 'primeng/tag';
 import { ProgressBarModule } from 'primeng/progressbar';
+import { TooltipModule } from 'primeng/tooltip';
 import { DialogService, DynamicDialogRef } from 'primeng/dynamicdialog';
 import { ModalRegistroEstudianteComponent } from '@components/modals/modal-registro-estudiante/modal-registro-estudiante.component';
 import { EstudianteService, EstudianteRow } from '@services/estudiante.service';
@@ -23,7 +24,8 @@ import { AuthService } from 'feature-auth';
     SelectModule,
     TableModule,
     TagModule,
-    ProgressBarModule
+    ProgressBarModule,
+    TooltipModule
   ],
   providers: [DialogService],
   templateUrl: './gestion-estudiantes.component.html'
@@ -37,16 +39,30 @@ export class GestionEstudiantesComponent implements OnInit {
   readonly isLoading = signal(false);
   readonly students = signal<EstudianteRow[]>([]);
 
-  readonly stats = [
-    { label: 'Estudiantes', value: 0, icon: 'pi pi-users', color: 'blue' },
-    { label: 'Completados', value: 0, icon: 'pi pi-check-circle', color: 'emerald' },
-    { label: 'En proceso', value: 0, icon: 'pi pi-sync', color: 'sky' },
-    { label: 'Sin iniciar', value: 0, icon: 'pi pi-exclamation-circle', color: 'rose' },
-  ];
+  readonly stats = signal([
+    { label: 'Estudiantes', value: 0, icon: 'pi pi-users', color: 'purple' },
+    { label: 'Horas Totales', value: 0, icon: 'pi pi-clock', color: 'emerald' },
+    { label: 'Inscripciones', value: 3, icon: 'pi pi-file-edit', color: 'indigo' },
+    { label: 'Pendientes', value: 12, icon: 'pi pi-exclamation-circle', color: 'rose' },
+  ]);
 
   readonly periods = [
     { label: 'Periodo 2026-1', value: '2026-1' },
     { label: 'Periodo 2025-2', value: '2025-2' }
+  ];
+
+  readonly statusOptions = [
+    { label: 'Todos los estados', value: null },
+    { label: 'Registrado', value: 'Registrado' },
+    { label: 'En proceso', value: 'En proceso' },
+    { label: 'Completado', value: 'Completado' },
+    { label: 'Inactivo', value: 'Inactivo' }
+  ];
+
+  readonly gradeOptions = [
+    { label: 'Todos los grados', value: null },
+    { label: '10º Grado', value: '10º Grado' },
+    { label: '11º Grado', value: '11º Grado' }
   ];
 
   ngOnInit() {
@@ -84,10 +100,28 @@ export class GestionEstudiantesComponent implements OnInit {
   }
 
   private updateStats(data: EstudianteRow[]) {
-    this.stats[0].value = data.length;
-    this.stats[1].value = data.filter(s => s.estado === 'Completado').length;
-    this.stats[2].value = data.filter(s => s.estado === 'En progreso' || s.estado === 'Registrado').length;
-    this.stats[3].value = data.filter(s => s.estado === 'Sin iniciar').length;
+    const totalHours = data.reduce((acc, curr) => {
+      const hours = parseInt(curr.horas.split('/')[0]) || 0;
+      return acc + hours;
+    }, 0);
+
+    const updatedStats = this.stats().map((stat, index) => {
+      if (index === 0) return { ...stat, value: data.length };
+      if (index === 1) return { ...stat, value: totalHours };
+      if (index === 2) return { ...stat, value: 4 }; // Mock inscriptions
+      if (index === 3) return { ...stat, value: 8 }; // Mock pending
+      return stat;
+    });
+
+    this.stats.set(updatedStats);
+  }
+
+  exportToCSV(dt: any) {
+    dt.exportCSV();
+  }
+
+  onFilter(dt: any, value: any, field: string) {
+    dt.filter(value, field, 'equals');
   }
 
   openRegistroModal() {

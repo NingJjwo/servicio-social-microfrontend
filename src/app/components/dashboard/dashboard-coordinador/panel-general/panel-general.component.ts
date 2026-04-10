@@ -13,7 +13,7 @@ import { CommonModule } from '@angular/common';
       <h2 class="text-3xl font-black text-slate-800 tracking-tight mb-2">Panel General</h2>
       <p class="text-slate-400 font-medium text-lg">panel general works</p>
       
-      <div class="mt-8 px-6 py-2 bg-blue-50 text-blue-600 rounded-full text-xs font-bold uppercase tracking-widest border border-blue-100">
+      <div class="mt-8 px-6 py-2 bg-purple-50 text-purple-600 rounded-full text-xs font-bold uppercase tracking-widest border border-purple-100">
         Módulo en Desarrollo
       </div>
     </div>
