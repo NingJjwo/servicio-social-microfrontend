@@ -1,7 +1,7 @@
 import { Component, signal, computed, OnInit, inject } from '@angular/core';
 import { CommonModule, DecimalPipe } from '@angular/common';
 import { NavbarEstudianteComponent } from '../../navbar/navbar-estudiante/navbar-estudiante.component';
-import { AuthService } from 'feature-auth';
+import { AuthService, JwtPayload } from 'feature-auth';
 import { UsuarioService } from '@services/usuario.service';
 import { PostulacionService } from '@services/postulacion.service';
 import { Usuario } from '@models/usuario.model';
@@ -126,8 +126,8 @@ export class DashboardEstudianteComponent implements OnInit {
   ]);
 
   ngOnInit(): void {
-    const tokenPayload = this.authService.currentUser();
-    const ssId = (tokenPayload as any)?.['ss-id'];
+    const tokenPayload = this.authService.currentUser() as JwtPayload | null;
+    const ssId = tokenPayload?.['ss-id'];
 
     if (ssId) {
       this.usuarioService.getUsuario(ssId).subscribe({
