@@ -5,8 +5,8 @@ import { fromEvent, merge, timer, Subject, Subscription, interval } from 'rxjs';
 import { throttleTime, switchMap, tap, filter, startWith } from 'rxjs/operators';
 import { AuthService } from './auth.service';
 
-const IDLE_TIMEOUT_MS = 1 * 60 * 1000;      // 1 minute 
-const WARNING_BEFORE_MS = 30 * 1000;        // 30 seconds 
+const IDLE_TIMEOUT_MS = 45 * 60 * 1000;      // 45 minutes 
+const WARNING_BEFORE_MS = 40 * 60 * 1000;        // 40 minutes 
 const THROTTLE_MS = 1000;
 const COUNTDOWN_INTERVAL_MS = 10_000;
 
