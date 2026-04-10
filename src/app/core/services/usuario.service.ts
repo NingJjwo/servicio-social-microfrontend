@@ -17,4 +17,8 @@ export class UsuarioService {
         return this.http.get<Usuario>(`${this.base}/${id}`);
     }
 
+    updateUsuario(id: string, data: Partial<Usuario>): Observable<Usuario> {
+        return this.http.put<Usuario>(`${this.base}/${id}`, data);
+    }
+
 }

@@ -49,6 +49,34 @@ export const routes: Routes = [
       import('./components/catalogo-entidades/catalogo-entidades.component').then((m) => m.CatalogoEntidadesComponent),
   },
   {
+    path: 'coordinador',
+    loadComponent: () =>
+      import('./components/dashboard/dashboard-coordinador/dashboard-coordinador.component').then((m) => m.DashboardCoordinadorComponent),
+    children: [
+      { path: '', redirectTo: 'inicio', pathMatch: 'full' },
+      { 
+        path: 'inicio', 
+        loadComponent: () => import('./components/dashboard/dashboard-coordinador/pages/inicio/inicio.component').then(m => m.InicioComponent) 
+      },
+      { 
+        path: 'estudiantes', 
+        loadComponent: () => import('./components/dashboard/dashboard-coordinador/pages/estudiantes/estudiantes.component').then(m => m.EstudiantesComponent) 
+      },
+      { 
+        path: 'entidades', 
+        loadComponent: () => import('./components/dashboard/dashboard-coordinador/pages/entidades/entidades.component').then(m => m.EntidadesComponent) 
+      },
+      { 
+        path: 'solicitudes', 
+        loadComponent: () => import('./components/dashboard/dashboard-coordinador/pages/solicitudes/solicitudes.component').then(m => m.SolicitudesComponent) 
+      },
+      { 
+        path: 'configuracion', 
+        loadComponent: () => import('./components/dashboard/dashboard-coordinador/pages/configuracion/configuracion.component').then(m => m.ConfiguracionComponent) 
+      }
+    ]
+  },
+  {
     path: '**',
     redirectTo: '',
   },

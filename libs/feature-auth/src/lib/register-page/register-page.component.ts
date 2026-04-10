@@ -1,17 +1,24 @@
-import { Component, inject, input, signal, resource } from '@angular/core';
+import { Component, inject, input, signal, computed } from '@angular/core';
 import { CommonModule, Location } from '@angular/common';
-import { ReactiveFormsModule } from '@angular/forms';
+import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { firstValueFrom, lastValueFrom } from 'rxjs';
+import { firstValueFrom } from 'rxjs';
 import { InputTextModule } from 'primeng/inputtext';
+import { PasswordModule } from 'primeng/password';
 import { ButtonModule } from 'primeng/button';
+import { SelectModule } from 'primeng/select';
+import { FloatLabelModule } from 'primeng/floatlabel';
 import { MessageService } from 'primeng/api';
 import { RippleModule } from 'primeng/ripple';
 import { ToastModule } from 'primeng/toast';
-import { RegistrationService, RegisterType, RegisterRequest, TipoIdentificacion } from 'feature-auth';
+import { CardModule } from 'primeng/card';
+import { DividerModule } from 'primeng/divider';
+import { RegistrationService } from 'feature-auth';
 import { CatalogService } from '@services/catalog.service';
 import { ConnectionService } from '@shared/resilience';
-import { RegisterFormComponent } from '../ui/register-form/register-form.component';
+import { RegisterType, RegisterRequest, TipoIdentificacion, Entidad } from '../models/auth.model';
+import { lastValueFrom } from 'rxjs';
+import { resource } from '@angular/core';
 
 @Component({
   selector: 'app-register-page',
@@ -20,16 +27,21 @@ import { RegisterFormComponent } from '../ui/register-form/register-form.compone
     CommonModule,
     ReactiveFormsModule,
     InputTextModule,
+    PasswordModule,
     ButtonModule,
+    SelectModule,
+    FloatLabelModule,
     ToastModule,
+    CardModule,
+    DividerModule,
     RouterLink,
-    RippleModule,
-    RegisterFormComponent
+    RippleModule
   ],
   providers: [MessageService],
   templateUrl: './register-page.component.html'
 })
 export class RegisterPageComponent {
+  private readonly fb = inject(FormBuilder).nonNullable;
   private readonly router = inject(Router);
   private readonly registrationService = inject(RegistrationService);
   private readonly catalogService = inject(CatalogService);
@@ -44,17 +56,48 @@ export class RegisterPageComponent {
     loader: () => lastValueFrom(this.catalogService.getTiposIdentificacion())
   });
 
+  readonly institutionsResource = resource<Entidad[], unknown>({
+    loader: () => lastValueFrom(this.catalogService.getEntidades())
+  });
+
+  readonly educationalInstitutions = computed(() => {
+    return (this.institutionsResource.value() || []).filter(e => e.tipo === 'EDUCATIVA');
+  });
+
   constructor() {
     this.connection.reconnected$.subscribe(() => {
       this.idTypesResource.reload();
+      this.institutionsResource.reload();
     });
   }
 
-  async onRegister(formData: any) {
+  readonly registerForm = this.fb.group({
+    identificacion: ['', [Validators.required]],
+    idTipoIdentificacion: ['', [Validators.required]],
+    nombres: ['', [Validators.required, Validators.minLength(2)]],
+    apellidos: ['', [Validators.required]],
+    telefono: ['', [Validators.required]],
+    direccion: ['', [Validators.required]],
+    correo: ['', [Validators.required, Validators.email]],
+    clave: ['', [Validators.required, Validators.minLength(6)]],
+    idEntidadEducativa: ['']
+  });
+
+  async onSubmit() {
+    if (this.registerForm.invalid) {
+      this.registerForm.markAllAsTouched();
+      this.messageService.add({
+        severity: 'error',
+        summary: 'Error',
+        detail: 'Por favor complete todos los campos correctamente'
+      });
+      return;
+    }
+
     this.loading.set(true);
 
     try {
-      const payload = formData as RegisterRequest;
+      const payload = this.registerForm.getRawValue() as RegisterRequest;
       await firstValueFrom(this.registrationService.register(payload));
 
       this.messageService.add({
