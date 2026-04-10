@@ -20,6 +20,8 @@ export class AuthService {
   private readonly _currentUser = signal<JwtPayload | null>(null);
   readonly currentUser = this._currentUser.asReadonly();
 
+  private clockOffset = 0;
+
   constructor() {
     this.loadToken();
   }
@@ -55,10 +57,14 @@ export class AuthService {
     this.router.navigate(['/']);
   }
 
+  getServerTimeSecs(): number {
+    return Math.floor(Date.now() / 1000) + this.clockOffset;
+  }
+
   getToken(): string | null {
     return localStorage.getItem(this.TOKEN_KEY);
   }
-  
+
   getAuthenticatedImage(url: string): Observable<string> {
     return this.http.get(url, { responseType: 'blob' }).pipe(
       map(blob => URL.createObjectURL(blob))
@@ -71,8 +77,8 @@ export class AuthService {
 
     const payload = this.currentUser();
     if (payload && payload.exp) {
-      const now = Math.floor(Date.now() / 1000);
-      return payload.exp > now;
+      const serverNowSecs = Math.floor(Date.now() / 1000) + this.clockOffset;
+      return payload.exp > serverNowSecs;
     }
     return true;
   }
@@ -85,6 +91,11 @@ export class AuthService {
   private storeToken(token: string): void {
     localStorage.setItem(this.TOKEN_KEY, token);
     const payload = this.decodeToken(token);
+
+    if (payload && payload.iat) {
+      this.clockOffset = payload.iat - Math.floor(Date.now() / 1000);
+    }
+
     this._currentUser.set(payload);
   }
 
@@ -92,6 +103,9 @@ export class AuthService {
     const token = this.getToken();
     if (token) {
       const payload = this.decodeToken(token);
+      if (payload && payload.iat) {
+        this.clockOffset = payload.iat - Math.floor(Date.now() / 1000);
+      }
       this._currentUser.set(payload);
     }
   }

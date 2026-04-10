@@ -29,7 +29,13 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
 
   return next(request).pipe(
     catchError((error: HttpErrorResponse) => {
-      if (error.status === 0 || error.status >= 500) {
+      if (error.status === 401) {
+        if (!authService.isLoggedIn()) {
+          authService.logout();
+        } else {
+          console.error('[AuthInterceptor] 401 Unauthorized on a valid session. Possible forbidden resource or invalid endpoint mapping.', error.url);
+        }
+      } else if (error.status === 0 || error.status >= 500) {
         connectionService.notifyError();
       }
       return throwError(() => error);

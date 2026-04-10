@@ -1,0 +1,62 @@
+<div class="px-4 pb-8">
+
+  <div *ngIf="registeredCredentials()" class="flex flex-col items-center gap-6 py-8 animate-in zoom-in duration-500">
+    <div class="w-20 h-20 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center shadow-inner">
+      <i class="pi pi-check text-4xl font-bold"></i>
+    </div>
+
+    <div class="text-center">
+      <h2 class="text-2xl font-bold text-slate-800">Estudiante Registrado</h2>
+      <p class="text-slate-500">Credenciales generadas correctamente para el estudiante.</p>
+    </div>
+
+    <div class="w-full bg-slate-50 rounded-2xl p-6 border border-slate-200 flex flex-col gap-4">
+      <div class="flex flex-col gap-1">
+        <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Usuario (Correo)</span>
+        <div class="flex items-center justify-between bg-white border border-slate-200 rounded-xl px-4 py-3">
+          <span class="font-mono text-slate-700">{{ registeredCredentials()?.username }}</span>
+          <button (click)="copyToClipboard(registeredCredentials()?.username || '', 'Usuario')" 
+            class="pi pi-copy text-slate-400 hover:text-blue-500 transition-colors"></button>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-1">
+        <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Contraseña Temporal</span>
+        <div class="flex items-center justify-between bg-white border border-slate-200 rounded-xl px-4 py-3">
+          <span class="font-mono text-emerald-600 font-bold tracking-wider">{{ registeredCredentials()?.password
+            }}</span>
+          <button (click)="copyToClipboard(registeredCredentials()?.password || '', 'Contraseña')" 
+            class="pi pi-copy text-slate-400 hover:text-blue-500 transition-colors"></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="flex flex-col gap-3 w-full">
+      <p class="text-xs text-slate-400 text-center italic">
+        Entregue estas credenciales al estudiante. Se ha enviado una copia al correo institucional.
+      </p>
+      <button pButton label="Finalizar y Cerrar" (click)="close(true)"
+        class="w-full !bg-blue-600 !text-white !border-none !rounded-xl !h-12 hover:!bg-blue-700 transition-all shadow-lg shadow-blue-200"></button>
+    </div>
+  </div>
+
+  <div *ngIf="!registeredCredentials()" class="flex flex-col gap-8">
+    <div class="bg-blue-50 border-l-4 border-blue-400 p-4 rounded-r-xl">
+      <p class="text-sm text-blue-700 font-medium">
+        <i class="pi pi-info-circle mr-2"></i>
+        Como coordinador, estás registrando manualmente a un estudiante. El sistema generará una contraseña temporal
+        automáticamente.
+      </p>
+    </div>
+
+    <feature-auth-register-form #regForm [type]="'estudiante'" [theme]="'light'"
+      [idTypes]="idTypesResource.value() || []" [isLoading]="loading()" [isAdminMode]="true"
+      (formSubmitted)="onRegister($event)"></feature-auth-register-form>
+
+    <div class="flex justify-end gap-3 mt-4">
+      <button pButton label="Cancelar" (click)="close()" class="p-button-text !text-slate-500"></button>
+      <button pButton label="Generar Cuenta y Credenciales" (click)="regForm.submit()" [loading]="loading()"
+        class="!bg-blue-600 !text-white !border-none !rounded-xl !h-12 !px-8 shadow-blue-200 shadow-lg hover:!bg-blue-700 transition-all"></button>
+    </div>
+  </div>
+</div>
