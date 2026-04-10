@@ -1,4 +1,6 @@
 export interface OfertaEntidad {
+    id: string;
+    imageUrl: string;
     nombre: string;
     nombreEntidad: string;
     municipio: string;

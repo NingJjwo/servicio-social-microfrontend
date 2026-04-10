@@ -28,6 +28,8 @@ export interface JwtPayload {
   realm_access?: {
     roles: string[];
   };
+  'ss-id'?: string;
+  [key: string]: any;
 }
 
 export interface RegisterRequest {
