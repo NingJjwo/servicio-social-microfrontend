@@ -1,0 +1,94 @@
+:host {
+    display: block;
+}
+
+.animate-fade-in {
+    animation: fadeIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+::ng-deep {
+    .coordinador-table {
+        .p-datatable-thead > tr > th {
+            background: transparent;
+            border: none;
+            font-size: 10px;
+        }
+
+        .p-datatable-tbody > tr {
+            background: transparent;
+        }
+
+        .p-paginator {
+            background: transparent;
+            border: none;
+            padding: 1.5rem 0 0;
+            justify-content: flex-end;
+            gap: 4px;
+
+            .p-paginator-page,
+            .p-paginator-next,
+            .p-paginator-last,
+            .p-paginator-first,
+            .p-paginator-prev {
+                width: 2.5rem;
+                height: 2.5rem;
+                border-radius: 12px;
+                font-weight: 800;
+                font-size: 12px;
+                color: #64748b;
+                margin: 0;
+                transition: all 0.2s ease;
+
+                &.p-highlight {
+                    background: linear-gradient(135deg, #7c3aed, #4f46e5);
+                    color: white;
+                    box-shadow: 0 4px 12px rgba(124, 58, 237, 0.35);
+                }
+
+                &:hover:not(.p-highlight) {
+                    background: #f5f3ff;
+                    color: #7c3aed;
+                }
+            }
+        }
+    }
+
+    .p-select {
+        border-color: #f1f5f9;
+        transition: all 0.2s ease;
+
+        &:not(.p-disabled).p-focus {
+            border-color: #a78bfa;
+            box-shadow: 0 0 0 4px rgba(167, 139, 250, 0.15);
+        }
+    }
+
+    .p-iconfield {
+        display: flex;
+        align-items: center;
+        position: relative;
+
+        .p-inputicon {
+            position: absolute;
+            left: 1.15rem;
+            color: #94a3b8;
+            font-size: 15px;
+            pointer-events: none;
+            z-index: 1;
+            transition: color 0.2s ease;
+        }
+
+        &:focus-within .p-inputicon {
+            color: #7c3aed;
+        }
+
+        input {
+            padding-left: 2.85rem !important;
+        }
+    }
+}
