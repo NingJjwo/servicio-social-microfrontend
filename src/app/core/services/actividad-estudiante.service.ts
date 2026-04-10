@@ -9,7 +9,7 @@ import { ActividadEstudiante, ActividadEstudianteRequest, CalificacionActividadE
     providedIn: 'root'
 })
 export class ActividadEstudianteService {
-    private readonly base = `${environment.apiUrl}/actividad-estudiantes`;
+    private readonly base = `${environment.apiUrl}/actividades-estudiantes`;
 
     constructor(private http: HttpClient) { }
 
@@ -25,8 +25,8 @@ export class ActividadEstudianteService {
         return this.http.get<ActividadEstudiante>(`${this.base}/${id}`);
     }
 
-    create(ActividadEstudianteRequest: ActividadEstudianteRequest): Observable<ActividadEstudiante> {
-        return this.http.post<ActividadEstudiante>(`${this.base}`, ActividadEstudianteRequest);
+    create(formData: FormData): Observable<ActividadEstudiante> {
+        return this.http.post<ActividadEstudiante>(`${this.base}`, formData);
     }
 
     calificar(id: string, CalificacionActividadEstudiante: CalificacionActividadEstudiante): Observable<ActividadEstudiante> {
