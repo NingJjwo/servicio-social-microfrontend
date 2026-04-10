@@ -21,28 +21,8 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./components/dashboard/dashboard-estudiante/dashboard-estudiante.component').then((m) => m.DashboardEstudianteComponent),
   },
-  {
-    path: 'coordinador',
-    loadComponent: () =>
-      import('./components/dashboard/dashboard-coordinador/dashboard-coordinador.component').then((m) => m.DashboardCoordinadorComponent),
-    children: [
-      {
-        path: '',
-        redirectTo: 'panel',
-        pathMatch: 'full'
-      },
-      {
-        path: 'panel',
-        loadComponent: () =>
-          import('./components/dashboard/dashboard-coordinador/panel-general/panel-general.component').then((m) => m.PanelGeneralComponent),
-      },
-      {
-        path: 'estudiantes',
-        loadComponent: () =>
-          import('./components/dashboard/dashboard-coordinador/gestion-estudiantes/gestion-estudiantes.component').then((m) => m.GestionEstudiantesComponent),
-      }
-    ]
-  },
+
+
   {
     path: 'catalogo-entidades',
     loadComponent: () =>
@@ -53,26 +33,27 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./components/dashboard/dashboard-coordinador/dashboard-coordinador.component').then((m) => m.DashboardCoordinadorComponent),
     children: [
-      { path: '', redirectTo: 'inicio', pathMatch: 'full' },
-      { 
-        path: 'inicio', 
-        loadComponent: () => import('./components/dashboard/dashboard-coordinador/pages/inicio/inicio.component').then(m => m.InicioComponent) 
+      { path: '', redirectTo: '/coordinador/inicio', pathMatch: 'full' },
+      {
+        path: 'inicio',
+        loadComponent: () => import('./components/dashboard/dashboard-coordinador/pages/inicio/inicio.component').then(m => m.InicioComponent)
       },
-      { 
-        path: 'estudiantes', 
-        loadComponent: () => import('./components/dashboard/dashboard-coordinador/pages/estudiantes/estudiantes.component').then(m => m.EstudiantesComponent) 
+      {
+        path: 'estudiantes',
+        loadComponent: () =>
+          import('./components/dashboard/dashboard-coordinador/gestion-estudiantes/gestion-estudiantes.component').then((m) => m.GestionEstudiantesComponent),
       },
-      { 
-        path: 'entidades', 
-        loadComponent: () => import('./components/dashboard/dashboard-coordinador/pages/entidades/entidades.component').then(m => m.EntidadesComponent) 
+      {
+        path: 'entidades',
+        loadComponent: () => import('./components/dashboard/dashboard-coordinador/pages/entidades/entidades.component').then(m => m.EntidadesComponent)
       },
-      { 
-        path: 'solicitudes', 
-        loadComponent: () => import('./components/dashboard/dashboard-coordinador/pages/solicitudes/solicitudes.component').then(m => m.SolicitudesComponent) 
+      {
+        path: 'solicitudes',
+        loadComponent: () => import('./components/dashboard/dashboard-coordinador/pages/solicitudes/solicitudes.component').then(m => m.SolicitudesComponent)
       },
-      { 
-        path: 'configuracion', 
-        loadComponent: () => import('./components/dashboard/dashboard-coordinador/pages/configuracion/configuracion.component').then(m => m.ConfiguracionComponent) 
+      {
+        path: 'configuracion',
+        loadComponent: () => import('./components/dashboard/dashboard-coordinador/pages/configuracion/configuracion.component').then(m => m.ConfiguracionComponent)
       }
     ]
   },
