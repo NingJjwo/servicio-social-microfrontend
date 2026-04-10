@@ -49,6 +49,8 @@ export class AuthService {
 
   logout(): void {
     localStorage.removeItem(this.TOKEN_KEY);
+    localStorage.removeItem('ss_last_activity');
+    localStorage.removeItem('ss_force_logout');
     this._currentUser.set(null);
     this.router.navigate(['/']);
   }

@@ -13,10 +13,9 @@ import { RippleModule } from 'primeng/ripple';
 import { ToastModule } from 'primeng/toast';
 import { CardModule } from 'primeng/card';
 import { DividerModule } from 'primeng/divider';
-import { RegistrationService } from 'feature-auth';
+import { RegistrationService, RegisterType, RegisterRequest, TipoIdentificacion } from 'feature-auth';
 import { CatalogService } from '@services/catalog.service';
 import { ConnectionService } from '@shared/resilience';
-import { RegisterType, RegisterRequest, TipoIdentificacion } from '../models/auth.model';
 import { lastValueFrom } from 'rxjs';
 import { resource } from '@angular/core';
 
