@@ -1,4 +1,4 @@
-import { Component, inject, input, signal } from '@angular/core';
+import { Component, inject, input, signal, computed } from '@angular/core';
 import { CommonModule, Location } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -16,7 +16,7 @@ import { DividerModule } from 'primeng/divider';
 import { RegistrationService } from 'feature-auth';
 import { CatalogService } from '@services/catalog.service';
 import { ConnectionService } from '@shared/resilience';
-import { RegisterType, RegisterRequest, TipoIdentificacion } from '../models/auth.model';
+import { RegisterType, RegisterRequest, TipoIdentificacion, Entidad } from '../models/auth.model';
 import { lastValueFrom } from 'rxjs';
 import { resource } from '@angular/core';
 
@@ -56,9 +56,18 @@ export class RegisterPageComponent {
     loader: () => lastValueFrom(this.catalogService.getTiposIdentificacion())
   });
 
+  readonly institutionsResource = resource<Entidad[], unknown>({
+    loader: () => lastValueFrom(this.catalogService.getEntidades())
+  });
+
+  readonly educationalInstitutions = computed(() => {
+    return (this.institutionsResource.value() || []).filter(e => e.tipo === 'EDUCATIVA');
+  });
+
   constructor() {
     this.connection.reconnected$.subscribe(() => {
       this.idTypesResource.reload();
+      this.institutionsResource.reload();
     });
   }
 
@@ -70,7 +79,8 @@ export class RegisterPageComponent {
     telefono: ['', [Validators.required]],
     direccion: ['', [Validators.required]],
     correo: ['', [Validators.required, Validators.email]],
-    clave: ['', [Validators.required, Validators.minLength(6)]]
+    clave: ['', [Validators.required, Validators.minLength(6)]],
+    idEntidadEducativa: ['']
   });
 
   async onSubmit() {

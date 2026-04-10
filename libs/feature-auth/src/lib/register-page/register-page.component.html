@@ -14,10 +14,14 @@
     </button>
   </div>
 
-  <div class="absolute top-[-5%] left-[-5%] w-[45%] h-[45%] rounded-full blur-[140px] opacity-20 pointer-events-none transition-all duration-700"
-    [style.background]="'var(--p-' + (type() === 'colegio' ? 'purple' : type() === 'entidad' ? 'teal' : 'blue') + '-400)'"></div>
-  <div class="absolute bottom-[-5%] right-[-5%] w-[40%] h-[40%] rounded-full blur-[140px] opacity-10 pointer-events-none transition-all duration-700 text-black"
-    [style.background]="'var(--p-' + (type() === 'colegio' ? 'purple' : type() === 'entidad' ? 'teal' : 'blue') + '-600)'"></div>
+  <div
+    class="absolute top-[-5%] left-[-5%] w-[45%] h-[45%] rounded-full blur-[140px] opacity-20 pointer-events-none transition-all duration-700"
+    [style.background]="'var(--p-' + (type() === 'colegio' ? 'purple' : type() === 'entidad' ? 'teal' : 'blue') + '-400)'">
+  </div>
+  <div
+    class="absolute bottom-[-5%] right-[-5%] w-[40%] h-[40%] rounded-full blur-[140px] opacity-10 pointer-events-none transition-all duration-700 text-black"
+    [style.background]="'var(--p-' + (type() === 'colegio' ? 'purple' : type() === 'entidad' ? 'teal' : 'blue') + '-600)'">
+  </div>
 
   <header class="flex flex-col items-center gap-4 mb-16 text-center z-10 w-full px-4">
     <h1 class="text-4xl md:text-5xl font-light text-white tracking-tight drop-shadow-lg">
@@ -100,6 +104,19 @@
             </ng-template>
           </p-password>
         </div>
+
+        @if (type() === 'colegio') {
+        <div class="col-span-full flex flex-col gap-2 animate-fade-in">
+          <label for="idEntidadEducativa" class="text-white/80 text-sm font-medium pl-1">Colegio que Representas</label>
+          <p-select id="idEntidadEducativa" [options]="educationalInstitutions()"
+            [loading]="institutionsResource.isLoading()" formControlName="idEntidadEducativa" optionLabel="nombre"
+            optionValue="id" appendTo="body" placeholder="Busca y selecciona tu institución..." [filter]="true"
+            filterBy="nombre"
+            [styleClass]="'!bg-white/10 !border !border-white/25 !rounded-full !text-white !h-12 !flex !items-center !px-4 hover:!bg-white/20 focus:!bg-white/20 transition-all dropdown-glass shadow-none'"></p-select>
+          <small class="text-white/50 text-[10px] ml-4 font-bold uppercase tracking-widest">Si tu colegio no aparece,
+            contacta al administrador del sistema.</small>
+        </div>
+        }
 
         <div class="col-span-full mt-6">
           <button
