@@ -11,7 +11,9 @@ import { TooltipModule } from 'primeng/tooltip';
 import { DialogService, DynamicDialogRef } from 'primeng/dynamicdialog';
 import { ModalRegistroEstudianteComponent } from '@components/modals/modal-registro-estudiante/modal-registro-estudiante.component';
 import { EstudianteService, EstudianteRow } from '@services/estudiante.service';
+import { UsuarioService } from '@services/usuario.service';
 import { AuthService } from 'feature-auth';
+import { switchMap, catchError, of, filter } from 'rxjs';
 
 @Component({
   selector: 'app-gestion-estudiantes',
@@ -33,6 +35,7 @@ import { AuthService } from 'feature-auth';
 export class GestionEstudiantesComponent implements OnInit {
   private readonly dialogService = inject(DialogService);
   private readonly estudianteService = inject(EstudianteService);
+  private readonly usuarioService = inject(UsuarioService);
   private readonly authService = inject(AuthService);
   private ref: DynamicDialogRef<ModalRegistroEstudianteComponent> | undefined | null;
 
@@ -71,29 +74,28 @@ export class GestionEstudiantesComponent implements OnInit {
 
   loadEstudiantes() {
     const user = this.authService.currentUser();
+    const userId = user?.['ss-id'];
 
-    const entidadId = user?.['id-entidad-educativa']
-      || user?.['id_ent_edu']
-      || user?.['edu-id'];
-
-    if (!entidadId) {
-      console.warn('[GestionEstudiantes] Acceso denegado: El coordinador no tiene una entidad educativa asignada.');
+    if (!userId) {
+      console.warn('[GestionEstudiantes] Acceso denegado: No se encontró el ID del usuario en el token.');
       this.isLoading.set(false);
       return;
     }
 
     this.isLoading.set(true);
-    this.estudianteService.getAllEstudiantes(entidadId).subscribe({
+    this.usuarioService.getUsuario(userId).pipe(
+      filter(profile => !!profile.entidadEducativa),
+      switchMap(profile => this.estudianteService.getAllEstudiantes(profile.entidadEducativa!)),
+      catchError(err => {
+        console.error('[GestionEstudiantes] Error fetching user or students:', err);
+        this.isLoading.set(false);
+        return of([] as EstudianteRow[]);
+      })
+    ).subscribe({
       next: (data) => {
-        const currentUserId = user?.sub || user?.['user_id'];
-        const studentOnlyData = data.filter(s => s.id !== currentUserId);
-
+        const studentOnlyData = data.filter(s => s.id !== userId);
         this.students.set(studentOnlyData);
         this.updateStats(studentOnlyData);
-        this.isLoading.set(false);
-      },
-      error: (err) => {
-        console.error('[GestionEstudiantes] Error loading students:', err);
         this.isLoading.set(false);
       }
     });

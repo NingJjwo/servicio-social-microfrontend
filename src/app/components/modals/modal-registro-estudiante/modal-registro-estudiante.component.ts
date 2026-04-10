@@ -5,6 +5,7 @@ import { ButtonModule } from 'primeng/button';
 import { MessageService } from 'primeng/api';
 import { RegistrationService, RegisterFormComponent, TipoIdentificacion, RegisterRequest, AuthService } from 'feature-auth';
 import { CatalogService } from '@services/catalog.service';
+import { UsuarioService } from '@services/usuario.service';
 import { firstValueFrom, lastValueFrom, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { resource } from '@angular/core';
@@ -19,6 +20,7 @@ export class ModalRegistroEstudianteComponent {
   private readonly ref = inject(DynamicDialogRef);
   private readonly registrationService = inject(RegistrationService);
   private readonly catalogService = inject(CatalogService);
+  private readonly usuarioService = inject(UsuarioService);
   private readonly messageService = inject(MessageService);
   private readonly authService = inject(AuthService);
 
@@ -39,19 +41,24 @@ export class ModalRegistroEstudianteComponent {
     payload.clave = tempPassword;
 
     const user = this.authService.currentUser();
-    const entidadId = user?.['id-entidad-educativa']
-      || user?.['id_ent_edu']
-      || user?.['edu-id'];
+    const userId = user?.['ss-id'];
 
-    if (!entidadId) {
+    if (!userId) {
       this.loading.set(false);
-      this.messageService.add({ severity: 'error', summary: 'Acceso Denegado', detail: 'Tu sesión no está vinculada a ninguna entidad educativa.' });
+      this.messageService.add({ severity: 'error', summary: 'Acceso Denegado', detail: 'No se encontró el ID del usuario en el token.' });
       return;
     }
 
-    payload.idEntidadEducativa = entidadId;
-
     try {
+      const profile = await firstValueFrom(this.usuarioService.getUsuario(userId));
+
+      if (!profile.entidadEducativa) {
+        this.loading.set(false);
+        this.messageService.add({ severity: 'error', summary: 'Acceso Denegado', detail: 'Tu perfil no está vinculado a ninguna entidad educativa.' });
+        return;
+      }
+
+      payload.idEntidadEducativa = profile.entidadEducativa;
       await firstValueFrom(this.registrationService.register(payload));
 
       this.registeredCredentials.set({
