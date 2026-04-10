@@ -35,7 +35,7 @@
       <p class="text-xs text-slate-400 text-center italic">
         Entregue estas credenciales al estudiante. Se ha enviado una copia al correo institucional.
       </p>
-      <button pButton label="Finalizar y Cerrar" (click)="close(true)"
+      <button type="button" pButton label="Finalizar y Cerrar" (click)="close(true)"
         class="w-full !bg-purple-600 !text-white !border-none !rounded-xl !h-12 hover:!bg-purple-700 transition-all shadow-lg shadow-purple-200"></button>
     </div>
   </div>
@@ -54,8 +54,8 @@
       (formSubmitted)="onRegister($event)"></feature-auth-register-form>
 
     <div class="flex justify-end gap-3 mt-4">
-      <button pButton label="Cancelar" (click)="close()" class="p-button-text !text-slate-500"></button>
-      <button pButton label="Generar Cuenta y Credenciales" (click)="regForm.submit()" [loading]="loading()"
+      <button type="button" pButton label="Cancelar" (click)="close()" class="p-button-text !text-slate-500"></button>
+      <button type="button" pButton label="Generar Cuenta y Credenciales" (click)="regForm.submit()" [loading]="loading()"
         class="!bg-purple-600 !text-white !border-none !rounded-xl !h-12 !px-8 shadow-purple-200 shadow-lg hover:!bg-purple-700 transition-all"></button>
     </div>
   </div>
