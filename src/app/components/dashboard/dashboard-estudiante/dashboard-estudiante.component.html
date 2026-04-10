@@ -50,17 +50,22 @@
           </div>
 
           <div class="flex items-end gap-2 mb-1.5">
-            <span class="text-white text-5xl md:text-6xl font-black tracking-tight leading-none">70</span>
-            <span class="text-[var(--p-primary-estudiante-200)] text-xl font-medium mb-1">/ 80h</span>
+            <span class="text-white text-5xl md:text-6xl font-black tracking-tight leading-none">{{ horasCompletadas()
+              }}</span>
+            <span class="text-[var(--p-primary-estudiante-200)] text-xl font-medium mb-1">/ {{ horasTotales() }}h</span>
           </div>
           <p class="text-white/50 text-xs mb-5">horas de servicio completadas</p>
 
           <!-- Custom Progress Bar -->
           <div class="relative w-full">
-            <div class="w-full h-2.5 bg-black/25 rounded-full overflow-hidden backdrop-blur-sm shadow-inner">
+            <div class="w-full h-2.5 bg-black/25 rounded-full overflow-hidden backdrop-blur-sm shadow-inner flex">
+              <!-- Real Progress -->
               <div
-                class="h-full rounded-full bg-gradient-to-r from-white/90 to-white transition-all duration-1000 ease-out shadow-sm"
-                [style.width.%]="progresoPorcentaje()"></div>
+                class="h-full bg-gradient-to-r from-emerald-400 to-emerald-300 transition-all duration-1000 ease-out shadow-sm"
+                [style.width.%]="progresoRealPorcentaje()"></div>
+              <!-- Pending Progress -->
+              <div class="h-full bg-white/30 transition-all duration-1000 ease-out"
+                [style.width.%]="porcentajePendiente()"></div>
             </div>
             <!-- Percentage label -->
             <div class="absolute -top-6 text-white/70 text-xs font-bold" [style.left]="progresoPorcentaje() + '%'"
@@ -265,9 +270,10 @@
         </div>
 
         <!-- Table -->
-        <div class="overflow-x-auto">
-          <p-table [value]="actividades()" [paginator]="true" [rows]="3" [showCurrentPageReport]="false"
-            styleClass="p-datatable-sm" [tableStyle]="{ 'min-width': '100%' }">
+        <div class="overflow-x-auto min-h-[200px] flex flex-col">
+          <p-table *ngIf="postulacionAceptada(); else noPostulacion" [value]="tablaActividades()" [paginator]="true"
+            [rows]="3" [showCurrentPageReport]="false" styleClass="p-datatable-sm"
+            [tableStyle]="{ 'min-width': '100%' }">
             <ng-template pTemplate="header">
               <tr class="bg-slate-50/80">
                 <th
@@ -293,7 +299,8 @@
                   <span class="text-[12px] font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md">{{ act.semana
                     }}</span>
                 </td>
-                <td class="!py-3.5 !px-5 !text-[12px] !text-slate-500 whitespace-nowrap font-medium">{{ act.fecha }}
+                <td class="!py-3.5 !px-5 !text-[12px] !text-slate-500 whitespace-nowrap font-medium">
+                  {{ act.fecha | date:'dd · MMM' }}
                 </td>
                 <td class="!py-3.5 !px-5 max-w-[220px]">
                   <span pTooltip="{{ act.actividad }}" tooltipPosition="top"
@@ -315,6 +322,19 @@
               </tr>
             </ng-template>
           </p-table>
+
+          <ng-template #noPostulacion>
+            <div class="flex-1 flex flex-col items-center justify-center p-10 text-center">
+              <div class="w-16 h-16 rounded-full bg-slate-50 flex items-center justify-center mb-4">
+                <i class="pi pi-info-circle text-slate-300 text-3xl"></i>
+              </div>
+              <p class="text-slate-500 font-medium max-w-[280px]">
+                Registrate a una oferta para cumplir tu servicio social
+              </p>
+              <button pButton label="Ver ofertas" icon="pi pi-search"
+                class="mt-4 !bg-[var(--p-primary-estudiante-600)] !border-none !rounded-xl !text-sm"></button>
+            </div>
+          </ng-template>
         </div>
       </div>
 

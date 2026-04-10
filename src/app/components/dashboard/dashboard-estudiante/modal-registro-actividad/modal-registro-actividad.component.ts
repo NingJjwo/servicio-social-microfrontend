@@ -45,11 +45,11 @@ export class ModalRegistroActividadComponent implements OnInit {
 
   readonly postulacion = signal<Postulacion>(this.config.data.postulacion);
   readonly misActividadesSignal = signal<any>(this.config.data.misActividades); // This is the signal from dashboard
-  
+
   readonly allActividades = signal<Actividad[]>([]);
   readonly filteredActividades = signal<Actividad[]>([]);
   readonly isSubmitting = signal(false);
-  
+
   registerForm: FormGroup;
   selectedFile: File | null = null;
 
@@ -72,19 +72,19 @@ export class ModalRegistroActividadComponent implements OnInit {
       next: (actividades) => {
         const hoy = new Date();
         const misActividadesRegistradas = this.misActividadesSignal()(); // Execute dashboard signal
-        
+
         const disponibles = actividades.filter(a => {
           // Date Filter
           const inicio = new Date(a.horaInicio);
           const fin = new Date(a.horaFin);
           const estaVigente = hoy >= inicio && hoy <= fin;
-          
+
           // Already Registered Filter
           const yaRegistrada = misActividadesRegistradas.some((ma: ActividadEstudiante) => ma.idActividad === a.id);
-          
+
           return estaVigente && !yaRegistrada;
         });
-        
+
         this.allActividades.set(disponibles);
       },
       error: (err) => console.error('Error fetching activities:', err)
@@ -129,7 +129,6 @@ export class ModalRegistroActividadComponent implements OnInit {
     formData.append('idActividad', this.registerForm.get('actividad')?.value.id);
     formData.append('idEstudiante', ssId);
     formData.append('retroalimentacionEst', this.registerForm.get('retroalimentacion')?.value);
-    
     formData.append('archivoEvidencia', this.selectedFile);
 
     this.isSubmitting.set(true);
