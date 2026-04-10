@@ -29,7 +29,12 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
 
   return next(request).pipe(
     catchError((error: HttpErrorResponse) => {
-      if (error.status === 0 || error.status >= 500) {
+      if (error.status === 401) {
+        if (token) {
+          console.warn('[AuthInterceptor] 401 Unauthorized detected. Forcing logout.');
+          authService.logout();
+        }
+      } else if (error.status === 0 || error.status >= 500) {
         connectionService.notifyError();
       }
       return throwError(() => error);

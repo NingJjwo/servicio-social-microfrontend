@@ -1,0 +1,164 @@
+<div class="flex flex-col gap-8 p-6 bg-slate-50/50 min-h-screen">
+
+  <header class="flex flex-col md:flex-row md:items-center justify-between gap-6 pb-2">
+    <div>
+      <div class="flex items-center gap-2 mb-1">
+        <span class="px-2 py-0.5 bg-purple-100 text-purple-600 text-[10px] font-bold rounded-md uppercase tracking-wider">Gestión Institucional</span>
+      </div>
+      <h1 class="text-4xl font-black text-slate-900 tracking-tight">Estudiantes</h1>
+      <p class="text-slate-500 font-medium mt-1">Supervisión técnica de los <span class="text-slate-900 font-bold underline decoration-purple-500/30">{{ students().length }}</span> estudiantes vinculados</p>
+    </div>
+
+    <div class="flex items-center gap-4">
+      <button pButton icon="pi pi-download" label="Exportar" (click)="exportToCSV(dt)"
+        class="p-button-outlined !border-slate-200 !text-slate-600 !rounded-2xl !h-12 !px-6 hover:!bg-white hover:!shadow-md transition-all font-bold"></button>
+      <button pButton icon="pi pi-plus" label="Nuevo Estudiante" (click)="openRegistroModal()"
+        class="!bg-purple-900 !text-white !border-none !rounded-2xl !h-12 !px-8 hover:!bg-purple-800 transition-all shadow-xl shadow-purple-200 active:scale-95 font-bold"></button>
+    </div>
+  </header>
+
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+    <div *ngFor="let stat of stats()"
+      class="relative bg-white rounded-[2.5rem] p-8 border border-slate-100 shadow-sm flex flex-col gap-4 group hover:shadow-xl hover:-translate-y-1 transition-all duration-300 overflow-hidden">
+      
+      <div class="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br opacity-[0.03] rounded-bl-full transition-opacity group-hover:opacity-[0.07]"
+           [ngClass]="'from-' + stat.color + '-600 to-transparent'"></div>
+
+      <div class="flex items-center justify-between w-full">
+        <div class="w-12 h-12 rounded-xl flex items-center justify-center shadow-inner"
+          [ngClass]="'bg-' + stat.color + '-50 text-' + stat.color + '-600'">
+          <i [class]="stat.icon + ' text-xl'"></i>
+        </div>
+        <span class="text-[10px] font-black text-slate-300 uppercase tracking-[0.2em]">{{ stat.label }}</span>
+      </div>
+
+      <div class="flex items-end justify-between">
+        <span class="text-5xl font-black text-slate-900 tracking-tighter">{{ stat.value }}</span>
+        <div class="flex items-center gap-1 text-[10px] font-bold" [ngClass]="'text-' + stat.color + '-500'">
+          <i class="pi pi-arrow-up-right"></i>
+          <span>Global</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bg-white/60 backdrop-blur-xl rounded-[2.5rem] p-4 border border-white shadow-xl shadow-slate-200/50 flex flex-col lg:flex-row items-center gap-4">
+    <div class="flex-grow relative w-full">
+      <i class="pi pi-search absolute left-5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+      <input pInputText placeholder="Buscar estudiante por nombre o documento..." 
+        (input)="dt.filterGlobal($any($event.target).value, 'contains')"
+        class="w-full !bg-white/80 !border-slate-100 !rounded-2xl !h-14 !pl-14 !text-slate-600 focus:!ring-4 focus:!ring-purple-50/50 !shadow-inner transition-all" />
+    </div>
+
+    <div class="flex items-center gap-3 w-full lg:w-auto">
+      <p-select [options]="statusOptions" placeholder="Estado" (onChange)="onFilter(dt, $event.value, 'estado')"
+        styleClass="!bg-white !border-slate-100 !rounded-2xl !h-14 !min-w-[180px] !shadow-sm !font-bold !text-slate-600"></p-select>
+      <p-select [options]="gradeOptions" placeholder="Grado" (onChange)="onFilter(dt, $event.value, 'curso')"
+        styleClass="!bg-white !border-slate-100 !rounded-2xl !h-14 !min-w-[180px] !shadow-sm !font-bold !text-slate-600"></p-select>
+      <button pButton icon="pi pi-filter-slash" (click)="dt.reset()"
+        class="!bg-white !shadow-sm !border-slate-100 !text-slate-400 !rounded-2xl !h-14 !w-14 hover:!text-rose-500 transition-colors" 
+        pTooltip="Limpiar filtros"></button>
+    </div>
+  </div>
+
+  <div class="bg-white rounded-[3rem] border border-slate-100 shadow-2xl shadow-slate-200/30 overflow-hidden mb-12">
+    <p-table #dt [value]="students()" [rows]="8" [paginator]="true" [responsiveLayout]="'scroll'"
+      [globalFilterFields]="['nombres', 'identificacion', 'curso', 'estado']"
+      styleClass="p-datatable-lg custom-table">
+      <ng-template pTemplate="header">
+        <tr class="!bg-slate-50/80">
+          <th class="!bg-transparent !text-slate-400 !text-[10px] uppercase font-black tracking-[0.2em] !py-6 text-center" style="width: 6%">N°</th>
+          <th class="!bg-transparent !text-slate-400 !text-[10px] uppercase font-black tracking-[0.2em] !py-6 text-left" style="width: 26%">Estudiante</th>
+          <th class="!bg-transparent !text-slate-400 !text-[10px] uppercase font-black tracking-[0.2em] !py-6 text-center" style="width: 14%">Curso / Grado</th>
+          <th class="!bg-transparent !text-slate-400 !text-[10px] uppercase font-black tracking-[0.2em] !py-6 text-center" style="width: 12%">Horas</th>
+          <th class="!bg-transparent !text-slate-400 !text-[10px] uppercase font-black tracking-[0.2em] !py-6 text-center" style="width: 14%">Progreso</th>
+          <th class="!bg-transparent !text-slate-400 !text-[10px] uppercase font-black tracking-[0.2em] !py-6 text-center" style="width: 14%">Estado</th>
+          <th class="!bg-transparent !text-slate-400 !text-[10px] uppercase font-black tracking-[0.2em] !py-6 text-center" style="width: 14%">Acciones</th>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="body" let-student let-rowIndex="rowIndex">
+        <tr class="group hover:bg-slate-50/50 transition-all duration-200">
+          <td class="!py-6 text-center">
+            <span class="text-slate-400 font-bold text-xs">{{ rowIndex + 1 }}</span>
+          </td>
+          <td class="!py-6 text-left">
+            <div class="flex items-center gap-4">
+              <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-slate-100 to-slate-200 flex items-center justify-center text-slate-500 font-bold border border-slate-200/50 group-hover:scale-105 transition-transform">
+                {{ student.nombres.charAt(0) }}
+              </div>
+              <div class="flex flex-col">
+                <span class="font-bold text-slate-800 text-lg leading-tight">{{ student.nombres }}</span>
+                <span class="text-xs text-slate-400 font-medium lowercase">id: {{ student.identificacion }}</span>
+              </div>
+            </div>
+          </td>
+          <td class="!py-6">
+            <div class="flex justify-center">
+              <span class="px-3 py-1 bg-slate-100 text-slate-600 rounded-lg text-xs font-black uppercase tracking-wider">
+                {{ student.curso }}
+              </span>
+            </div>
+          </td>
+          <td class="!py-6">
+            <div class="flex items-center justify-center gap-1.5">
+              <i class="pi pi-clock text-slate-300 text-xs"></i>
+              <span class="font-black text-slate-700">{{ student.horas }}</span>
+            </div>
+          </td>
+          <td class="!py-6">
+            <div class="flex justify-center w-full">
+              <div class="flex flex-col gap-2 w-full max-w-[140px]">
+                <div class="flex justify-between items-center text-[10px] font-black uppercase tracking-tighter text-slate-400">
+                  <span>Completado</span>
+                  <span [ngClass]="'text-' + student.color + '-600'">{{ student.progreso }}%</span>
+                </div>
+                <p-progressBar [value]="student.progreso" [showValue]="false"
+                  [style]="{'height': '6px', 'border-radius': '10px', 'background': '#f1f5f9'}"
+                  [color]="'var(--' + student.color + '-500)'"></p-progressBar>
+              </div>
+            </div>
+          </td>
+          <td class="!py-6">
+            <div class="flex justify-center">
+              <div [ngClass]="{
+                'bg-amber-50 text-amber-700 border-amber-100': student.estado === 'En progreso',
+                'bg-rose-50 text-rose-700 border-rose-100': student.estado === 'Sin iniciar',
+                'bg-emerald-50 text-emerald-700 border-emerald-100': student.estado === 'Completado',
+                'bg-sky-50 text-sky-700 border-sky-100': student.estado === 'Asignado'
+              }" class="px-4 py-1.5 rounded-full text-[11px] font-bold border flex items-center gap-2 w-max shadow-sm">
+                <i class="pi pi-circle-fill text-[8px]" [ngClass]="{
+                  'text-amber-500': student.estado === 'En progreso',
+                  'text-rose-500': student.estado === 'Sin iniciar',
+                  'text-emerald-500': student.estado === 'Completado',
+                  'text-sky-500': student.estado === 'Asignado'
+                }"></i>
+                {{ student.estado }}
+              </div>
+            </div>
+          </td>
+          <td class="!py-6 px-4">
+            <div class="flex items-center justify-center gap-3">
+              <button pButton icon="pi pi-eye-slash" label="Ver progreso" 
+                class="p-button-outlined !border-slate-100 !text-slate-600 !bg-white !rounded-xl !text-[11px] !font-black !uppercase !tracking-widest !py-2.5 !px-5 hover:!bg-slate-50 transition-all shadow-sm"></button>
+              
+              <button pButton icon="pi pi-ellipsis-v"
+                class="p-button-text !text-slate-300 hover:!text-slate-600 !p-2"></button>
+            </div>
+          </td>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="emptymessage">
+        <tr>
+          <td colspan="6" class="!py-20 text-center">
+            <div class="flex flex-col items-center gap-4 text-slate-300">
+              <i class="pi pi-search text-6xl"></i>
+              <p class="text-xl font-bold">No se encontraron estudiantes con esos criterios</p>
+            </div>
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+</div>
