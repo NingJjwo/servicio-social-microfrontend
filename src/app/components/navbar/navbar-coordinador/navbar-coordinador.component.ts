@@ -23,8 +23,11 @@ export class NavbarCoordinadorComponent {
   private readonly router = inject(Router);
 
   readonly navItems: NavItem[] = [
-    { label: 'Panel General', icon: 'pi pi-th-large', route: '/coordinador/panel' },
-    { label: 'Gestión de Estudiantes', icon: 'pi pi-users', route: '/coordinador/estudiantes' },
+    { label: 'Inicio', icon: 'pi pi-objects-column', route: '/coordinador/inicio' },
+    { label: 'Estudiantes', icon: 'pi pi-users', route: '/coordinador/estudiantes' },
+    { label: 'Entidades', icon: 'pi pi-building', route: '/coordinador/entidades' },
+    { label: 'Solicitudes', icon: 'pi pi-inbox', route: '/coordinador/solicitudes' },
+    { label: 'Configuración', icon: 'pi pi-cog', route: '/coordinador/configuracion' },
   ];
 
   onLogout() {

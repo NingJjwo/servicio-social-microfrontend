@@ -1,6 +1,8 @@
 import { Component, OnInit, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Router, RouterModule } from '@angular/router';
+import { Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { RippleModule } from 'primeng/ripple';
+import { TooltipModule } from 'primeng/tooltip';
 import { AuthService } from 'feature-auth';
 import { UsuarioService } from '@services/usuario.service';
 import { Usuario } from '@models/usuario.model';
@@ -11,12 +13,12 @@ import { InputTextModule } from 'primeng/inputtext';
 @Component({
   selector: 'app-navbar-estudiante',
   standalone: true,
-  imports: [CommonModule, RouterModule, IconFieldModule, InputIconModule, InputTextModule],
+  imports: [CommonModule, RouterLink, RouterLinkActive, RippleModule, TooltipModule, IconFieldModule, InputIconModule, InputTextModule],
   templateUrl: './navbar-estudiante.component.html',
   styleUrl: './navbar-estudiante.component.scss'
 })
 export class NavbarEstudianteComponent implements OnInit {
-  private readonly authService = inject(AuthService);
+  readonly authService = inject(AuthService);
   private readonly usuarioService = inject(UsuarioService);
   private readonly router = inject(Router);
 
@@ -43,5 +45,10 @@ export class NavbarEstudianteComponent implements OnInit {
         error: (err: any) => console.error('Error fetching usuario in Navbar:', err)
       });
     }
+  }
+
+  onLogout() {
+    this.authService.logout();
+    this.router.navigate(['/']);
   }
 }
