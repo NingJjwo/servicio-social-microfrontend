@@ -1,14 +1,9 @@
-import { ApplicationConfig, provideBrowserGlobalErrorListeners, LOCALE_ID } from '@angular/core';
+import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
 import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { providePrimeNG } from 'primeng/config';
 import { AppTheme } from 'shared-ui';
-
-import { registerLocaleData } from '@angular/common';
-import localeEs from '@angular/common/locales/es';
-
-registerLocaleData(localeEs);
 
 import { routes } from './app.routes';
 import { authInterceptor } from 'feature-auth';
@@ -31,6 +26,5 @@ export const appConfig: ApplicationConfig = {
         },
       },
     }),
-    { provide: LOCALE_ID, useValue: 'es-ES' },
   ],
 };

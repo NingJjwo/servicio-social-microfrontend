@@ -4,7 +4,7 @@ import { environment } from '@env/environment';
 import { Router } from '@angular/router';
 import { jwtDecode } from 'jwt-decode';
 import { KeycloakTokenResponse, JwtPayload } from '../models/auth.model';
-import { tap, catchError, map } from 'rxjs/operators';
+import { tap, catchError } from 'rxjs/operators';
 import { throwError, Observable } from 'rxjs';
 
 @Injectable({
@@ -49,20 +49,12 @@ export class AuthService {
 
   logout(): void {
     localStorage.removeItem(this.TOKEN_KEY);
-    localStorage.removeItem('ss_last_activity');
-    localStorage.removeItem('ss_force_logout');
     this._currentUser.set(null);
     this.router.navigate(['/']);
   }
 
   getToken(): string | null {
     return localStorage.getItem(this.TOKEN_KEY);
-  }
-  
-  getAuthenticatedImage(url: string): Observable<string> {
-    return this.http.get(url, { responseType: 'blob' }).pipe(
-      map(blob => URL.createObjectURL(blob))
-    );
   }
 
   isLoggedIn(): boolean {
