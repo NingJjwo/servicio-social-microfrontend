@@ -15,6 +15,12 @@ import { PaginatorModule } from 'primeng/paginator';
 import { TooltipModule } from 'primeng/tooltip';
 import { AvatarModule } from 'primeng/avatar';
 import { DividerModule } from 'primeng/divider';
+import { DialogService, DynamicDialogModule } from 'primeng/dynamicdialog';
+import { ActividadEstudianteService } from '@services/actividad-estudiante.service';
+import { ActividadEstudiante } from '@models/actividad-estudiante.model';
+import { ModalRegistroActividadComponent } from './modal-registro-actividad/modal-registro-actividad.component';
+import { MessageService } from 'primeng/api';
+import { ToastModule } from 'primeng/toast';
 
 export interface Etapa {
   numero: number;
@@ -60,7 +66,10 @@ export interface StatProgreso {
     AvatarModule,
     DividerModule,
     NavbarEstudianteComponent,
+    DynamicDialogModule,
+    ToastModule
   ],
+  providers: [DialogService, MessageService],
   templateUrl: './dashboard-estudiante.component.html',
   styleUrl: './dashboard-estudiante.component.scss',
 })
@@ -68,6 +77,9 @@ export class DashboardEstudianteComponent implements OnInit {
   private readonly authService = inject(AuthService);
   private readonly usuarioService = inject(UsuarioService);
   private readonly postulacionService = inject(PostulacionService);
+  private readonly actividadEstudianteService = inject(ActividadEstudianteService);
+  private readonly dialogService = inject(DialogService);
+  private readonly messageService = inject(MessageService);
 
   readonly usuario = signal<Usuario | null>(null);
 
@@ -85,6 +97,11 @@ export class DashboardEstudianteComponent implements OnInit {
   readonly horasTotales = signal(80);
   readonly porcentajeCompletado = signal(90);
   readonly postulaciones = signal<Postulacion[]>([]);
+  readonly misActividades = signal<ActividadEstudiante[]>([]);
+
+  readonly postulacionAceptada = computed(() =>
+    this.postulaciones().find(p => p.estado === true)
+  );
 
   readonly etapaActual = computed(() => {
     const ets = this.etapas();
@@ -134,10 +151,48 @@ export class DashboardEstudianteComponent implements OnInit {
         next: (usr: Usuario) => {
           this.usuario.set(usr);
           this.cargarPostulaciones(ssId);
+          this.cargarMisActividades(ssId);
         },
         error: (err: any) => console.error('Error fetching usuario:', err)
       });
     }
+  }
+
+  private cargarMisActividades(idEstudiante: string): void {
+    this.actividadEstudianteService.getByIdEstudiante(idEstudiante).subscribe({
+      next: (actividades) => this.misActividades.set(actividades),
+      error: (err) => console.error('Error fetching mis actividades:', err)
+    });
+  }
+
+  abrirModalRegistro(): void {
+    const postulacion = this.postulacionAceptada();
+    if (!postulacion) return;
+
+    const ref = this.dialogService.open(ModalRegistroActividadComponent, {
+      header: 'Registro de Horas',
+      width: '550px',
+      contentStyle: { overflow: 'auto' },
+      baseZIndex: 10000,
+      data: {
+        postulacion: postulacion,
+        misActividades: this.misActividades // Pass the signal itself as requested
+      },
+      breakpoints: {
+        '960px': '75vw',
+        '640px': '90vw'
+      }
+    });
+
+    ref?.onClose.subscribe((result) => {
+      if (result) {
+        const tokenPayload = this.authService.currentUser();
+        const ssId = (tokenPayload as any)?.['ss-id'];
+        if (ssId) {
+          this.cargarMisActividades(ssId);
+        }
+      }
+    });
   }
 
   private cargarPostulaciones(idEstudiante: string): void {

@@ -1,6 +1,7 @@
 <app-navbar-estudiante></app-navbar-estudiante>
 <div class="min-h-screen bg-[var(--p-surface-50)] font-sans">
 
+  <p-toast />
   <div class="p-5 md:p-7 space-y-6 max-w-[1400px] mx-auto">
 
     <!-- WELCOME HEADER -->
@@ -13,8 +14,8 @@
         </h1>
         <p class="text-slate-500 mt-1.5 text-sm">¡Estás muy cerca de completar tu servicio social!</p>
       </div>
-      <p-button label="Registrar Horas" icon="pi pi-plus"
-        styleClass="!bg-[var(--p-primary-estudiante-600)] !border-[var(--p-primary-estudiante-600)] hover:!bg-[var(--p-primary-estudiante-700)] hover:!border-[var(--p-primary-estudiante-700)] !rounded-xl !px-5 !py-2.5 !text-sm !font-bold shadow-lg shadow-blue-200 transition-all duration-200 hover:shadow-blue-300 hover:-translate-y-0.5">
+      <p-button *ngIf="postulacionAceptada()" label="Registrar Horas" icon="pi pi-plus" (onClick)="abrirModalRegistro()"
+        styleClass="!bg-[var(--p-primary-estudiante-600)] !border-[var(--p-primary-estudiante-600)] !text-white hover:!bg-[var(--p-primary-estudiante-700)] hover:!border-[var(--p-primary-estudiante-700)] !rounded-xl !px-5 !py-2.5 !text-sm !font-bold shadow-lg shadow-blue-200 transition-all duration-200 hover:shadow-blue-300 hover:-translate-y-0.5">
       </p-button>
     </header>
 
@@ -157,8 +158,7 @@
                     class="shrink-0 px-1.5 py-0.5 rounded text-[9px] font-bold bg-[var(--p-primary-estudiante-100)] text-[var(--p-primary-estudiante-700)] uppercase tracking-wide">Activa</span>
                   }
                 </div>
-                <p class="text-[11px] font-medium mt-0.5 truncate"
-                  [ngClass]="{
+                <p class="text-[11px] font-medium mt-0.5 truncate" [ngClass]="{
                     'text-[var(--p-primary-estudiante-600)]': etapa.estado === 'activa',
                     'text-[var(--p-primary-estudiante-400)]': etapa.estado === 'completada',
                     'text-slate-400': etapa.estado === 'pendiente'
