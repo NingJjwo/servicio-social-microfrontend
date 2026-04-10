@@ -1,4 +1,4 @@
-import { Injectable, signal, inject, PLATFORM_ID, DestroyRef } from '@angular/core';
+import { Injectable, signal, inject, PLATFORM_ID, DestroyRef, NgZone } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { isPlatformBrowser } from '@angular/common';
 import { of, Subject, Observable, merge, timer } from 'rxjs';
@@ -15,6 +15,7 @@ export class ConnectionService {
   private readonly http = inject(HttpClient);
   private readonly platformId = inject(PLATFORM_ID);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly ngZone = inject(NgZone);
 
   private readonly healthUrl = `${environment.apiUrl}/health`;
 
@@ -41,13 +42,14 @@ export class ConnectionService {
   }
 
   private startMonitoring(): void {
-
-    merge(of(null), this.manualCheck$)
-      .pipe(
-        switchMap(() => this.runCheckLoop()),
-        takeUntilDestroyed(this.destroyRef)
-      )
-      .subscribe();
+    this.ngZone.runOutsideAngular(() => {
+      merge(of(null), this.manualCheck$)
+        .pipe(
+          switchMap(() => this.runCheckLoop()),
+          takeUntilDestroyed(this.destroyRef)
+        )
+        .subscribe();
+    });
   }
 
   private runCheckLoop(): Observable<unknown> {
@@ -61,16 +63,18 @@ export class ConnectionService {
   }
 
   private handleHealthCheckResult(isUp: boolean): void {
-    const previousStatus = this.statusSignal();
-    const newStatus: ConnectionStatus = isUp ? 'ONLINE' : 'OFFLINE';
+    this.ngZone.run(() => {
+      const previousStatus = this.statusSignal();
+      const newStatus: ConnectionStatus = isUp ? 'ONLINE' : 'OFFLINE';
 
-    if (newStatus !== previousStatus) {
-      console.log(`[ConnectionService] Status: ${previousStatus} -> ${newStatus}`);
-      if (previousStatus !== 'ONLINE' && newStatus === 'ONLINE') {
-        this.reconnectedSubject.next();
+      if (newStatus !== previousStatus) {
+        console.log(`[ConnectionService] Status: ${previousStatus} -> ${newStatus}`);
+        if (previousStatus !== 'ONLINE' && newStatus === 'ONLINE') {
+          this.reconnectedSubject.next();
+        }
+        this.statusSignal.set(newStatus);
       }
-      this.statusSignal.set(newStatus);
-    }
+    });
   }
 
   private checkHealth(): Observable<boolean> {

@@ -5,7 +5,8 @@ import { ButtonModule } from 'primeng/button';
 import { MessageService } from 'primeng/api';
 import { RegistrationService, RegisterFormComponent, TipoIdentificacion, RegisterRequest, AuthService } from 'feature-auth';
 import { CatalogService } from '@services/catalog.service';
-import { firstValueFrom, lastValueFrom } from 'rxjs';
+import { firstValueFrom, lastValueFrom, of } from 'rxjs';
+import { catchError } from 'rxjs/operators';
 import { resource } from '@angular/core';
 
 @Component({
@@ -25,7 +26,9 @@ export class ModalRegistroEstudianteComponent {
   readonly registeredCredentials = signal<{ username: string, password: string } | null>(null);
 
   readonly idTypesResource = resource<TipoIdentificacion[], unknown>({
-    loader: () => lastValueFrom(this.catalogService.getTiposIdentificacion())
+    loader: () => lastValueFrom(this.catalogService.getTiposIdentificacion().pipe(
+      catchError(() => of([]))
+    ))
   });
 
   async onRegister(formData: any) {
