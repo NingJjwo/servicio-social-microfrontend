@@ -22,14 +22,14 @@ export const routes: Routes = [
       import('feature-auth').then((m) => m.ResetPasswordComponent),
   },
   {
-    path: 'estudiante',
-    loadComponent: () =>
-      import('./components/dashboard/dashboard-estudiante/dashboard-estudiante.component').then((m) => m.DashboardEstudianteComponent),
-  },
-  {
     path: 'register/:type',
     loadComponent: () =>
       import('feature-auth').then((m) => m.RegisterPageComponent),
+  },
+  {
+    path: 'estudiante',
+    loadComponent: () =>
+      import('./components/dashboard/dashboard-estudiante/dashboard-estudiante.component').then((m) => m.DashboardEstudianteComponent),
   },
   {
     path: 'catalogo-entidades',
@@ -41,26 +41,43 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./components/dashboard/dashboard-coordinador/dashboard-coordinador.component').then((m) => m.DashboardCoordinadorComponent),
     children: [
-      { path: '', redirectTo: 'inicio', pathMatch: 'full' },
-      { 
-        path: 'inicio', 
-        loadComponent: () => import('./components/dashboard/dashboard-coordinador/pages/inicio/inicio.component').then(m => m.InicioComponent) 
+      { path: '', redirectTo: '/coordinador/inicio', pathMatch: 'full' },
+      {
+        path: 'inicio',
+        loadComponent: () => import('./components/dashboard/dashboard-coordinador/pages/inicio/inicio.component').then(m => m.InicioComponent)
       },
-      { 
-        path: 'estudiantes', 
-        loadComponent: () => import('./components/dashboard/dashboard-coordinador/pages/estudiantes/estudiantes.component').then(m => m.EstudiantesComponent) 
+      {
+        path: 'estudiantes',
+        loadComponent: () =>
+          import('./components/dashboard/dashboard-coordinador/gestion-estudiantes/gestion-estudiantes.component').then((m) => m.GestionEstudiantesComponent),
       },
-      { 
-        path: 'entidades', 
-        loadComponent: () => import('./components/dashboard/dashboard-coordinador/pages/entidades/entidades.component').then(m => m.EntidadesComponent) 
+      {
+        path: 'entidades',
+        loadComponent: () => import('./components/dashboard/dashboard-coordinador/pages/entidades/entidades.component').then(m => m.EntidadesComponent)
       },
-      { 
-        path: 'solicitudes', 
-        loadComponent: () => import('./components/dashboard/dashboard-coordinador/pages/solicitudes/solicitudes.component').then(m => m.SolicitudesComponent) 
+      {
+        path: 'solicitudes',
+        loadComponent: () => import('./components/dashboard/dashboard-coordinador/pages/solicitudes/solicitudes.component').then(m => m.SolicitudesComponent)
       },
-      { 
-        path: 'configuracion', 
-        loadComponent: () => import('./components/dashboard/dashboard-coordinador/pages/configuracion/configuracion.component').then(m => m.ConfiguracionComponent) 
+      {
+        path: 'configuracion',
+        loadComponent: () => import('./components/dashboard/dashboard-coordinador/pages/configuracion/configuracion.component').then(m => m.ConfiguracionComponent)
+      }
+    ]
+  },
+  {
+    path: 'entidad',
+    loadComponent: () =>
+      import('./components/dashboard/dashboard-entidad/dashboard-entidad.component').then((m) => m.DashboardEntidadComponent),
+    children: [
+      { path: '', redirectTo: '/entidad/plazas', pathMatch: 'full' },
+      {
+        path: 'plazas',
+        loadComponent: () => import('./components/dashboard/dashboard-entidad/pages/gestion-plazas/gestion-plazas.component').then(m => m.GestionPlazasComponent)
+      },
+      {
+        path: 'plazas/:ofertaId',
+        loadComponent: () => import('./components/dashboard/dashboard-entidad/pages/dashboard-plaza/dashboard-plaza').then(m => m.DashboardPlazaComponent)
       }
     ]
   },

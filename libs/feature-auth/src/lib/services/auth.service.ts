@@ -4,7 +4,7 @@ import { environment } from '@env/environment';
 import { Router } from '@angular/router';
 import { jwtDecode } from 'jwt-decode';
 import { KeycloakTokenResponse, JwtPayload } from '../models/auth.model';
-import { tap, catchError } from 'rxjs/operators';
+import { tap, catchError, map } from 'rxjs/operators';
 import { throwError, Observable } from 'rxjs';
 
 @Injectable({
@@ -19,6 +19,8 @@ export class AuthService {
 
   private readonly _currentUser = signal<JwtPayload | null>(null);
   readonly currentUser = this._currentUser.asReadonly();
+
+  private clockOffset = 0;
 
   constructor() {
     this.loadToken();
@@ -65,12 +67,29 @@ export class AuthService {
 
   logout(): void {
     localStorage.removeItem(this.TOKEN_KEY);
+    localStorage.removeItem('ss_last_activity');
+    localStorage.removeItem('ss_force_logout');
     this._currentUser.set(null);
-    this.router.navigate(['/']);
+
+    const logoutUrl = `${this.keycloak}/protocol/openid-connect/logout`;
+    const clientId = environment.keycloak.clientId;
+    const redirectUri = window.location.origin + '/';
+
+    window.location.href = `${logoutUrl}?client_id=${clientId}&post_logout_redirect_uri=${encodeURIComponent(redirectUri)}`;
+  }
+
+  getServerTimeSecs(): number {
+    return Math.floor(Date.now() / 1000) + this.clockOffset;
   }
 
   getToken(): string | null {
     return localStorage.getItem(this.TOKEN_KEY);
+  }
+
+  getAuthenticatedImage(url: string): Observable<string> {
+    return this.http.get(url, { responseType: 'blob' }).pipe(
+      map(blob => URL.createObjectURL(blob))
+    );
   }
 
   isLoggedIn(): boolean {
@@ -79,8 +98,8 @@ export class AuthService {
 
     const payload = this.currentUser();
     if (payload && payload.exp) {
-      const now = Math.floor(Date.now() / 1000);
-      return payload.exp > now;
+      const serverNowSecs = Math.floor(Date.now() / 1000) + this.clockOffset;
+      return payload.exp > serverNowSecs;
     }
     return true;
   }
@@ -93,6 +112,11 @@ export class AuthService {
   private storeToken(token: string): void {
     localStorage.setItem(this.TOKEN_KEY, token);
     const payload = this.decodeToken(token);
+
+    if (payload && payload.iat) {
+      this.clockOffset = payload.iat - Math.floor(Date.now() / 1000);
+    }
+
     this._currentUser.set(payload);
   }
 
@@ -100,6 +124,9 @@ export class AuthService {
     const token = this.getToken();
     if (token) {
       const payload = this.decodeToken(token);
+      if (payload && payload.iat) {
+        this.clockOffset = payload.iat - Math.floor(Date.now() / 1000);
+      }
       this._currentUser.set(payload);
     }
   }

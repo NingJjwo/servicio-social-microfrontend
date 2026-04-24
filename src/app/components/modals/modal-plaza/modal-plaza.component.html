@@ -1,0 +1,65 @@
+<div class="flex flex-col gap-4">
+  
+  <div *ngIf="isEdit" class="bg-amber-50 border border-amber-200 text-amber-800 p-4 rounded-xl flex items-start gap-3">
+    <i class="pi pi-exclamation-triangle text-amber-500 text-xl mt-0.5"></i>
+    <div>
+      <h4 class="font-bold text-sm">Advertencia</h4>
+      <p class="text-sm mt-1 opacity-90">Editar esta plaza puede afectar a los postulantes actuales que ya aplicaron bajo las condiciones previas. Por favor, asegúrese de notificar cualquier cambio importante.</p>
+    </div>
+  </div>
+
+  <form [formGroup]="form" class="flex flex-col gap-4">
+    
+    <div class="flex flex-col gap-2">
+      <label class="font-medium text-slate-700 text-sm">Nombre de la Plaza <span class="text-red-500">*</span></label>
+      <input pInputText formControlName="nombre" placeholder="Ej: Monitor de Sistemas" [class.ng-invalid]="isFieldInvalid('nombre')" [class.ng-dirty]="isFieldInvalid('nombre')" class="w-full">
+      <small *ngIf="isFieldInvalid('nombre')" class="text-red-500">El nombre es requerido.</small>
+    </div>
+
+    <div class="flex flex-col gap-2">
+      <label class="font-medium text-slate-700 text-sm">Descripción <span class="text-red-500">*</span></label>
+      <textarea pTextarea formControlName="descripcion" rows="3" placeholder="Describe las actividades a realizar..." [class.ng-invalid]="isFieldInvalid('descripcion')" [class.ng-dirty]="isFieldInvalid('descripcion')" class="w-full"></textarea>
+      <small *ngIf="isFieldInvalid('descripcion')" class="text-red-500">La descripción es requerida.</small>
+    </div>
+
+    <div class="grid grid-cols-2 gap-4">
+      <div class="flex flex-col gap-2">
+        <label class="font-medium text-slate-700 text-sm">Cupos <span class="text-red-500">*</span></label>
+        <p-inputNumber formControlName="cupos" [min]="1" [showButtons]="true" [class.ng-invalid]="isFieldInvalid('cupos')" [class.ng-dirty]="isFieldInvalid('cupos')" styleClass="w-full"></p-inputNumber>
+        <small *ngIf="isFieldInvalid('cupos')" class="text-red-500">Debe haber al menos 1 cupo.</small>
+      </div>
+
+      <div class="flex flex-col gap-2">
+        <label class="font-medium text-slate-700 text-sm">Horario <span class="text-red-500">*</span></label>
+        <input pInputText formControlName="horario" placeholder="Ej: Lunes a Viernes, 8am-12pm" [class.ng-invalid]="isFieldInvalid('horario')" [class.ng-dirty]="isFieldInvalid('horario')" class="w-full">
+        <small *ngIf="isFieldInvalid('horario')" class="text-red-500">El horario es requerido.</small>
+      </div>
+    </div>
+
+    <div class="flex flex-col gap-2">
+      <label class="font-medium text-slate-700 text-sm">Requisitos <span class="text-red-500">*</span></label>
+      <textarea pTextarea formControlName="requisitos" rows="2" placeholder="Conocimientos previos, equipos necesarios..." [class.ng-invalid]="isFieldInvalid('requisitos')" [class.ng-dirty]="isFieldInvalid('requisitos')" class="w-full"></textarea>
+      <small *ngIf="isFieldInvalid('requisitos')" class="text-red-500">Los requisitos son obligatorios.</small>
+    </div>
+
+    <div class="grid grid-cols-2 gap-4">
+      <div class="flex flex-col gap-2">
+        <label class="font-medium text-slate-700 text-sm">Fecha Inicio <span class="text-red-500">*</span></label>
+        <p-datepicker formControlName="fechaInicio" [showIcon]="true" dateFormat="dd/mm/yy" appendTo="body" [class.ng-invalid]="isFieldInvalid('fechaInicio')" [class.ng-dirty]="isFieldInvalid('fechaInicio')" styleClass="w-full"></p-datepicker>
+        <small *ngIf="isFieldInvalid('fechaInicio')" class="text-red-500">Fecha inválida.</small>
+      </div>
+
+      <div class="flex flex-col gap-2">
+        <label class="font-medium text-slate-700 text-sm">Fecha Fin <span class="text-red-500">*</span></label>
+        <p-datepicker formControlName="fechaFin" [showIcon]="true" dateFormat="dd/mm/yy" appendTo="body" [class.ng-invalid]="isFieldInvalid('fechaFin')" [class.ng-dirty]="isFieldInvalid('fechaFin')" styleClass="w-full"></p-datepicker>
+        <small *ngIf="isFieldInvalid('fechaFin')" class="text-red-500">Fecha inválida.</small>
+      </div>
+    </div>
+
+  </form>
+
+  <div class="flex justify-end gap-3 mt-4 pt-4 border-t border-slate-100">
+    <p-button label="Cancelar" severity="secondary" [text]="true" (onClick)="cancelar()"></p-button>
+    <p-button label="Guardar Plaza" icon="pi pi-check" [loading]="loading" (onClick)="guardar()"></p-button>
+  </div>
+</div>

@@ -1,0 +1,119 @@
+<div class="flex flex-col gap-5">
+
+  <!-- Estudiante info header -->
+  <div class="flex items-center gap-4 bg-[var(--p-primary-entidad-50)] border border-[var(--p-primary-entidad-100)] rounded-xl p-4">
+    <div class="w-12 h-12 rounded-full bg-[var(--p-primary-entidad-100)] flex items-center justify-center shrink-0">
+      <i class="pi pi-user text-[var(--p-primary-entidad-700)] text-xl"></i>
+    </div>
+    <div class="min-w-0">
+      <p class="font-bold text-slate-800 text-sm truncate">{{ usuario().nombres }} {{ usuario().apellidos }}</p>
+      <p class="text-xs text-slate-500">{{ usuario().tipoIdentificacion }} {{ usuario().identificacion }}</p>
+      <p class="text-xs text-[var(--p-primary-entidad-600)] font-semibold mt-0.5">{{ usuario().entidadEducativa }}</p>
+    </div>
+    <div class="ml-auto shrink-0">
+      <p-tag
+        [value]="esNuevaCalificacion ? 'Pendiente' : 'Calificado'"
+        [severity]="esNuevaCalificacion ? 'warn' : 'success'"
+      ></p-tag>
+    </div>
+  </div>
+
+  <!-- Actividad info -->
+  <div class="bg-slate-50 rounded-xl p-4 border border-slate-100 space-y-1">
+    <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Actividad</p>
+    <p class="text-sm font-bold text-slate-800">{{ actividad().titulo }}</p>
+    <p class="text-xs text-slate-500">{{ actividad().descripcion }}</p>
+    <div class="flex items-center gap-4 mt-2">
+      <span class="text-[10px] font-bold text-slate-500 flex items-center gap-1">
+        <i class="pi pi-clock text-[var(--p-primary-entidad-600)]"></i>
+        {{ actividad().valorHoras }}h
+      </span>
+      <span class="text-[10px] font-bold text-slate-500 flex items-center gap-1">
+        <i class="pi pi-tag text-[var(--p-primary-entidad-600)]"></i>
+        {{ actividad().tipo }}
+      </span>
+    </div>
+  </div>
+
+  <!-- Evidencia del estudiante (solo visual) -->
+  <div *ngIf="registro().archivoEvidencia" class="bg-amber-50 border border-amber-200 rounded-xl p-4 flex items-center gap-3">
+    <i class="pi pi-file text-amber-600 text-xl shrink-0"></i>
+    <div>
+      <p class="text-xs font-black text-amber-800 uppercase tracking-wide">Evidencia enviada</p>
+      <p class="text-sm text-amber-700 font-semibold mt-0.5">{{ registro().archivoEvidencia }}</p>
+    </div>
+  </div>
+
+  <!-- Retroalimentación del estudiante (solo lectura) -->
+  <div *ngIf="registro().retroalimentacionEst" class="space-y-1">
+    <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Retroalimentación del Estudiante</p>
+    <p class="text-sm text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-100 leading-relaxed">{{ registro().retroalimentacionEst }}</p>
+  </div>
+
+  <p-divider styleClass="!my-0"></p-divider>
+
+  <!-- Formulario de calificación -->
+  <form [formGroup]="form" class="flex flex-col gap-4">
+    <p class="text-xs font-black text-slate-400 uppercase tracking-widest">
+      {{ esNuevaCalificacion ? 'Calificar Actividad' : 'Editar Calificación' }}
+    </p>
+
+    <!-- Calificación -->
+    <div class="flex flex-col gap-1.5">
+      <label class="text-sm font-semibold text-slate-700">Calificación <span class="text-red-500">*</span> <span class="text-xs text-slate-400 font-normal">(0 – 5)</span></label>
+      <p-inputNumber
+        formControlName="calificacion"
+        [min]="0" [max]="5" [maxFractionDigits]="1" [minFractionDigits]="1"
+        [showButtons]="true" buttonLayout="horizontal"
+        decrementButtonIcon="pi pi-minus" incrementButtonIcon="pi pi-plus"
+        styleClass="w-full"
+        [class.ng-invalid]="isFieldInvalid('calificacion')"
+        [class.ng-dirty]="isFieldInvalid('calificacion')"
+      ></p-inputNumber>
+      <small *ngIf="isFieldInvalid('calificacion')" class="text-red-500 text-xs">Ingresa una calificación entre 0 y 5.</small>
+    </div>
+
+    <!-- Observación → va al estudiante -->
+    <div class="flex flex-col gap-1.5">
+      <label class="text-sm font-semibold text-slate-700 flex items-center gap-2">
+        <i class="pi pi-user text-[var(--p-primary-entidad-600)] text-xs"></i>
+        Observación para el Estudiante <span class="text-red-500">*</span>
+      </label>
+      <textarea pTextarea rows="3" formControlName="observacion"
+        placeholder="Comentarios que verá el estudiante..."
+        class="w-full"
+        [class.ng-invalid]="isFieldInvalid('observacion')"
+        [class.ng-dirty]="isFieldInvalid('observacion')"
+      ></textarea>
+      <small *ngIf="isFieldInvalid('observacion')" class="text-red-500 text-xs">Este campo es requerido.</small>
+    </div>
+
+    <!-- Retroalimentación Entidad → va al colegio -->
+    <div class="flex flex-col gap-1.5">
+      <label class="text-sm font-semibold text-slate-700 flex items-center gap-2">
+        <i class="pi pi-building text-[var(--p-primary-entidad-600)] text-xs"></i>
+        Retroalimentación para el Colegio <span class="text-red-500">*</span>
+      </label>
+      <textarea pTextarea rows="3" formControlName="retroalimentacionEnt"
+        placeholder="Retroalimentación para la institución educativa..."
+        class="w-full"
+        [class.ng-invalid]="isFieldInvalid('retroalimentacionEnt')"
+        [class.ng-dirty]="isFieldInvalid('retroalimentacionEnt')"
+      ></textarea>
+      <small *ngIf="isFieldInvalid('retroalimentacionEnt')" class="text-red-500 text-xs">Este campo es requerido.</small>
+    </div>
+  </form>
+
+  <!-- Footer -->
+  <div class="flex justify-end gap-3 pt-4 border-t border-slate-100">
+    <p-button label="Cancelar" [outlined]="true" severity="secondary" (onClick)="cancelar()"></p-button>
+    <p-button
+      [label]="isSubmitting() ? 'Guardando...' : (esNuevaCalificacion ? 'Calificar' : 'Actualizar Calificación')"
+      [icon]="isSubmitting() ? 'pi pi-spin pi-spinner' : 'pi pi-check'"
+      [loading]="isSubmitting()"
+      (onClick)="guardar()"
+      styleClass="!bg-[var(--p-primary-entidad-600)] !border-[var(--p-primary-entidad-600)] !text-white"
+    ></p-button>
+  </div>
+
+</div>

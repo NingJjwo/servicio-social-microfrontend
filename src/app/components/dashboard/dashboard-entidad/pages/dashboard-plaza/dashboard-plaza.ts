@@ -1,0 +1,220 @@
+import { Component, OnInit, inject, signal, computed } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { ActivatedRoute, Router } from '@angular/router';
+import { FormsModule } from '@angular/forms';
+import { ButtonModule } from 'primeng/button';
+import { SelectModule } from 'primeng/select';
+import { TableModule } from 'primeng/table';
+import { TagModule } from 'primeng/tag';
+import { TooltipModule } from 'primeng/tooltip';
+import { ToastModule } from 'primeng/toast';
+import { SkeletonModule } from 'primeng/skeleton';
+import { DividerModule } from 'primeng/divider';
+import { DialogService, DynamicDialogModule } from 'primeng/dynamicdialog';
+import { MessageService, ConfirmationService } from 'primeng/api';
+import { ConfirmDialogModule } from 'primeng/confirmdialog';
+import { forkJoin, of, switchMap } from 'rxjs';
+
+import { ActividadService } from '@services/actividad.service';
+import { ActividadEstudianteService } from '@services/actividad-estudiante.service';
+import { PostulacionService } from '@services/postulacion.service';
+import { UsuarioService } from '@services/usuario.service';
+import { OfertaEntidadService } from '@services/oferta-entidad.service';
+
+import { Actividad } from '@models/actividad.model';
+import { ActividadEstudiante } from '@models/actividad-estudiante.model';
+import { Postulacion } from '@models/postulacion.model';
+import { Usuario } from '@models/usuario.model';
+import { OfertaEntidad } from '@models/oferta-entidad.model';
+
+import { ModalCalificacionComponent } from '../../modals/modal-calificacion/modal-calificacion.component';
+
+export interface RegistroConEstudiante extends ActividadEstudiante {
+  usuario?: Usuario;
+}
+
+export interface PostulacionConEstudiante extends Postulacion {
+  usuario?: Usuario;
+}
+
+@Component({
+  selector: 'app-dashboard-plaza',
+  standalone: true,
+  imports: [
+    CommonModule,
+    FormsModule,
+    ButtonModule,
+    SelectModule,
+    TableModule,
+    TagModule,
+    TooltipModule,
+    ToastModule,
+    SkeletonModule,
+    DividerModule,
+    DynamicDialogModule,
+    ConfirmDialogModule
+  ],
+  providers: [DialogService, MessageService, ConfirmationService],
+  templateUrl: './dashboard-plaza.html'
+})
+export class DashboardPlazaComponent implements OnInit {
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly actividadService = inject(ActividadService);
+  private readonly actividadEstudianteService = inject(ActividadEstudianteService);
+  private readonly postulacionService = inject(PostulacionService);
+  private readonly usuarioService = inject(UsuarioService);
+  private readonly ofertaService = inject(OfertaEntidadService);
+  private readonly dialogService = inject(DialogService);
+  private readonly messageService = inject(MessageService);
+  private readonly confirmationService = inject(ConfirmationService);
+
+  ofertaId = '';
+
+  readonly oferta = signal<OfertaEntidad | null>(null);
+  readonly actividades = signal<Actividad[]>([]);
+  readonly actividadSeleccionada = signal<Actividad | null>(null);
+
+  readonly registros = signal<RegistroConEstudiante[]>([]);
+  readonly postulaciones = signal<PostulacionConEstudiante[]>([]);
+
+  readonly cargandoOferta = signal(true);
+  readonly cargandoActividades = signal(true);
+  readonly cargandoRegistros = signal(false);
+  readonly cargandoPostulaciones = signal(true);
+
+  ngOnInit() {
+    this.ofertaId = this.route.snapshot.paramMap.get('ofertaId') ?? '';
+    this.cargarOferta();
+    this.cargarActividades();
+    this.cargarPostulaciones();
+  }
+
+  cargarOferta() {
+    this.cargandoOferta.set(true);
+    this.ofertaService.getById(this.ofertaId).subscribe({
+      next: (data) => { this.oferta.set(data); this.cargandoOferta.set(false); },
+      error: () => this.cargandoOferta.set(false)
+    });
+  }
+
+  cargarActividades() {
+    this.cargandoActividades.set(true);
+    this.actividadService.getByIdOferta(this.ofertaId).subscribe({
+      next: (data) => { this.actividades.set(data); this.cargandoActividades.set(false); },
+      error: () => this.cargandoActividades.set(false)
+    });
+  }
+
+  cargarPostulaciones() {
+    this.cargandoPostulaciones.set(true);
+    this.postulacionService.getByOfertaId(this.ofertaId).pipe(
+      switchMap((postulaciones) => {
+        if (!postulaciones.length) return of([]);
+        const requests = postulaciones.map(p =>
+          p.idEstudiante
+            ? this.usuarioService.getUsuario(p.idEstudiante).pipe(
+                switchMap(u => of({ ...p, usuario: u } as PostulacionConEstudiante))
+              )
+            : of({ ...p } as PostulacionConEstudiante)
+        );
+        return forkJoin(requests);
+      })
+    ).subscribe({
+      next: (data) => { this.postulaciones.set(data); this.cargandoPostulaciones.set(false); },
+      error: () => this.cargandoPostulaciones.set(false)
+    });
+  }
+
+  onActividadChange(actividad: Actividad | null) {
+    this.actividadSeleccionada.set(actividad);
+    if (!actividad) { this.registros.set([]); return; }
+    this.cargandoRegistros.set(true);
+    this.actividadEstudianteService.getByIdActividad(actividad.id).pipe(
+      switchMap((registros) => {
+        if (!registros.length) return of([]);
+        const requests = registros.map(r =>
+          this.usuarioService.getUsuario(r.idEstudiante).pipe(
+            switchMap(u => of({ ...r, usuario: u } as RegistroConEstudiante))
+          )
+        );
+        return forkJoin(requests);
+      })
+    ).subscribe({
+      next: (data) => { this.registros.set(data); this.cargandoRegistros.set(false); },
+      error: () => this.cargandoRegistros.set(false)
+    });
+  }
+
+  abrirCalificacion(registro: RegistroConEstudiante) {
+    const ref = this.dialogService.open(ModalCalificacionComponent, {
+      header: registro.asistencia ? 'Editar Calificación' : 'Calificar Actividad',
+      width: '560px',
+      contentStyle: { overflow: 'auto', padding: '1.5rem' },
+      baseZIndex: 10000,
+      data: {
+        registro,
+        actividad: this.actividadSeleccionada(),
+        usuario: registro.usuario
+      }
+    });
+    ref?.onClose.subscribe((refresh: boolean) => {
+      if (refresh) this.onActividadChange(this.actividadSeleccionada());
+    });
+  }
+
+  confirmarAceptar(postulacion: PostulacionConEstudiante) {
+    this.confirmationService.confirm({
+      message: `¿Aceptar a <strong>${postulacion.usuario?.nombres} ${postulacion.usuario?.apellidos}</strong> en esta plaza?`,
+      header: 'Confirmar Aceptación',
+      icon: 'pi pi-check-circle',
+      acceptLabel: 'Sí, aceptar',
+      rejectLabel: 'Cancelar',
+      accept: () => {
+        this.postulacionService.aceptar(postulacion.id).subscribe({
+          next: () => {
+            this.messageService.add({ severity: 'success', summary: 'Aceptado', detail: 'Estudiante aceptado correctamente.' });
+            this.cargarPostulaciones();
+          },
+          error: () => this.messageService.add({ severity: 'error', summary: 'Error', detail: 'No se pudo aceptar la postulación.' })
+        });
+      }
+    });
+  }
+
+  confirmarRechazar(postulacion: PostulacionConEstudiante) {
+    this.confirmationService.confirm({
+      message: `¿Rechazar la postulación de <strong>${postulacion.usuario?.nombres} ${postulacion.usuario?.apellidos}</strong>?`,
+      header: 'Confirmar Rechazo',
+      icon: 'pi pi-times-circle',
+      acceptLabel: 'Sí, rechazar',
+      rejectLabel: 'Cancelar',
+      acceptButtonStyleClass: 'p-button-danger',
+      accept: () => {
+        this.postulacionService.rechazar(postulacion.id).subscribe({
+          next: () => {
+            this.messageService.add({ severity: 'info', summary: 'Rechazado', detail: 'Postulación rechazada.' });
+            this.cargarPostulaciones();
+          },
+          error: () => this.messageService.add({ severity: 'error', summary: 'Error', detail: 'No se pudo rechazar la postulación.' })
+        });
+      }
+    });
+  }
+
+  getEstadoLabel(p: PostulacionConEstudiante): string {
+    if (p.rechazado) return 'Rechazado';
+    if (p.estado) return 'Aceptado';
+    return 'Pendiente';
+  }
+
+  getEstadoSeverity(p: PostulacionConEstudiante): 'success' | 'danger' | 'warn' {
+    if (p.rechazado) return 'danger';
+    if (p.estado) return 'success';
+    return 'warn';
+  }
+
+  volver() {
+    this.router.navigate(['/entidad/plazas']);
+  }
+}

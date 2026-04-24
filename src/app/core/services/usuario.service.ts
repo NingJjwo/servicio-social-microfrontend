@@ -17,6 +17,10 @@ export class UsuarioService {
         return this.http.get<Usuario>(`${this.base}/${id}`);
     }
 
+    getUsuarioByCorreo(correo: string): Observable<Usuario> {
+        return this.http.get<Usuario>(`${this.base}/correo/${correo}`);
+    }
+
     updateUsuario(id: string, data: Partial<Usuario>): Observable<Usuario> {
         return this.http.put<Usuario>(`${this.base}/${id}`, data);
     }

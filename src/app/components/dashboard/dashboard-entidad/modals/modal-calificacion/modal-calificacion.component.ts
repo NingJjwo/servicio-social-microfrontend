@@ -1,0 +1,88 @@
+import { Component, inject, signal, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { DynamicDialogConfig, DynamicDialogRef } from 'primeng/dynamicdialog';
+import { ButtonModule } from 'primeng/button';
+import { TextareaModule } from 'primeng/textarea';
+import { InputNumberModule } from 'primeng/inputnumber';
+import { DividerModule } from 'primeng/divider';
+import { TagModule } from 'primeng/tag';
+import { TooltipModule } from 'primeng/tooltip';
+import { MessageService } from 'primeng/api';
+
+import { ActividadEstudianteService } from '@services/actividad-estudiante.service';
+import { ActividadEstudiante, CalificacionActividadEstudiante } from '@models/actividad-estudiante.model';
+import { Actividad } from '@models/actividad.model';
+import { Usuario } from '@models/usuario.model';
+
+@Component({
+  selector: 'app-modal-calificacion',
+  standalone: true,
+  imports: [
+    CommonModule,
+    ReactiveFormsModule,
+    ButtonModule,
+    TextareaModule,
+    InputNumberModule,
+    DividerModule,
+    TagModule,
+    TooltipModule
+  ],
+  templateUrl: './modal-calificacion.component.html'
+})
+export class ModalCalificacionComponent implements OnInit {
+  private readonly fb = inject(FormBuilder);
+  private readonly config = inject(DynamicDialogConfig);
+  private readonly ref = inject(DynamicDialogRef);
+  private readonly actividadEstudianteService = inject(ActividadEstudianteService);
+  private readonly messageService = inject(MessageService);
+
+  readonly registro = signal<ActividadEstudiante>(this.config.data.registro);
+  readonly actividad = signal<Actividad>(this.config.data.actividad);
+  readonly usuario = signal<Usuario>(this.config.data.usuario);
+  readonly isSubmitting = signal(false);
+
+  /** asistencia === false → aún no calificado */
+  get esNuevaCalificacion(): boolean {
+    return !this.registro().asistencia;
+  }
+
+  form!: FormGroup;
+
+  ngOnInit() {
+    this.form = this.fb.group({
+      calificacion: [this.registro().calificacion ?? null, [Validators.required, Validators.min(0), Validators.max(5)]],
+      observacion: [this.registro().observacion ?? '', Validators.required],
+      retroalimentacionEnt: [this.registro().retroalimentacionEnt ?? '', Validators.required]
+    });
+  }
+
+  isFieldInvalid(field: string): boolean {
+    const c = this.form.get(field);
+    return !!(c && c.invalid && (c.dirty || c.touched));
+  }
+
+  guardar() {
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      return;
+    }
+    this.isSubmitting.set(true);
+    const payload: CalificacionActividadEstudiante = this.form.value;
+    this.actividadEstudianteService.calificar(this.registro().id, payload).subscribe({
+      next: () => {
+        this.messageService.add({ severity: 'success', summary: 'Éxito', detail: 'Calificación guardada correctamente.' });
+        this.isSubmitting.set(false);
+        this.ref.close(true);
+      },
+      error: () => {
+        this.messageService.add({ severity: 'error', summary: 'Error', detail: 'No se pudo guardar la calificación.' });
+        this.isSubmitting.set(false);
+      }
+    });
+  }
+
+  cancelar() {
+    this.ref.close(false);
+  }
+}

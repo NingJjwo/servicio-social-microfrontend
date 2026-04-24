@@ -62,7 +62,8 @@ export class LoginPageComponent {
 
       this.loading.set(false);
       const targetRole = this.roleContext() || 'estudiante';
-      this.router.navigate(['/', targetRole]);
+      const path = targetRole === 'coordinador' ? '/coordinador/inicio' : `/${targetRole}`;
+      this.router.navigateByUrl(path);
     } catch (err: any) {
       this.loading.set(false);
       this.errorMessage.set('Credenciales incorrectas o error en autenticación.');
