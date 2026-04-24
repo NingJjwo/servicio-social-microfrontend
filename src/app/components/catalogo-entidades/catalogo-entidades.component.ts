@@ -208,7 +208,8 @@ export class CatalogoEntidadesComponent implements OnInit, OnDestroy {
     const ref = this.dialogService.open(ModalInscripcionComponent, {
       header: 'Detalles de la Oferta',
       width: '500px',
-      contentStyle: { overflow: 'auto' },
+      height: 'auto',
+      contentStyle: { overflow: 'hidden', padding: '0' },
       baseZIndex: 10000,
       data: {
         offer: offer,
