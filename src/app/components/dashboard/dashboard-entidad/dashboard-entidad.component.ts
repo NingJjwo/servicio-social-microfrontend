@@ -1,0 +1,15 @@
+import { Component } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { RouterOutlet, RouterModule } from '@angular/router';
+import { NavbarEntidadComponent } from '../../navbar/navbar-entidad/navbar-entidad.component';
+import { ToastModule } from 'primeng/toast';
+import { MessageService } from 'primeng/api';
+
+@Component({
+  selector: 'app-dashboard-entidad',
+  standalone: true,
+  imports: [CommonModule, RouterOutlet, NavbarEntidadComponent, ToastModule, RouterModule],
+  providers: [MessageService],
+  templateUrl: './dashboard-entidad.component.html'
+})
+export class DashboardEntidadComponent { }

@@ -9,4 +9,7 @@ export interface OfertaEntidad {
     fechaInicio: Date;
     fechaFin: Date;
     cupos: number;
+    horario: string;
+    requisitos: string;
+    estado: string;
 }

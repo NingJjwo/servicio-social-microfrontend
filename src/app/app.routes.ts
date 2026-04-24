@@ -58,6 +58,18 @@ export const routes: Routes = [
     ]
   },
   {
+    path: 'entidad',
+    loadComponent: () =>
+      import('./components/dashboard/dashboard-entidad/dashboard-entidad.component').then((m) => m.DashboardEntidadComponent),
+    children: [
+      { path: '', redirectTo: '/entidad/plazas', pathMatch: 'full' },
+      {
+        path: 'plazas',
+        loadComponent: () => import('./components/dashboard/dashboard-entidad/pages/gestion-plazas/gestion-plazas.component').then(m => m.GestionPlazasComponent)
+      }
+    ]
+  },
+  {
     path: '**',
     redirectTo: '',
   },
