@@ -18,9 +18,17 @@ import { AuthService } from 'feature-auth';
 import { DialogService, DynamicDialogModule } from 'primeng/dynamicdialog';
 import { MessageService } from 'primeng/api';
 import { ToastModule } from 'primeng/toast';
-import { ModalInscripcionComponent } from '@components/modals/modal-inscripcion/modal-inscripcion.component';
+import { ModalInscripcionComponent } from '../modals/modal-inscripcion/modal-inscripcion.component';
 import { environment } from '@env/environment.development';
 import { firstValueFrom } from 'rxjs';
+
+export interface FilteredOffer extends OfertaEntidad {
+  isActive: boolean;
+  userPostulacion: Postulacion | undefined;
+  isAcceptedHere: boolean;
+  dominantColor: string;
+  brandColor: string;
+}
 
 @Component({
   selector: 'app-catalogo-entidades',
@@ -57,10 +65,10 @@ export class CatalogoEntidadesComponent implements OnInit, OnDestroy {
     this.studentPostulations().some(p => p.estado === true)
   );
 
-  readonly filteredOffers = computed(() => {
+  readonly filteredOffers = computed<FilteredOffer[]>(() => {
     const postulations = this.studentPostulations();
 
-    const list = this.offers().map(o => {
+    const list: FilteredOffer[] = this.offers().map(o => {
       const userPostulacion = postulations.find(p => p.idOfertaEntSs === o.id);
       return {
         ...o,
@@ -69,7 +77,7 @@ export class CatalogoEntidadesComponent implements OnInit, OnDestroy {
         isAcceptedHere: userPostulacion?.estado === true,
         dominantColor: (o as any).dominantColor || 'linear-gradient(to bottom right, var(--p-primary-entidad-600), var(--p-primary-entidad-500))',
         brandColor: (o as any).brandColor || 'var(--p-primary-entidad-600)'
-      };
+      } as FilteredOffer;
     });
 
     const depto = this.selectedDepartment();

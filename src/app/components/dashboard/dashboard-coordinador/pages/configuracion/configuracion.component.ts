@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators, FormsModule } from '@angular/forms';
 import { UsuarioService } from '@services/usuario.service';
@@ -53,6 +53,18 @@ export class ConfiguracionComponent implements OnInit {
   readonly loading = signal(false);
   readonly loadingInst = signal(false);
   readonly savingProfile = signal(false);
+
+  readonly nombreInstitucion = computed(() => {
+    const usr = this.usuario();
+    if (!usr || !usr.entidadEducativa) return null;
+    
+    const instId = typeof usr.entidadEducativa === 'string' 
+      ? usr.entidadEducativa 
+      : (usr.entidadEducativa as any).id;
+      
+    const inst = this.instituciones().find(i => i.id === instId);
+    return inst ? inst.nombre : instId;
+  });
 
   gradoDialog = false;
   gradoForm!: FormGroup;

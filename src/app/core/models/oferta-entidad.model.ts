@@ -1,4 +1,5 @@
 export interface OfertaEntidad {
+    id: string;
     nombre: string;
     nombreEntidad: string;
     municipio: string;
@@ -10,4 +11,9 @@ export interface OfertaEntidad {
     horario: string;
     requisitos: string;
     estado: string;
+    imageUrl?: string;
+    dominantColor?: string;
+    brandColor?: string;
+    userPostulacion?: any;
+    isAcceptedHere?: boolean;
 }

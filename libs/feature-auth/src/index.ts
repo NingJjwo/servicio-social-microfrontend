@@ -7,3 +7,4 @@ export * from './lib/services/registration.service';
 export * from './lib/guards/auth.guard';
 export * from './lib/interceptors/auth.interceptor';
 export * from './lib/models/auth.model';
+export * from './lib/ui/register-form/register-form.component';

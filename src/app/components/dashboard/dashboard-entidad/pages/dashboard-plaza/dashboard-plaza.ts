@@ -93,7 +93,7 @@ export class DashboardPlazaComponent implements OnInit {
   cargarOferta() {
     this.cargandoOferta.set(true);
     this.ofertaService.getById(this.ofertaId).subscribe({
-      next: (data) => { this.oferta.set(data); this.cargandoOferta.set(false); },
+      next: (data: OfertaEntidad) => { this.oferta.set(data); this.cargandoOferta.set(false); },
       error: () => this.cargandoOferta.set(false)
     });
   }
@@ -101,7 +101,7 @@ export class DashboardPlazaComponent implements OnInit {
   cargarActividades() {
     this.cargandoActividades.set(true);
     this.actividadService.getByIdOferta(this.ofertaId).subscribe({
-      next: (data) => { this.actividades.set(data); this.cargandoActividades.set(false); },
+      next: (data: Actividad[]) => { this.actividades.set(data); this.cargandoActividades.set(false); },
       error: () => this.cargandoActividades.set(false)
     });
   }
@@ -109,7 +109,7 @@ export class DashboardPlazaComponent implements OnInit {
   cargarPostulaciones() {
     this.cargandoPostulaciones.set(true);
     this.postulacionService.getByOfertaId(this.ofertaId).pipe(
-      switchMap((postulaciones) => {
+      switchMap((postulaciones: Postulacion[]) => {
         if (!postulaciones.length) return of([]);
         const requests = postulaciones.map(p =>
           p.idEstudiante
@@ -121,7 +121,7 @@ export class DashboardPlazaComponent implements OnInit {
         return forkJoin(requests);
       })
     ).subscribe({
-      next: (data) => { this.postulaciones.set(data); this.cargandoPostulaciones.set(false); },
+      next: (data: PostulacionConEstudiante[]) => { this.postulaciones.set(data); this.cargandoPostulaciones.set(false); },
       error: () => this.cargandoPostulaciones.set(false)
     });
   }
@@ -131,9 +131,9 @@ export class DashboardPlazaComponent implements OnInit {
     if (!actividad) { this.registros.set([]); return; }
     this.cargandoRegistros.set(true);
     this.actividadEstudianteService.getByIdActividad(actividad.id).pipe(
-      switchMap((registros) => {
+      switchMap((registros: ActividadEstudiante[]) => {
         if (!registros.length) return of([]);
-        const requests = registros.map(r =>
+        const requests = registros.map((r: ActividadEstudiante) =>
           this.usuarioService.getUsuario(r.idEstudiante).pipe(
             switchMap(u => of({ ...r, usuario: u } as RegistroConEstudiante))
           )
@@ -141,7 +141,7 @@ export class DashboardPlazaComponent implements OnInit {
         return forkJoin(requests);
       })
     ).subscribe({
-      next: (data) => { this.registros.set(data); this.cargandoRegistros.set(false); },
+      next: (data: RegistroConEstudiante[]) => { this.registros.set(data); this.cargandoRegistros.set(false); },
       error: () => this.cargandoRegistros.set(false)
     });
   }

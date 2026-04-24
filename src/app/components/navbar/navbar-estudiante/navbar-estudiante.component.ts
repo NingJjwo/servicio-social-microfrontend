@@ -1,6 +1,6 @@
 import { Component, OnInit, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { RippleModule } from 'primeng/ripple';
 import { TooltipModule } from 'primeng/tooltip';
 import { AuthService } from 'feature-auth';
@@ -13,7 +13,7 @@ import { InputTextModule } from 'primeng/inputtext';
 @Component({
   selector: 'app-navbar-estudiante',
   standalone: true,
-  imports: [CommonModule, RouterLink, RouterLinkActive, RippleModule, TooltipModule, IconFieldModule, InputIconModule, InputTextModule],
+  imports: [CommonModule, RouterLink, RippleModule, TooltipModule, IconFieldModule, InputIconModule, InputTextModule],
   templateUrl: './navbar-estudiante.component.html',
   styleUrl: './navbar-estudiante.component.scss'
 })
