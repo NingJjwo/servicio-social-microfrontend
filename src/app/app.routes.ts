@@ -66,6 +66,10 @@ export const routes: Routes = [
       {
         path: 'plazas',
         loadComponent: () => import('./components/dashboard/dashboard-entidad/pages/gestion-plazas/gestion-plazas.component').then(m => m.GestionPlazasComponent)
+      },
+      {
+        path: 'plazas/:ofertaId',
+        loadComponent: () => import('./components/dashboard/dashboard-entidad/pages/dashboard-plaza/dashboard-plaza').then(m => m.DashboardPlazaComponent)
       }
     ]
   },

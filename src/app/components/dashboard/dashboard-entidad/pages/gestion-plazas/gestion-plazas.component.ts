@@ -1,4 +1,5 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
+import { Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { ButtonModule } from 'primeng/button';
 import { ToastModule } from 'primeng/toast';
@@ -24,6 +25,7 @@ export class GestionPlazasComponent implements OnInit {
   private readonly usuarioService = inject(UsuarioService);
   private readonly dialogService = inject(DialogService);
   private readonly messageService = inject(MessageService);
+  private readonly router = inject(Router);
 
   readonly ofertas = signal<OfertaEntidad[]>([]);
   private entidadId: string | null = null;
@@ -128,5 +130,9 @@ export class GestionPlazasComponent implements OnInit {
     this.ofertaService.getByEntidadSs(entidadId).subscribe(data => {
       this.ofertas.set(data);
     });
+  }
+
+  irAPlaza(ofertaId: string) {
+    this.router.navigate(['/entidad/plazas', ofertaId]);
   }
 }

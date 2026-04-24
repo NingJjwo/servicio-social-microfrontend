@@ -21,6 +21,10 @@ export class OfertaEntidadService {
         return this.http.get<OfertaEntidad[]>(`${this.base}/entidad-ss/${entidadId}`);
     }
 
+    getById(id: string): Observable<OfertaEntidad> {
+        return this.http.get<OfertaEntidad>(`${this.base}/${id}`);
+    }
+
     create(data: any): Observable<OfertaEntidad> {
         return this.http.post<OfertaEntidad>(this.base, data);
     }

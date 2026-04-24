@@ -4,42 +4,48 @@
       <h1 class="text-2xl font-bold text-slate-800 tracking-tight">Gestión de Plazas</h1>
       <p class="text-slate-500 text-sm mt-1">Administra las plazas publicadas por tu entidad.</p>
     </div>
-    <p-button label="Nueva Plaza" icon="pi pi-plus" (onClick)="openNuevaPlaza()" styleClass="p-button-primary shadow-sm" [rounded]="true"></p-button>
+    <p-button label="Nueva Plaza" icon="pi pi-plus" (onClick)="openNuevaPlaza()" styleClass="p-button-primary shadow-sm"
+      [rounded]="true"></p-button>
   </div>
 
   <div class="bg-white rounded-2xl border border-slate-200/60 shadow-sm overflow-hidden flex-1 relative flex flex-col">
     <div class="p-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-      
-      <div *ngIf="ofertas().length === 0" class="col-span-full py-12 flex flex-col items-center justify-center text-slate-400">
+
+      <div *ngIf="ofertas().length === 0"
+        class="col-span-full py-12 flex flex-col items-center justify-center text-slate-400">
         <i class="pi pi-folder-open text-4xl mb-3"></i>
         <p>No hay plazas publicadas. Haz clic en "Nueva Plaza" para comenzar.</p>
       </div>
 
-      <div *ngFor="let oferta of ofertas()" class="bg-slate-50 border border-slate-200 rounded-xl p-5 hover:shadow-md transition-shadow relative">
+      <div *ngFor="let oferta of ofertas()"
+        class="bg-slate-50 border border-slate-200 rounded-xl p-5 hover:shadow-md transition-shadow relative">
         <div class="flex justify-between items-start mb-3">
           <h3 class="text-lg font-bold text-slate-800 leading-tight pr-8">{{ oferta.nombre }}</h3>
-          <p-tag [value]="oferta.estado === 'SIN_CUPOS' ? 'Sin Cupos' : (oferta.cupos > 0 ? 'Activa' : 'Inactiva')" 
-                 [severity]="oferta.estado === 'SIN_CUPOS' ? 'danger' : (oferta.cupos > 0 ? 'success' : 'warn')">
+          <p-tag [value]="oferta.estado === 'SIN_CUPOS' ? 'Sin Cupos' : (oferta.cupos > 0 ? 'Activa' : 'Inactiva')"
+            [severity]="oferta.estado === 'SIN_CUPOS' ? 'danger' : (oferta.cupos > 0 ? 'success' : 'warn')">
           </p-tag>
         </div>
-        
+
         <p class="text-sm text-slate-600 mb-4 line-clamp-2">{{ oferta.descripcion }}</p>
-        
+
         <div class="flex items-center gap-2 mb-2 text-sm text-slate-600">
           <i class="pi pi-users text-teal-600"></i>
           <span class="font-medium">{{ oferta.cupos }} cupos disponibles</span>
         </div>
-        
+
         <div class="flex items-center gap-2 mb-4 text-sm text-slate-600">
           <i class="pi pi-calendar text-teal-600"></i>
           <span>{{ oferta.fechaInicio | date:'dd/MM/yyyy' }} - {{ oferta.fechaFin | date:'dd/MM/yyyy' }}</span>
         </div>
-        
-        <div class="flex justify-end pt-3 border-t border-slate-200">
-          <p-button icon="pi pi-pencil" label="Editar" [text]="true" severity="secondary" size="small" (onClick)="openEditarPlaza(oferta)"></p-button>
+
+        <div class="flex justify-between items-center gap-2 pt-3 border-t border-slate-200">
+          <p-button icon="pi pi-arrow-right" iconPos="right" label="Acceder a esta plaza" (onClick)="irAPlaza(oferta.id)"
+            styleClass="!bg-[var(--p-primary-entidad-600)] !border-[var(--p-primary-entidad-600)] !text-white !py-2.5 !px-5 !font-bold"></p-button>
+          <p-button icon="pi pi-pencil" label="Editar" [text]="true" severity="secondary" size="small"
+            (onClick)="openEditarPlaza(oferta)"></p-button>
         </div>
       </div>
-      
+
     </div>
   </div>
 </div>
