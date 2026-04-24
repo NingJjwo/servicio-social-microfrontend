@@ -19,6 +19,10 @@ import { ConnectionService } from '@shared/resilience';
 import { RegisterType, RegisterRequest, TipoIdentificacion, Entidad } from '../models/auth.model';
 import { lastValueFrom } from 'rxjs';
 import { resource } from '@angular/core';
+import { DatePickerModule } from 'primeng/datepicker';
+import { CheckboxModule } from 'primeng/checkbox';
+import { PrivacyService, PoliticaPrivacidad } from '@services/privacy.service';
+import { TooltipModule } from 'primeng/tooltip';
 
 @Component({
   selector: 'app-register-page',
@@ -34,8 +38,10 @@ import { resource } from '@angular/core';
     ToastModule,
     CardModule,
     DividerModule,
-    RouterLink,
-    RippleModule
+    DatePickerModule,
+    CheckboxModule,
+    TooltipModule,
+    RouterLink
   ],
   providers: [MessageService],
   templateUrl: './register-page.component.html'
@@ -47,6 +53,7 @@ export class RegisterPageComponent {
   private readonly catalogService = inject(CatalogService);
   private readonly connection = inject(ConnectionService);
   private readonly messageService = inject(MessageService);
+  private readonly privacyService = inject(PrivacyService);
   private readonly location = inject(Location);
 
   readonly loading = signal(false);
@@ -62,6 +69,23 @@ export class RegisterPageComponent {
 
   readonly educationalInstitutions = computed(() => {
     return (this.institutionsResource.value() || []).filter(e => e.tipo === 'EDUCATIVA');
+  });
+
+  readonly politicaActual = resource<PoliticaPrivacidad, unknown>({
+    loader: () => lastValueFrom(this.privacyService.getPoliticaActual())
+  });
+
+  readonly isMinor = computed(() => {
+    const fn = this.registerForm.get('fechaNacimiento')?.value;
+    if (!fn) return false;
+    const date = new Date(fn);
+    const today = new Date();
+    let age = today.getFullYear() - date.getFullYear();
+    const m = today.getMonth() - date.getMonth();
+    if (m < 0 || (m === 0 && today.getDate() < date.getDate())) {
+      age--;
+    }
+    return age < 18;
   });
 
   constructor() {
@@ -80,7 +104,10 @@ export class RegisterPageComponent {
     direccion: ['', [Validators.required]],
     correo: ['', [Validators.required, Validators.email]],
     clave: ['', [Validators.required, Validators.minLength(6)]],
-    idEntidadEducativa: ['']
+    idEntidadEducativa: [''],
+    fechaNacimiento: ['', [Validators.required]],
+    aceptaTerminos: [false, [Validators.requiredTrue]],
+    acudienteNombre: ['']
   });
 
   async onSubmit() {

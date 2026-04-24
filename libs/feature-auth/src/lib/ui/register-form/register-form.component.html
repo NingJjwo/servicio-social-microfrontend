@@ -77,11 +77,11 @@
   </div>
 
   <div class="flex flex-col gap-2" *ngIf="type() === 'estudiante'">
-    <label for="grado"
+    <label for="idGrado"
       [class]="theme() === 'glass' ? 'text-white/80 text-sm font-medium pl-1' : 'text-slate-600 text-sm font-medium pl-1'">
       Grado
     </label>
-    <p-select id="grado" [options]="gradoOptions" formControlName="grado" optionLabel="label" optionValue="value"
+    <p-select id="idGrado" [options]="grados()" formControlName="idGrado" optionLabel="nombre" optionValue="id"
       appendTo="body" placeholder="Seleccione" class="w-full"
       [styleClass]="theme() === 'glass' 
         ? '!bg-white/10 !border !border-white/20 !rounded-xl !text-white !h-12 !flex !items-center !px-4 hover:!bg-white/15 focus:!bg-white/20 transition-all shadow-none'
@@ -98,7 +98,6 @@
         ? '!bg-white/10 !border !border-white/20 !rounded-xl !text-white !px-4 !h-12 hover:!bg-white/15 focus:!bg-white/20 transition-all outline-none w-full shadow-none'
         : '!bg-slate-50 !border !border-slate-200 !rounded-xl !text-slate-900 !px-4 !h-12 hover:!bg-white transition-all outline-none w-full shadow-none'" />
   </div>
-
   <div class="flex flex-col gap-2">
     <label for="direccion"
       [class]="theme() === 'glass' ? 'text-white/80 text-sm font-medium pl-1' : 'text-slate-600 text-sm font-medium pl-1'">
@@ -108,6 +107,17 @@
       [class]="theme() === 'glass'
         ? '!bg-white/10 !border !border-white/20 !rounded-xl !text-white !px-4 !h-12 hover:!bg-white/15 focus:!bg-white/20 transition-all outline-none w-full shadow-none'
         : '!bg-slate-50 !border !border-slate-200 !rounded-xl !text-slate-900 !px-4 !h-12 hover:!bg-white transition-all outline-none w-full shadow-none'" />
+  </div>
+
+  <div class="flex flex-col gap-2">
+    <label for="fechaNacimiento"
+      [class]="theme() === 'glass' ? 'text-white/80 text-sm font-medium pl-1' : 'text-slate-600 text-sm font-medium pl-1'">
+      Fecha de Nacimiento
+    </label>
+    <p-datePicker id="fechaNacimiento" formControlName="fechaNacimiento" [showIcon]="true" appendTo="body"
+      [styleClass]="theme() === 'glass'
+        ? '!bg-white/10 !border !border-white/20 !rounded-xl !text-white !h-12 !w-full !px-2 hover:!bg-white/15 transition-all'
+        : '!bg-slate-50 !border !border-slate-200 !rounded-xl !text-slate-900 !h-12 !w-full !px-2 transition-all'"></p-datePicker>
   </div>
 
   <div class="col-span-full flex flex-col gap-2" *ngIf="!isAdminMode()">
@@ -123,4 +133,26 @@
     </p-password>
   </div>
 
+  <div *ngIf="isMinor()" class="col-span-full flex flex-col gap-2">
+    <label for="acudienteNombre"
+      [class]="theme() === 'glass' ? 'text-white/80 text-sm font-medium pl-1' : 'text-slate-600 text-sm font-medium pl-1'">
+      Nombre Completo del Acudiente (Estudiante menor)
+    </label>
+    <input pInputText id="acudienteNombre" formControlName="acudienteNombre"
+      [class]="theme() === 'glass'
+        ? '!bg-white/10 !border !border-white/20 !rounded-xl !text-white !px-4 !h-12 hover:!bg-white/15 focus:!bg-white/20 transition-all outline-none w-full shadow-none'
+        : '!bg-slate-50 !border !border-slate-200 !rounded-xl !text-slate-900 !px-4 !h-12 hover:!bg-white transition-all outline-none w-full shadow-none'" />
+  </div>
+
+  <div class="col-span-full mt-4 flex items-start gap-3 p-4 rounded-xl border"
+    [class]="theme() === 'glass' ? 'bg-white/5 border-white/10' : 'bg-slate-50 border-slate-100'">
+    <p-checkbox id="aceptaTerminos" formControlName="aceptaTerminos" [binary]="true"></p-checkbox>
+    <div class="flex flex-col">
+      <label for="aceptaTerminos" 
+        [class]="theme() === 'glass' ? 'text-white/90 text-sm leading-tight cursor-pointer' : 'text-slate-700 text-sm leading-tight cursor-pointer'">
+        Confirmo que el estudiante ha aceptado la **Política de Tratamiento de Datos Personales** (Ley 1581) y se cuenta con el consentimiento firmado.
+      </label>
+      <small [class]="theme() === 'glass' ? 'text-white/40 text-[10px] mt-1 uppercase' : 'text-slate-400 text-[10px] mt-1 uppercase'">Registro Legal Obligatorio</small>
+    </div>
+  </div>
 </form>

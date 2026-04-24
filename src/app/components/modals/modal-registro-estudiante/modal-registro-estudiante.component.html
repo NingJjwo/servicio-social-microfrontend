@@ -50,7 +50,7 @@
     </div>
 
     <feature-auth-register-form #regForm [type]="'estudiante'" [theme]="'light'"
-      [idTypes]="idTypesResource.value() || []" [isLoading]="loading()" [isAdminMode]="true"
+      [idTypes]="idTypesResource.value() || []" [grados]="gradosResource.value() || []" [isLoading]="loading()" [isAdminMode]="true"
       (formSubmitted)="onRegister($event)"></feature-auth-register-form>
 
     <div class="flex justify-end gap-3 mt-4">

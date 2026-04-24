@@ -45,6 +45,9 @@ export interface RegisterRequest {
   clave: string;
   idEntidadEducativa?: string;
   idEntidadSs?: string;
+  fechaNacimiento?: string;
+  aceptaTerminos?: boolean;
+  acudienteNombre?: string;
 }
 
 export type RegisterType = 'estudiante' | 'entidad' | 'colegio';

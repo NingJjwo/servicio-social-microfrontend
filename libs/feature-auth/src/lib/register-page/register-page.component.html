@@ -92,6 +92,12 @@
             class="!bg-white/10 !border !border-white/25 !rounded-full !text-white !px-6 !h-12 hover:!bg-white/20 focus:!bg-white/20 transition-all outline-none w-full shadow-none" />
         </div>
 
+        <div class="flex flex-col gap-2">
+          <label for="fechaNacimiento" class="text-white/80 text-sm font-medium pl-1">Fecha de Nacimiento</label>
+          <p-datePicker id="fechaNacimiento" formControlName="fechaNacimiento" [showIcon]="true" appendTo="body"
+            [styleClass]="'!bg-white/10 !border !border-white/25 !rounded-full !text-white !h-12 !w-full !px-2 hover:!bg-white/20 transition-all'"></p-datePicker>
+        </div>
+
         <div class="col-span-full flex flex-col gap-2">
           <label for="clave" class="text-white/80 text-sm font-medium pl-1">Contraseña</label>
           <p-password id="clave" formControlName="clave" [toggleMask]="true" [feedback]="true" [class]="'w-full block'"
@@ -117,6 +123,24 @@
             contacta al administrador del sistema.</small>
         </div>
         }
+
+        <div *ngIf="isMinor()" class="col-span-full flex flex-col gap-2 animate-fade-in">
+          <label for="acudienteNombre" class="text-white/80 text-sm font-medium pl-1">Nombre Completo del Acudiente (Menor de edad)</label>
+          <input pInputText id="acudienteNombre" formControlName="acudienteNombre"
+            placeholder="Requerido para consentimiento informado"
+            class="!bg-white/10 !border !border-white/25 !rounded-full !text-white !px-6 !h-12 hover:!bg-white/20 focus:!bg-white/20 transition-all outline-none w-full shadow-none" />
+        </div>
+
+        <div class="col-span-full mt-4 flex items-start gap-3 bg-white/5 p-4 rounded-2xl border border-white/10">
+          <p-checkbox id="aceptaTerminos" formControlName="aceptaTerminos" [binary]="true"></p-checkbox>
+          <div class="flex flex-col">
+            <label for="aceptaTerminos" class="text-white/90 text-sm leading-tight cursor-pointer">
+              Acepto la <span class="font-bold underline cursor-help" [pTooltip]="politicaActual.value()?.contenido" tooltipPosition="top">Política de Tratamiento de Datos Personales</span>
+              y el consentimiento para el tratamiento de datos sensibles.
+            </label>
+            <small class="text-white/50 text-[10px] mt-1 uppercase tracking-tighter">Cumplimiento Ley 1581 de 2012</small>
+          </div>
+        </div>
 
         <div class="col-span-full mt-6">
           <button

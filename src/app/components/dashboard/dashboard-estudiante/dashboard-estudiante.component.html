@@ -31,7 +31,7 @@
     <section class="relative overflow-hidden rounded-2xl shadow-xl">
       <!-- Background gradient -->
       <div
-        class="absolute inset-0 bg-gradient-to-br from-[var(--p-primary-estudiante-900)] via-[var(--p-primary-estudiante-700)] to-[var(--p-primary-estudiante-500)]">
+        class="absolute inset-0 bg-gradient-to-br from-[var(--p-primary-estudiante-900)] via-[var(--p-primary-estudiante-700)] to-[var(--p-primary-estudiante-50)]">
       </div>
       <!-- Decorative circles -->
       <div class="absolute -top-12 -right-12 w-56 h-56 rounded-full bg-white/5 blur-2xl pointer-events-none"></div>
@@ -381,28 +381,49 @@
           </div>
         </div>
 
-        <!-- Quick Stats Mini Card -->
-        <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-4 flex items-center gap-4">
-          <div class="w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center shrink-0">
-            <i class="pi pi-check-circle text-emerald-500 text-lg"></i>
+        <!-- PRIVACY MANAGEMENT CARD (CI-2 & CI-3) -->
+        <div class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+          <div class="px-5 pt-5 pb-4 border-b border-slate-50">
+            <div class="flex items-center gap-2">
+              <div class="w-7 h-7 rounded-lg bg-indigo-50 flex items-center justify-center">
+                <i class="pi pi-shield text-indigo-600 text-sm"></i>
+              </div>
+              <h2 class="text-sm font-bold text-slate-800">Privacidad y Mis Datos</h2>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-1 uppercase tracking-tight font-medium">Ley 1581 de 2012 · Habéas Data</p>
           </div>
-          <div class="flex-1 min-w-0">
-            <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Horas restantes</p>
-            <p class="text-xl font-black text-slate-800 leading-tight">{{ horasRestantes() }} <span
-                class="text-sm text-slate-400 font-medium">horas</span></p>
-          </div>
-          <div class="w-10 h-10 shrink-0">
-            <svg viewBox="0 0 36 36" class="w-10 h-10 -rotate-90">
-              <circle cx="18" cy="18" r="15.9" fill="none" stroke="#f1f5f9" stroke-width="3"></circle>
-              <circle cx="18" cy="18" r="15.9" fill="none" stroke="rgb(22 163 74)" stroke-width="3"
-                [attr.stroke-dasharray]="progresoPorcentaje() + ' ' + (100 - progresoPorcentaje())"
-                stroke-linecap="round" stroke-dashoffset="0">
-              </circle>
-            </svg>
+
+          <div class="p-5 space-y-4">
+            <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-100 group hover:border-indigo-200 transition-colors">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-white flex items-center justify-center shadow-sm">
+                  <i class="pi pi-download text-indigo-500"></i>
+                </div>
+                <div class="flex flex-col">
+                  <span class="text-xs font-bold text-slate-700">Portabilidad de Datos</span>
+                  <span class="text-[10px] text-slate-500">Descargar reporte de mis datos almacenados</span>
+                </div>
+              </div>
+              <button (click)="descargarMisDatos()" class="p-2 rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 transition-all shadow-md active:scale-95">
+                <i class="pi pi-chevron-right text-xs"></i>
+              </button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <button (click)="solicitarRectificacion()" class="flex flex-col items-center justify-center p-3 rounded-xl border border-slate-100 hover:bg-slate-50 hover:border-blue-200 transition-all group">
+                <i class="pi pi-pencil text-blue-500 mb-2 group-hover:scale-110 transition-transform"></i>
+                <span class="text-[10px] font-bold text-slate-600">Rectificar Datos</span>
+              </button>
+              <button (click)="solicitarBaja()" class="flex flex-col items-center justify-center p-3 rounded-xl border border-slate-100 hover:bg-red-50 hover:border-red-200 transition-all group">
+                <i class="pi pi-user-minus text-red-500 mb-2 group-hover:scale-110 transition-transform"></i>
+                <span class="text-[10px] font-bold text-slate-600">Solicitar Baja</span>
+              </button>
+            </div>
           </div>
         </div>
       </div>
 
     </div>
   </div>
+  <app-privacy-modal *ngIf="necesitaAceptarPrivacidad()"></app-privacy-modal>
 </div>

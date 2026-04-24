@@ -1,6 +1,8 @@
-import { Component, inject, input, output, signal, OnInit } from '@angular/core';
+import { Component, inject, input, output, signal, OnInit, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, Validators, FormGroup } from '@angular/forms';
+import { DatePickerModule } from 'primeng/datepicker';
+import { CheckboxModule } from 'primeng/checkbox';
 import { InputTextModule } from 'primeng/inputtext';
 import { PasswordModule } from 'primeng/password';
 import { SelectModule } from 'primeng/select';
@@ -16,7 +18,9 @@ import { RegisterType, TipoIdentificacion } from '../../models/auth.model';
     InputTextModule,
     PasswordModule,
     SelectModule,
-    DividerModule
+    DividerModule,
+    DatePickerModule,
+    CheckboxModule
   ],
   templateUrl: './register-form.component.html'
 })
@@ -26,6 +30,7 @@ export class RegisterFormComponent implements OnInit {
   readonly type = input.required<RegisterType>();
   readonly theme = input<'glass' | 'light'>('glass');
   readonly idTypes = input.required<TipoIdentificacion[]>();
+  readonly grados = input<any[]>([]); // New input for dynamic grades
   readonly isLoading = input<boolean>(false);
   readonly isAdminMode = input<boolean>(false);
 
@@ -35,11 +40,6 @@ export class RegisterFormComponent implements OnInit {
     { label: 'Masculino', value: 'Masculino' },
     { label: 'Femenino', value: 'Femenino' },
     { label: 'Otro', value: 'Otro' }
-  ];
-
-  readonly gradoOptions = [
-    { label: '10º Grado', value: 10 },
-    { label: '11º Grado', value: 11 }
   ];
 
   readonly registerForm = this.fb.group({
@@ -52,7 +52,21 @@ export class RegisterFormComponent implements OnInit {
     correo: ['', [Validators.required, Validators.email]],
     clave: ['', [Validators.required, Validators.minLength(6)]],
     genero: [''],
-    grado: [null as number | null]
+    idGrado: [null as string | null], // Corrected field name to match DTO
+    fechaNacimiento: [null as Date | null, [Validators.required]],
+    aceptaTerminos: [false, [Validators.requiredTrue]],
+    acudienteNombre: ['']
+  });
+
+  readonly isMinor = computed(() => {
+    const fn = this.registerForm.get('fechaNacimiento')?.value;
+    if (!fn) return false;
+    const date = new Date(fn);
+    const today = new Date();
+    let age = today.getFullYear() - date.getFullYear();
+    const m = today.getMonth() - date.getMonth();
+    if (m < 0 || (m === 0 && today.getDate() < date.getDate())) age--;
+    return age < 18;
   });
 
   ngOnInit() {
@@ -67,12 +81,12 @@ export class RegisterFormComponent implements OnInit {
     }
 
     if (isStudent) {
-      this.registerForm.get('grado')?.setValidators([Validators.required]);
+      this.registerForm.get('idGrado')?.setValidators([Validators.required]);
     }
 
     this.registerForm.get('clave')?.updateValueAndValidity();
     this.registerForm.get('genero')?.updateValueAndValidity();
-    this.registerForm.get('grado')?.updateValueAndValidity();
+    this.registerForm.get('idGrado')?.updateValueAndValidity();
   }
 
   submit() {

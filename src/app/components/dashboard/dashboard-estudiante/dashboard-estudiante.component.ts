@@ -12,6 +12,8 @@ import { Postulacion } from '@models/postulacion.model';
 import { CertificadoEstado } from '@models/certificado.model';
 import { ActividadEstudiante } from '@models/actividad-estudiante.model';
 import { Actividad as ActividadModel } from '@models/actividad.model';
+import { PrivacyService } from '../../../core/services/privacy.service';
+import { PrivacyModalComponent } from '../../modals/privacy-modal/privacy-modal.component';
 import { ModalRegistroActividadComponent } from './modal-registro-actividad/modal-registro-actividad.component';
 
 import { ButtonModule } from 'primeng/button';
@@ -72,6 +74,7 @@ export interface StatProgreso {
     DividerModule,
     ToastModule,
     DynamicDialogModule,
+    PrivacyModalComponent,
     NavbarEstudianteComponent,
   ],
   providers: [DialogService, MessageService],
@@ -87,8 +90,10 @@ export class DashboardEstudianteComponent implements OnInit {
   private readonly actividadService = inject(ActividadService);
   private readonly dialogService = inject(DialogService);
   private readonly messageService = inject(MessageService);
+  private readonly privacyService = inject(PrivacyService);
 
   readonly usuario = signal<Usuario | null>(null);
+  readonly necesitaAceptarPrivacidad = signal(false);
   readonly certificadoEstado = signal<CertificadoEstado | null>(null);
   readonly misActividades = signal<ActividadEstudiante[]>([]);
   readonly actividadesOferta = signal<ActividadModel[]>([]);
@@ -182,6 +187,7 @@ export class DashboardEstudianteComponent implements OnInit {
           this.cargarPostulaciones(ssId);
           this.cargarEstadoCertificado();
           this.cargarMisActividades(ssId);
+          this.verificarPrivacidad();
         },
         error: (err: any) => console.error('Error fetching usuario:', err)
       });
@@ -224,6 +230,47 @@ export class DashboardEstudianteComponent implements OnInit {
       },
       error: (err: any) => console.error('Error fetching postulaciones:', err)
     });
+  }
+
+  private verificarPrivacidad(): void {
+    this.privacyService.necesitaReaceptacion().subscribe({
+      next: (necesita) => this.necesitaAceptarPrivacidad.set(necesita),
+      error: (err) => console.error('Error verificando privacidad:', err)
+    });
+  }
+
+  descargarMisDatos(): void {
+    this.privacyService.descargarMisDatos().subscribe({
+      next: (data) => {
+        const json = JSON.stringify(data, null, 2);
+        const blob = new Blob([json], { type: 'application/json' });
+        const url = window.URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `Mis_Datos_SS_${this.usuario()?.identificacion}.json`;
+        link.click();
+        this.messageService.add({ severity: 'success', summary: 'Éxito', detail: 'Reporte de datos descargado.' });
+      },
+      error: () => this.messageService.add({ severity: 'error', summary: 'Error', detail: 'No se pudo generar el reporte.' })
+    });
+  }
+
+  solicitarRectificacion(): void {
+    this.messageService.add({ 
+      severity: 'info', 
+      summary: 'Solicitud enviada', 
+      detail: 'Tu solicitud de rectificación ha sido enviada al DPO.' 
+    });
+    this.privacyService.solicitarAccion('RECTIFICACION', 'El usuario solicita revisar sus datos para rectificación.').subscribe();
+  }
+
+  solicitarBaja(): void {
+    this.messageService.add({ 
+      severity: 'warn', 
+      summary: 'Solicitud recibida', 
+      detail: 'Se ha notificado al responsable de datos sobre tu solicitud de baja.' 
+    });
+    this.privacyService.solicitarAccion('ELIMINACION', 'El usuario solicita la eliminación de su cuenta y datos.').subscribe();
   }
 
   private cargarMisActividades(idEstudiante: string): void {

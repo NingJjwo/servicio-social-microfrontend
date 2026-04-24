@@ -8,6 +8,7 @@ import { CatalogService } from '@services/catalog.service';
 import { UsuarioService } from '@services/usuario.service';
 import { firstValueFrom, lastValueFrom, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
+import { GradoService } from '@services/grado.service';
 import { resource } from '@angular/core';
 
 @Component({
@@ -20,6 +21,7 @@ export class ModalRegistroEstudianteComponent {
   private readonly ref = inject(DynamicDialogRef);
   private readonly registrationService = inject(RegistrationService);
   private readonly catalogService = inject(CatalogService);
+  private readonly gradoService = inject(GradoService);
   private readonly usuarioService = inject(UsuarioService);
   private readonly messageService = inject(MessageService);
   private readonly authService = inject(AuthService);
@@ -29,6 +31,12 @@ export class ModalRegistroEstudianteComponent {
 
   readonly idTypesResource = resource<TipoIdentificacion[], unknown>({
     loader: () => lastValueFrom(this.catalogService.getTiposIdentificacion().pipe(
+      catchError(() => of([]))
+    ))
+  });
+
+  readonly gradosResource = resource<any[], unknown>({
+    loader: () => lastValueFrom(this.gradoService.getGrados().pipe(
       catchError(() => of([]))
     ))
   });
@@ -58,7 +66,9 @@ export class ModalRegistroEstudianteComponent {
         return;
       }
 
-      payload.idEntidadEducativa = profile.entidadEducativa;
+      // CORRECTION: Extract ID if it's an object, and ensure the payload matches the backend DTO
+      payload.idEntidadEducativa = (profile.entidadEducativa as any).id || profile.entidadEducativa;
+      
       await firstValueFrom(this.registrationService.register(payload));
 
       this.registeredCredentials.set({
