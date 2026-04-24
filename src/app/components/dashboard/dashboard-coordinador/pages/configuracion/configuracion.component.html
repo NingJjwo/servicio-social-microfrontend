@@ -4,7 +4,7 @@
 
     <header class="flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div>
-            <p class="text-[10px] font-black uppercase tracking-[0.3em] text-purple-400 mb-2">Panel de Control ·
+            <p class="text-[10px] font-black uppercase tracking-[0.3em] text-[var(--p-coordinator-accent)] mb-2">Panel de Control ·
                 Institución</p>
             <h1 class="text-4xl font-black text-slate-800 tracking-tight leading-none">Configuración</h1>
             <p class="text-slate-400 font-medium text-sm mt-2">Gestiona tu perfil y los parámetros académicos de tu
@@ -16,8 +16,8 @@
 
         <div class="bg-white rounded-3xl border border-slate-100 shadow-sm p-8 flex flex-col h-fit">
             <div class="flex items-center gap-4 mb-8">
-                <div class="w-12 h-12 rounded-2xl bg-purple-50 flex items-center justify-center">
-                    <i class="pi pi-user text-purple-500 text-xl font-bold"></i>
+                <div class="w-12 h-12 rounded-2xl bg-[var(--p-coordinator-soft)] flex items-center justify-center">
+                    <i class="pi pi-user text-[var(--p-coordinator-primary)] text-xl font-bold"></i>
                 </div>
                 <div>
                     <h2 class="text-xl font-black text-slate-800 leading-tight">Mis Datos</h2>
@@ -31,7 +31,7 @@
                     <div class="flex flex-col gap-2">
                         <label class="text-xs font-black text-slate-500 uppercase tracking-wider ml-1">Nombres</label>
                         <input pInputText formControlName="nombres"
-                            class="h-11 rounded-2xl border-2 border-slate-100 px-4 focus:border-purple-400 transition-all text-sm font-medium" />
+                            class="h-11 rounded-2xl border-2 border-slate-100 px-4 focus:border-[var(--p-coordinator-accent)] transition-all text-sm font-medium" />
                     </div>
                     <div class="flex flex-col gap-2">
                         <label class="text-xs font-black text-slate-500 uppercase tracking-wider ml-1">Apellidos</label>
@@ -99,7 +99,7 @@
 
                 <div class="flex justify-end pt-4">
                     <button pButton type="submit" label="Guardar Cambios"
-                        class="h-11 px-8 rounded-2xl font-bold text-sm bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-lg shadow-purple-200 hover:shadow-purple-300 transition-all"
+                        class="h-11 px-8 rounded-2xl font-bold text-sm bg-gradient-to-r from-[var(--p-coordinator-primary)] to-[var(--p-coordinator-secondary)] text-white shadow-lg shadow-purple-200 hover:shadow-purple-300 transition-all"
                         [disabled]="savingProfile()" [icon]="savingProfile() ? 'pi pi-spinner pi-spin' : 'pi pi-check'">
                     </button>
                 </div>

@@ -42,6 +42,21 @@ export const AppTheme = definePreset(Aura, {
             900: '{teal.900}',
             950: '{teal.950}',
         },
+        'coordinator': {
+            'primary': '{purple.600}',
+            'secondary': '{indigo.600}',
+            'accent': '{purple.400}',
+            'soft': '{purple.50}',
+            'border': '{purple.100}',
+            'glow-primary': '{purple.100}',
+            'glow-secondary': '{indigo.100}',
+            'bg': '{surface.50}',
+            'selection': {
+                'background': '{purple.100}',
+                'text': '{purple.900}'
+            },
+            'gradient': 'linear-gradient(to right, {purple.600}, {indigo.600})'
+        },
         colorScheme: {
             light: {
                 'primary-estudiante': {
