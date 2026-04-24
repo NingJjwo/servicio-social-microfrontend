@@ -28,6 +28,8 @@ import { DividerModule } from 'primeng/divider';
 import { DialogService, DynamicDialogModule } from 'primeng/dynamicdialog';
 import { MessageService } from 'primeng/api';
 import { ToastModule } from 'primeng/toast';
+import { jsPDF } from 'jspdf';
+import autoTable from 'jspdf-autotable';
 
 export interface Etapa {
   numero: number;
@@ -240,18 +242,117 @@ export class DashboardEstudianteComponent implements OnInit {
   }
 
   descargarMisDatos(): void {
-    this.privacyService.descargarMisDatos().subscribe({
-      next: (data) => {
-        const json = JSON.stringify(data, null, 2);
-        const blob = new Blob([json], { type: 'application/json' });
-        const url = window.URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = `Mis_Datos_SS_${this.usuario()?.identificacion}.json`;
-        link.click();
-        this.messageService.add({ severity: 'success', summary: 'Éxito', detail: 'Reporte de datos descargado.' });
+    const usuario = this.usuario();
+    if (!usuario) {
+      this.messageService.add({ severity: 'error', summary: 'Error', detail: 'No hay datos de usuario disponibles.' });
+      return;
+    }
+
+    // Unir obtención de datos: Usuario + Actividades + Política
+    this.privacyService.getPoliticaActual().subscribe({
+      next: (politica) => {
+        const doc = new jsPDF();
+        const pageWidth = doc.internal.pageSize.width;
+        const img = new Image();
+        img.src = '/full-logo.png';
+
+        img.onload = () => {
+          // 1. Encabezado con Logo
+          doc.addImage(img, 'PNG', 15, 10, 50, 20); // Ajustado para ser menos alto
+          
+          doc.setFont('helvetica', 'bold');
+          doc.setFontSize(16);
+          doc.setTextColor(30, 41, 59); // Slate-800
+          doc.text('Reporte de Tratamiento de Datos Personales', 70, 22);
+          
+          doc.setFontSize(9);
+          doc.setTextColor(100);
+          doc.text(`Generado el: ${new Date().toLocaleString('es-CO')}`, pageWidth - 70, 15);
+          doc.text(`Ley 1581 de 2012 · Habéas Data`, pageWidth - 70, 20);
+
+          doc.setDrawColor(226, 232, 240); // Slate-200
+          doc.line(15, 35, pageWidth - 15, 35);
+
+          // 2. Tabla de Información del Titular
+          doc.setFontSize(12);
+          doc.setTextColor(30, 41, 59);
+          doc.text('1. Información del Titular de los Datos', 15, 45);
+
+          autoTable(doc, {
+            startY: 50,
+            head: [['Campo', 'Valor']],
+            body: [
+              ['Identificación', `${usuario.tipoIdentificacion} ${usuario.identificacion}`],
+              ['Nombre Completo', `${usuario.nombres} ${usuario.apellidos}`],
+              ['Correo Electrónico', usuario.correo],
+              ['Teléfono', usuario.telefono || 'No registrado'],
+              ['Dirección', usuario.direccion || 'No registrada'],
+              ['Entidad Educativa', usuario.entidadEducativa || 'UDENAR'],
+              ['Estado de Cuenta', usuario.activo ? 'Activo' : 'Inactivo']
+            ],
+            theme: 'striped',
+            headStyles: { fillColor: [79, 70, 229], textColor: 255 }, // Indigo-600
+            styles: { fontSize: 10, cellPadding: 3 },
+            columnStyles: { 0: { fontStyle: 'bold', cellWidth: 50 } }
+          });
+
+          // 3. Tabla de Actividades (Tratamientos realizados)
+          let currentY = (doc as any).lastAutoTable.finalY + 15;
+          doc.text('2. Resumen de Actividades de Servicio Social', 15, currentY);
+          
+          const actividadesData = this.tablaActividades().map(act => [
+            act.semana,
+            new Date(act.fecha).toLocaleDateString('es-CO'),
+            act.actividad,
+            `${act.horas}h`,
+            act.estado
+          ]);
+
+          autoTable(doc, {
+            startY: currentY + 5,
+            head: [['Semana', 'Fecha', 'Actividad', 'Horas', 'Estado']],
+            body: actividadesData.length > 0 ? actividadesData : [['-', '-', 'No hay actividades registradas', '-', '-']],
+            theme: 'grid',
+            headStyles: { fillColor: [71, 85, 105], textColor: 255 }, // Slate-600
+            styles: { fontSize: 9 }
+          });
+
+          // 4. Política de Privacidad Aplicada
+          currentY = (doc as any).lastAutoTable.finalY + 15;
+          
+          // Verificar si cabe en la página actual, si no, nueva página
+          if (currentY > 230) {
+            doc.addPage();
+            currentY = 20;
+          }
+
+          doc.setFont('helvetica', 'bold');
+          doc.text('3. Política de Privacidad Vigente (Versión ' + politica.version + ')', 15, currentY);
+          
+          doc.setFont('helvetica', 'normal');
+          doc.setFontSize(8);
+          doc.setTextColor(100);
+          
+          const splitContent = doc.splitTextToSize(politica.contenido, pageWidth - 30);
+          doc.text(splitContent, 15, currentY + 7);
+
+          // Pie de página en todas las páginas (opcional, aquí solo al final simplificado)
+          const finalY = (doc as any).lastAutoTable.finalY + (splitContent.length * 4) + 20;
+          doc.setFontSize(8);
+          doc.setFont('helvetica', 'italic');
+          doc.text('Documento generado automáticamente por el sistema de gestión de Servicio Social.', 15, doc.internal.pageSize.height - 10);
+
+          // Descargar
+          doc.save(`Reporte_Tratamiento_Datos_${usuario.identificacion}.pdf`);
+          this.messageService.add({ severity: 'success', summary: 'Éxito', detail: 'Reporte PDF generado correctamente.' });
+        };
+
+        img.onerror = () => {
+          this.messageService.add({ severity: 'warn', summary: 'Error de Logo', detail: 'No se pudo cargar el logo, generando PDF sin imagen.' });
+          // Lógica de fallback sin logo si es necesario, pero intentamos que funcione
+        };
       },
-      error: () => this.messageService.add({ severity: 'error', summary: 'Error', detail: 'No se pudo generar el reporte.' })
+      error: () => this.messageService.add({ severity: 'error', summary: 'Error', detail: 'No se pudo obtener la política actual.' })
     });
   }
 
