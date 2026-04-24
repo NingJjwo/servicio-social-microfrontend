@@ -1,11 +1,19 @@
 import { Component, signal, computed, OnInit, inject } from '@angular/core';
 import { CommonModule, DecimalPipe } from '@angular/common';
 import { NavbarEstudianteComponent } from '../../navbar/navbar-estudiante/navbar-estudiante.component';
-import { AuthService } from 'feature-auth';
+import { AuthService, JwtPayload } from 'feature-auth';
 import { UsuarioService } from '@services/usuario.service';
 import { PostulacionService } from '@services/postulacion.service';
+import { CertificadoService } from '@services/certificado.service';
+import { ActividadEstudianteService } from '@services/actividad-estudiante.service';
+import { ActividadService } from '@services/actividad.service';
 import { Usuario } from '@models/usuario.model';
 import { Postulacion } from '@models/postulacion.model';
+import { CertificadoEstado } from '@models/certificado.model';
+import { ActividadEstudiante } from '@models/actividad-estudiante.model';
+import { Actividad as ActividadModel } from '@models/actividad.model';
+import { ModalRegistroActividadComponent } from './modal-registro-actividad/modal-registro-actividad.component';
+
 import { ButtonModule } from 'primeng/button';
 import { ProgressBarModule } from 'primeng/progressbar';
 import { TagModule } from 'primeng/tag';
@@ -15,6 +23,9 @@ import { PaginatorModule } from 'primeng/paginator';
 import { TooltipModule } from 'primeng/tooltip';
 import { AvatarModule } from 'primeng/avatar';
 import { DividerModule } from 'primeng/divider';
+import { DialogService, DynamicDialogModule } from 'primeng/dynamicdialog';
+import { MessageService } from 'primeng/api';
+import { ToastModule } from 'primeng/toast';
 
 export interface Etapa {
   numero: number;
@@ -59,8 +70,11 @@ export interface StatProgreso {
     TooltipModule,
     AvatarModule,
     DividerModule,
+    ToastModule,
+    DynamicDialogModule,
     NavbarEstudianteComponent,
   ],
+  providers: [DialogService, MessageService],
   templateUrl: './dashboard-estudiante.component.html',
   styleUrl: './dashboard-estudiante.component.scss',
 })
@@ -68,8 +82,20 @@ export class DashboardEstudianteComponent implements OnInit {
   private readonly authService = inject(AuthService);
   private readonly usuarioService = inject(UsuarioService);
   private readonly postulacionService = inject(PostulacionService);
+  private readonly certificadoService = inject(CertificadoService);
+  private readonly actividadEstudianteService = inject(ActividadEstudianteService);
+  private readonly actividadService = inject(ActividadService);
+  private readonly dialogService = inject(DialogService);
+  private readonly messageService = inject(MessageService);
 
   readonly usuario = signal<Usuario | null>(null);
+  readonly certificadoEstado = signal<CertificadoEstado | null>(null);
+  readonly misActividades = signal<ActividadEstudiante[]>([]);
+  readonly actividadesOferta = signal<ActividadModel[]>([]);
+
+  readonly postulacionAceptada = computed(() =>
+    this.postulaciones().find((p) => p.estado == true || String(p.estado) === 'true')
+  );
 
   readonly nombreCompleto = computed(() => {
     const usr = this.usuario();
@@ -81,9 +107,25 @@ export class DashboardEstudianteComponent implements OnInit {
     if (!usr) return '';
     return `${usr.nombres.charAt(0)}${usr.apellidos.charAt(0)}`.toUpperCase();
   });
-  readonly horasCompletadas = signal(70);
-  readonly horasTotales = signal(80);
-  readonly porcentajeCompletado = signal(90);
+  readonly horasCompletadas = computed(() => this.certificadoEstado()?.horasValidadas ?? 0);
+  readonly horasTotales = computed(() => this.certificadoEstado()?.horasRequeridas ?? 80);
+  readonly porcentajeCompletado = computed(() => this.certificadoEstado()?.porcentaje ?? 0);
+
+  readonly porcentajePendiente = computed(() => {
+    const total = this.horasTotales();
+    if (total === 0) return 0;
+    const pendingHours = this.misActividades()
+      .filter(act => !act.asistencia)
+      .reduce((acc, act) => acc + (act.valorHoras ?? 0), 0);
+    return (pendingHours / total) * 100;
+  });
+
+  readonly progresoRealPorcentaje = computed(() => {
+    const total = this.horasTotales();
+    if (total === 0) return 0;
+    return (this.horasCompletadas() / total) * 100;
+  });
+
   readonly postulaciones = signal<Postulacion[]>([]);
 
   readonly etapaActual = computed(() => {
@@ -99,7 +141,11 @@ export class DashboardEstudianteComponent implements OnInit {
     return 1;
   });
   readonly calificacion = signal(4.5);
-  readonly horasRestantes = signal(10);
+  readonly horasRestantes = computed(() => {
+    const total = this.horasTotales();
+    const done = this.horasCompletadas();
+    return Math.max(0, total - done);
+  });
   readonly notificacionesPendientes = signal(2);
 
   readonly progresoPorcentaje = computed(
@@ -134,20 +180,127 @@ export class DashboardEstudianteComponent implements OnInit {
         next: (usr: Usuario) => {
           this.usuario.set(usr);
           this.cargarPostulaciones(ssId);
+          this.cargarEstadoCertificado();
+          this.cargarMisActividades(ssId);
         },
         error: (err: any) => console.error('Error fetching usuario:', err)
       });
     }
   }
 
+  private cargarEstadoCertificado(): void {
+    this.certificadoService.getEstado().subscribe({
+      next: (estado) => this.certificadoEstado.set(estado),
+      error: (err) => console.error('Error fetching certificado estado:', err)
+    });
+  }
+
+  descargarCertificado(): void {
+    this.certificadoService.descargarCertificado().subscribe({
+      next: (blob) => {
+        const url = window.URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `Certificado_Cumplimiento_${this.usuario()?.identificacion}.pdf`;
+        link.click();
+        window.URL.revokeObjectURL(url);
+      },
+      error: (err) => console.error('Error descargando certificado:', err)
+    });
+  }
+
   private cargarPostulaciones(idEstudiante: string): void {
     this.postulacionService.getByEstudiante(idEstudiante).subscribe({
       next: (postulaciones: Postulacion[]) => {
         this.postulaciones.set(postulaciones);
+        const aceptada = postulaciones.find((p) => p.estado === true);
+        if (aceptada?.idOfertaEntSs) {
+          this.actividadService
+            .getByIdOferta(aceptada.idOfertaEntSs)
+            .subscribe((acts) => {
+              this.actividadesOferta.set(acts);
+            });
+        }
       },
       error: (err: any) => console.error('Error fetching postulaciones:', err)
     });
   }
+
+  private cargarMisActividades(idEstudiante: string): void {
+    this.actividadEstudianteService.getByIdEstudiante(idEstudiante).subscribe({
+      next: (actividades) => this.misActividades.set(actividades),
+      error: (err) => console.error('Error fetching mis actividades:', err)
+    });
+  }
+
+  abrirModalRegistro(): void {
+    const postulacion = this.postulacionAceptada();
+    if (!postulacion) {
+      this.messageService.add({
+        severity: 'warn',
+        summary: 'Atención',
+        detail: 'Debes tener una postulación aceptada para registrar horas.'
+      });
+      return;
+    }
+
+    const ref = this.dialogService.open(ModalRegistroActividadComponent, {
+      header: 'Registro de Horas',
+      width: '550px',
+      contentStyle: { overflow: 'auto' },
+      baseZIndex: 10000,
+      data: {
+        postulacion: postulacion,
+        misActividades: this.misActividades
+      },
+      breakpoints: {
+        '960px': '75vw',
+        '640px': '90vw'
+      }
+    });
+
+    ref?.onClose.subscribe((result) => {
+      if (result) {
+        const tokenPayload = this.authService.currentUser();
+        const ssId = (tokenPayload as any)?.['ss-id'];
+        if (ssId) {
+          this.cargarMisActividades(ssId);
+          this.cargarEstadoCertificado();
+        }
+      }
+    });
+  }
+
+  readonly tablaActividades = computed(() => {
+    const offerActs = this.actividadesOferta();
+    const myActs = this.misActividades();
+    const postulacion = this.postulacionAceptada();
+
+    if (!postulacion) return [];
+
+    return offerActs.map((act) => {
+      const submission = myActs.find((ma) => ma.idActividad === act.id);
+      let estado = 'Sin enviar';
+      if (submission) {
+        estado = submission.asistencia ? 'Aprobado' : 'Pendiente';
+      }
+
+      // Semana calculation
+      const fechaAceptado = postulacion.fechaAceptado ? new Date(postulacion.fechaAceptado) : new Date();
+      const fechaActividad = new Date(act.horaInicio);
+      const diffMs = fechaActividad.getTime() - fechaAceptado.getTime();
+      const diffDays = diffMs / (1000 * 60 * 60 * 24);
+      const semanaNum = Math.max(1, Math.floor(diffDays / 7) + 1);
+
+      return {
+        semana: `Semana ${semanaNum}`,
+        fecha: act.horaInicio,
+        actividad: act.titulo,
+        horas: act.valorHoras,
+        estado: estado,
+      };
+    });
+  });
 
   readonly etapas = computed<Etapa[]>(() => {
     const data = this.postulaciones();
@@ -209,12 +362,35 @@ export class DashboardEstudianteComponent implements OnInit {
     }
 
     // Fase 3: Cumplimiento de horas
+    const hrsDon = this.horasCompletadas();
+    const hrsTot = this.horasTotales();
+
     if (ets[1].estado === 'completada') {
-      ets[2].subtitulo = '70/80h · En curso';
-      ets[2].estado = 'activa';
+      if (hrsDon >= hrsTot) {
+        ets[2].subtitulo = `${hrsDon}/${hrsTot}h · Completado`;
+        ets[2].estado = 'completada';
+      } else {
+        ets[2].subtitulo = `${hrsDon}/${hrsTot}h · En curso`;
+        ets[2].estado = 'activa';
+      }
     } else {
       ets[2].subtitulo = 'pendiente';
       ets[2].estado = 'pendiente';
+    }
+
+    // Fase 4: Evaluación y Certificado
+    if (ets[2].estado === 'completada') {
+      ets[3].titulo = 'Certificado de cumplimiento';
+      if (this.certificadoEstado()?.habilitado) {
+        ets[3].subtitulo = 'Habilitado para descarga';
+        ets[3].estado = 'activa';
+      } else {
+        ets[3].subtitulo = 'Pendiente por completar horas';
+        ets[3].estado = 'activa';
+      }
+    } else {
+      ets[3].subtitulo = 'pendiente';
+      ets[3].estado = 'pendiente';
     }
 
     return ets;
@@ -287,6 +463,7 @@ export class DashboardEstudianteComponent implements OnInit {
       case 'Aprobado': return 'success';
       case 'Pendiente': return 'warn';
       case 'Rechazado': return 'danger';
+      case 'Sin enviar': return 'secondary';
       default: return 'info';
     }
   }

@@ -2,6 +2,7 @@ import { Component, OnInit, inject, signal, viewChild, computed } from '@angular
 import { CommonModule } from '@angular/common';
 import { CoordinadorService } from '@services/coordinador.service';
 import { GradoService } from '@services/grado.service';
+import { CertificadoService } from '@services/certificado.service';
 import { SeguimientoEstudiante } from '@models/coordinador.model';
 import { TableModule } from 'primeng/table';
 import { TagModule } from 'primeng/tag';
@@ -38,6 +39,7 @@ import { DetalleEstudianteComponent } from '../../detalle-estudiante/detalle-est
 export class EstudiantesComponent implements OnInit {
   private readonly coordinadorService = inject(CoordinadorService);
   private readonly gradoService = inject(GradoService);
+  private readonly certificadoService = inject(CertificadoService);
   private readonly detalleModal = viewChild.required<DetalleEstudianteComponent>('detalleModal');
 
   readonly estudiantes = signal<SeguimientoEstudiante[]>([]);
@@ -90,5 +92,16 @@ export class EstudiantesComponent implements OnInit {
 
   verBitacora(id: string) {
     this.detalleModal().open(id);
+  }
+
+  validarCertificado(idEstudiante: string) {
+    if (confirm('¿Está seguro de que desea validar el certificado y finalizar el servicio social de este estudiante?')) {
+      this.certificadoService.validarCertificado(idEstudiante).subscribe({
+        next: () => {
+          this.actualizarTabla();
+        },
+        error: (err) => console.error('Error validando certificado:', err)
+      });
+    }
   }
 }

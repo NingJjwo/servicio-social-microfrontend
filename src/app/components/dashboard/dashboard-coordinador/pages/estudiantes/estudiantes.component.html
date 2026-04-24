@@ -105,7 +105,13 @@
             </p-tag>
           </td>
 
-          <td class="py-5 pr-4 text-right">
+          <td class="py-5 pr-4 text-right flex items-center justify-end gap-2">
+            <button
+              *ngIf="est.porcentajeProgreso >= 100 && est.estado.toLowerCase() !== 'finalizado'"
+              class="w-9 h-9 rounded-xl text-emerald-500 hover:text-emerald-700 hover:bg-emerald-50 transition-all inline-flex items-center justify-center border border-emerald-100"
+              pTooltip="Validar Cumplimiento" tooltipPosition="left" (click)="validarCertificado(est.estudianteId)">
+              <i class="pi pi-verified text-sm"></i>
+            </button>
             <button
               class="w-9 h-9 rounded-xl text-slate-400 hover:text-purple-600 hover:bg-purple-50 transition-all inline-flex items-center justify-center"
               pTooltip="Ver Detalle" tooltipPosition="left" (click)="verBitacora(est.estudianteId)">
