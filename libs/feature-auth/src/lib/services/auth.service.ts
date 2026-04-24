@@ -47,6 +47,22 @@ export class AuthService {
     );
   }
 
+  forgotPassword(correo: string): Observable<{ message: string }> {
+    return this.http.post<{ message: string }>(`${environment.apiUrl}/auth/forgot-password`, { correo }).pipe(
+      catchError(err => {
+        return throwError(() => err);
+      })
+    );
+  }
+
+  resetPassword(token: string, nuevaClave: string): Observable<{ message: string }> {
+    return this.http.post<{ message: string }>(`${environment.apiUrl}/auth/reset-password`, { token, nuevaClave }).pipe(
+      catchError(err => {
+        return throwError(() => err);
+      })
+    );
+  }
+
   logout(): void {
     localStorage.removeItem(this.TOKEN_KEY);
     this._currentUser.set(null);

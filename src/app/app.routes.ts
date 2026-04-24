@@ -12,6 +12,16 @@ export const routes: Routes = [
       import('feature-auth').then((m) => m.LoginPageComponent),
   },
   {
+    path: 'forgot-password',
+    loadComponent: () =>
+      import('feature-auth').then((m) => m.ForgotPasswordComponent),
+  },
+  {
+    path: 'reset-password',
+    loadComponent: () =>
+      import('feature-auth').then((m) => m.ResetPasswordComponent),
+  },
+  {
     path: 'estudiante',
     loadComponent: () =>
       import('./components/dashboard/dashboard-estudiante/dashboard-estudiante.component').then((m) => m.DashboardEstudianteComponent),
