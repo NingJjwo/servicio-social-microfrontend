@@ -1,0 +1,67 @@
+<div class="space-y-6">
+  <!-- Identity Header -->
+  <div class="flex items-center gap-5 p-5 bg-slate-900 rounded-[2rem] border border-slate-800 shadow-2xl relative overflow-hidden">
+    <div class="absolute -right-4 -top-4 w-24 h-24 bg-indigo-500/10 rounded-full blur-2xl"></div>
+    <div class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-indigo-600 to-violet-600 flex items-center justify-center text-white shadow-xl shadow-indigo-500/20 z-10">
+      <i class="pi pi-user-edit text-2xl"></i>
+    </div>
+    <div class="z-10">
+      <p class="text-[10px] font-black text-indigo-400 uppercase tracking-[0.2em] mb-1">Perfil de Usuario</p>
+      <p class="text-white font-black text-lg tracking-tight truncate max-w-[280px]">{{user.correo}}</p>
+    </div>
+  </div>
+
+  <!-- Role Selection Grid -->
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    @for (role of rolesConfig; track role.value) {
+      <div (click)="toggleRole(role.value)"
+           [class.ring-2]="isRoleSelected(role.value)"
+           [class.ring-indigo-500]="isRoleSelected(role.value)"
+           [class.bg-slate-50]="!isRoleSelected(role.value)"
+           [class.bg-indigo-50]="isRoleSelected(role.value)"
+           class="group p-5 rounded-[1.5rem] border transition-all duration-300 cursor-pointer hover:shadow-lg relative overflow-hidden"
+           [class.border-slate-100]="!isRoleSelected(role.value)"
+           [class.border-indigo-200]="isRoleSelected(role.value)">
+        
+        <div class="flex items-start justify-between mb-3 relative z-10">
+          <div [class]="role.color + ' w-12 h-12 rounded-2xl flex items-center justify-center text-white shadow-lg shadow-inner group-hover:scale-110 transition-transform duration-300'">
+            <i [class]="role.icon + ' text-xl'"></i>
+          </div>
+          @if (isRoleSelected(role.value)) {
+            <div class="animate-scale-in text-indigo-600 bg-white rounded-full leading-none h-6 w-6 flex items-center justify-center shadow-md border border-indigo-100">
+              <i class="pi pi-check text-xs font-bold"></i>
+            </div>
+          }
+        </div>
+
+        <div class="relative z-10">
+          <p class="font-black text-slate-900 text-sm mb-1 uppercase tracking-tighter">{{role.label}}</p>
+          <p class="text-[10px] text-slate-500 leading-relaxed font-medium line-clamp-2">{{role.desc}}</p>
+        </div>
+
+        <!-- Decorative background glow on hover -->
+        <div class="absolute -bottom-8 -right-8 w-24 h-24 bg-white/50 rounded-full blur-2xl group-hover:bg-indigo-500/5 transition-colors"></div>
+      </div>
+    }
+  </div>
+
+  <!-- Conflict Warning -->
+  <div class="flex items-center gap-3 p-4 bg-amber-50/50 rounded-2xl border border-amber-100/50">
+    <div class="w-8 h-8 rounded-lg bg-amber-100 flex items-center justify-center text-amber-600 shrink-0">
+      <i class="pi pi-exclamation-triangle"></i>
+    </div>
+    <p class="text-[10px] text-amber-800 font-bold leading-tight">
+      Configuración de seguridad activa: El rol de <strong>Estudiante</strong> desactiva automáticamente cualquier otro privilegio administrativo.
+    </p>
+  </div>
+
+  <!-- Actions -->
+  <div class="flex justify-end gap-3 pt-8 mt-6 border-t border-slate-800">
+    <p-button label="Cancelar" icon="pi pi-times" 
+              (onClick)="cancel()"
+              styleClass="bg-rose-600 hover:bg-rose-700 border-none rounded-lg px-6 py-2 font-medium transition-all text-white shadow-md shadow-rose-900/20" />
+    <p-button label="Guardar Cambios" icon="pi pi-save" 
+              [loading]="saving" (onClick)="save()"
+              styleClass="bg-emerald-600 hover:bg-emerald-700 border-none rounded-lg px-6 py-2 font-medium transition-all text-white shadow-md shadow-emerald-900/20" />
+  </div>
+</div>
