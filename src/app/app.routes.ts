@@ -82,6 +82,22 @@ export const routes: Routes = [
     ]
   },
   {
+    path: 'admin',
+    loadComponent: () =>
+      import('./components/dashboard/dashboard-admin/dashboard-admin.component').then((m) => m.DashboardAdminComponent),
+    children: [
+      { path: '', redirectTo: 'usuarios', pathMatch: 'full' },
+      {
+        path: 'usuarios',
+        loadComponent: () => import('./components/dashboard/dashboard-admin/pages/usuarios/gestion-usuarios.component').then(m => m.GestionUsuariosComponent)
+      },
+      {
+        path: 'config',
+        loadComponent: () => import('./components/dashboard/dashboard-admin/pages/config/config-admin.component').then(m => m.ConfigAdminComponent)
+      }
+    ]
+  },
+  {
     path: '**',
     redirectTo: '',
   },
