@@ -248,7 +248,7 @@ export class DashboardEstudianteComponent implements OnInit {
       return;
     }
 
-    // Unir obtención de datos: Usuario + Actividades + Política
+    
     this.privacyService.getPoliticaActual().subscribe({
       next: (politica) => {
         const doc = new jsPDF();
@@ -257,12 +257,12 @@ export class DashboardEstudianteComponent implements OnInit {
         img.src = '/full-logo.png';
 
         img.onload = () => {
-          // 1. Encabezado con Logo
-          doc.addImage(img, 'PNG', 15, 10, 50, 20); // Ajustado para ser menos alto
+          
+          doc.addImage(img, 'PNG', 15, 10, 50, 20); 
           
           doc.setFont('helvetica', 'bold');
           doc.setFontSize(16);
-          doc.setTextColor(30, 41, 59); // Slate-800
+          doc.setTextColor(30, 41, 59); 
           doc.text('Reporte de Tratamiento de Datos Personales', 70, 22);
           
           doc.setFontSize(9);
@@ -270,10 +270,10 @@ export class DashboardEstudianteComponent implements OnInit {
           doc.text(`Generado el: ${new Date().toLocaleString('es-CO')}`, pageWidth - 70, 15);
           doc.text(`Ley 1581 de 2012 · Habéas Data`, pageWidth - 70, 20);
 
-          doc.setDrawColor(226, 232, 240); // Slate-200
+          doc.setDrawColor(226, 232, 240); 
           doc.line(15, 35, pageWidth - 15, 35);
 
-          // 2. Tabla de Información del Titular
+          
           doc.setFontSize(12);
           doc.setTextColor(30, 41, 59);
           doc.text('1. Información del Titular de los Datos', 15, 45);
@@ -291,12 +291,12 @@ export class DashboardEstudianteComponent implements OnInit {
               ['Estado de Cuenta', usuario.activo ? 'Activo' : 'Inactivo']
             ],
             theme: 'striped',
-            headStyles: { fillColor: [79, 70, 229], textColor: 255 }, // Indigo-600
+            headStyles: { fillColor: [79, 70, 229], textColor: 255 }, 
             styles: { fontSize: 10, cellPadding: 3 },
             columnStyles: { 0: { fontStyle: 'bold', cellWidth: 50 } }
           });
 
-          // 3. Tabla de Actividades (Tratamientos realizados)
+          
           let currentY = (doc as any).lastAutoTable.finalY + 15;
           doc.text('2. Resumen de Actividades de Servicio Social', 15, currentY);
           
@@ -313,14 +313,14 @@ export class DashboardEstudianteComponent implements OnInit {
             head: [['Semana', 'Fecha', 'Actividad', 'Horas', 'Estado']],
             body: actividadesData.length > 0 ? actividadesData : [['-', '-', 'No hay actividades registradas', '-', '-']],
             theme: 'grid',
-            headStyles: { fillColor: [71, 85, 105], textColor: 255 }, // Slate-600
+            headStyles: { fillColor: [71, 85, 105], textColor: 255 }, 
             styles: { fontSize: 9 }
           });
 
-          // 4. Política de Privacidad Aplicada
+          
           currentY = (doc as any).lastAutoTable.finalY + 15;
           
-          // Verificar si cabe en la página actual, si no, nueva página
+          
           if (currentY > 230) {
             doc.addPage();
             currentY = 20;
@@ -336,20 +336,20 @@ export class DashboardEstudianteComponent implements OnInit {
           const splitContent = doc.splitTextToSize(politica.contenido, pageWidth - 30);
           doc.text(splitContent, 15, currentY + 7);
 
-          // Pie de página en todas las páginas (opcional, aquí solo al final simplificado)
+          
           const finalY = (doc as any).lastAutoTable.finalY + (splitContent.length * 4) + 20;
           doc.setFontSize(8);
           doc.setFont('helvetica', 'italic');
           doc.text('Documento generado automáticamente por el sistema de gestión de Servicio Social.', 15, doc.internal.pageSize.height - 10);
 
-          // Descargar
+          
           doc.save(`Reporte_Tratamiento_Datos_${usuario.identificacion}.pdf`);
           this.messageService.add({ severity: 'success', summary: 'Éxito', detail: 'Reporte PDF generado correctamente.' });
         };
 
         img.onerror = () => {
           this.messageService.add({ severity: 'warn', summary: 'Error de Logo', detail: 'No se pudo cargar el logo, generando PDF sin imagen.' });
-          // Lógica de fallback sin logo si es necesario, pero intentamos que funcione
+          
         };
       },
       error: () => this.messageService.add({ severity: 'error', summary: 'Error', detail: 'No se pudo obtener la política actual.' })
@@ -433,7 +433,7 @@ export class DashboardEstudianteComponent implements OnInit {
         estado = submission.asistencia ? 'Aprobado' : 'Pendiente';
       }
 
-      // Semana calculation
+      
       const fechaAceptado = postulacion.fechaAceptado ? new Date(postulacion.fechaAceptado) : new Date();
       const fechaActividad = new Date(act.horaInicio);
       const diffMs = fechaActividad.getTime() - fechaAceptado.getTime();
@@ -481,7 +481,7 @@ export class DashboardEstudianteComponent implements OnInit {
 
     const postulacionAceptada = data.find((p) => p.estado === true);
 
-    // Fase 1: Inscripción y documentos
+    
     if (data.length === 0) {
       ets[0].subtitulo = 'Debes realizar la postulacion a una oferta de servicio social';
       ets[0].estado = 'activa';
@@ -500,7 +500,7 @@ export class DashboardEstudianteComponent implements OnInit {
       ets[0].estado = 'activa';
     }
 
-    // Fase 2: Asignación de entidad
+    
     if (ets[0].estado === 'completada' && postulacionAceptada) {
       ets[1].subtitulo = postulacionAceptada.nombreOferta;
       ets[1].estado = 'completada';
@@ -509,7 +509,7 @@ export class DashboardEstudianteComponent implements OnInit {
       ets[1].estado = 'pendiente';
     }
 
-    // Fase 3: Cumplimiento de horas
+    
     const hrsDon = this.horasCompletadas();
     const hrsTot = this.horasTotales();
 
@@ -526,7 +526,7 @@ export class DashboardEstudianteComponent implements OnInit {
       ets[2].estado = 'pendiente';
     }
 
-    // Fase 4: Evaluación y Certificado
+    
     if (ets[2].estado === 'completada') {
       ets[3].titulo = 'Certificado de cumplimiento';
       if (this.certificadoEstado()?.habilitado) {

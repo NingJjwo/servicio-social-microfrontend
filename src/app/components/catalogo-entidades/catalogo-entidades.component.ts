@@ -50,17 +50,17 @@ export class CatalogoEntidadesComponent implements OnInit, OnDestroy {
 
   private generatedUrls: string[] = [];
 
-  // Signals for data
+  
   readonly offers = signal<OfertaEntidad[]>([]);
   readonly departments = signal<Departamento[]>([]);
   readonly municipalities = signal<Municipio[]>([]);
   readonly studentPostulations = signal<Postulacion[]>([]);
 
-  // Selection signals
+  
   readonly selectedDepartment = signal<Departamento | null>(null);
   readonly selectedMunicipio = signal<Municipio | null>(null);
 
-  // Computed signals for filtering and state
+  
   readonly isUserAcceptedInAny = computed(() =>
     this.studentPostulations().some(p => p.estado === true)
   );
@@ -111,7 +111,7 @@ export class CatalogoEntidadesComponent implements OnInit, OnDestroy {
       if (o.imageUrl) {
         const fullUrl = o.imageUrl.startsWith('http') ? o.imageUrl : `${this.backendUrl}${o.imageUrl}`;
         try {
-          // Fetch the image with auth headers via our new service method
+          
           authLogoUrl = await firstValueFrom(this.authService.getAuthenticatedImage(fullUrl));
           this.generatedUrls.push(authLogoUrl);
         } catch (error) {
@@ -196,7 +196,7 @@ export class CatalogoEntidadesComponent implements OnInit, OnDestroy {
   onDepartmentChange(event: any) {
     const depto = event.value as Departamento;
     this.selectedDepartment.set(depto);
-    this.selectedMunicipio.set(null); // Reset
+    this.selectedMunicipio.set(null); 
 
     if (depto && depto.id) {
       this.municipioService.getAllByDepartamento(depto.id).subscribe({
@@ -230,7 +230,7 @@ export class CatalogoEntidadesComponent implements OnInit, OnDestroy {
         '960px': '75vw',
         '640px': '90vw'
       },
-      styleClass: 'custom-modal-inscription' // Optional for future styling if needed
+      styleClass: 'custom-modal-inscription' 
     });
 
     if (ref) {

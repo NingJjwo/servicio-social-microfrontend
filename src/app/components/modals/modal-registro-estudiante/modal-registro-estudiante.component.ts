@@ -66,7 +66,7 @@ export class ModalRegistroEstudianteComponent {
         return;
       }
 
-      // CORRECTION: Extract ID if it's an object, and ensure the payload matches the backend DTO
+      
       payload.idEntidadEducativa = (profile.entidadEducativa as any).id || profile.entidadEducativa;
       
       await firstValueFrom(this.registrationService.register(payload));

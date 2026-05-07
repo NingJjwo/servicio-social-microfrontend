@@ -96,7 +96,7 @@ export class GestionEstudiantesComponent implements OnInit {
   private mapToEstudianteRow(est: SeguimientoEstudiante): EstudianteRow {
     return {
       id: est.estudianteId,
-      identificacion: '', // Se podría traer del detalle si es necesario
+      identificacion: '',
       tipoIdentificacion: '',
       nombres: est.nombre,
       apellidos: '',
@@ -132,8 +132,8 @@ export class GestionEstudiantesComponent implements OnInit {
     const updatedStats = this.stats().map((stat, index) => {
       if (index === 0) return { ...stat, value: data.length };
       if (index === 1) return { ...stat, value: totalHours };
-      if (index === 2) return { ...stat, value: 4 }; // Mock inscriptions
-      if (index === 3) return { ...stat, value: 8 }; // Mock pending
+      if (index === 2) return { ...stat, value: 4 }; 
+      if (index === 3) return { ...stat, value: 8 }; 
       return stat;
     });
 

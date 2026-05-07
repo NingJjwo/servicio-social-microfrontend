@@ -55,7 +55,6 @@ export class ForgotPasswordComponent {
 
       this.loading.set(false);
       
-      // Wait for the message to be seen before redirecting
       setTimeout(() => {
         this.router.navigate(['/reset-password']);
       }, 2000);

@@ -41,7 +41,7 @@ export class GestionPlazasComponent implements OnInit {
     let ssId = (tokenPayload as any)?.['ss-id'];
     if (Array.isArray(ssId)) ssId = ssId[0];
 
-    // Keycloak mapeó el ID Entidad como ss-id-ent-edu según la captura
+    
     let tokenEntidadId = (tokenPayload as any)?.['ss-id-ent-edu'] || (tokenPayload as any)?.['id_ent_ss'];
     if (Array.isArray(tokenEntidadId)) tokenEntidadId = tokenEntidadId[0];
 

@@ -44,7 +44,7 @@ export class ModalRegistroActividadComponent implements OnInit {
   private readonly messageService = inject(MessageService);
 
   readonly postulacion = signal<Postulacion>(this.config.data.postulacion);
-  readonly misActividadesSignal = signal<any>(this.config.data.misActividades); // This is the signal from dashboard
+  readonly misActividadesSignal = signal<any>(this.config.data.misActividades); 
 
   readonly allActividades = signal<Actividad[]>([]);
   readonly filteredActividades = signal<Actividad[]>([]);
@@ -71,15 +71,15 @@ export class ModalRegistroActividadComponent implements OnInit {
     this.actividadService.getByIdOferta(idOferta).subscribe({
       next: (actividades) => {
         const hoy = new Date();
-        const misActividadesRegistradas = this.misActividadesSignal()(); // Execute dashboard signal
+        const misActividadesRegistradas = this.misActividadesSignal()(); 
 
         const disponibles = actividades.filter(a => {
-          // Date Filter
+          
           const inicio = new Date(a.horaInicio);
           const fin = new Date(a.horaFin);
           const estaVigente = hoy >= inicio && hoy <= fin;
 
-          // Already Registered Filter
+          
           const yaRegistrada = misActividadesRegistradas.some((ma: ActividadEstudiante) => ma.idActividad === a.id);
 
           return estaVigente && !yaRegistrada;

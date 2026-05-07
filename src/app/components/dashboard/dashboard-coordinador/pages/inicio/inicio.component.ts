@@ -180,20 +180,20 @@ export class InicioComponent implements OnInit {
       const img = new Image();
       img.src = '/full-logo.png';
       img.onload = () => {
-        // Logo and Header
-        // Se aumenta el ancho (width) de 30 a 50 para que sea más alargado y no se vea achatado
+        
+        
         doc.addImage(img, 'PNG', 15, 10, 50, 30);
         
         doc.setFont('times', 'bold');
         doc.setFontSize(18);
-        doc.setTextColor(124, 58, 237); // Purple-600
+        doc.setTextColor(124, 58, 237); 
         doc.text('Reporte de Seguimiento Estudiantil', 70, 28);
         
         doc.setFontSize(9);
         doc.setTextColor(150);
         doc.text(`Generado el: ${new Date().toLocaleString('es-CO')}`, pageWidth - 70, 20);
         
-        // Summary row
+        
         doc.setDrawColor(230);
         doc.line(15, 45, pageWidth - 15, 45);
         

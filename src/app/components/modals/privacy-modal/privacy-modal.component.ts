@@ -76,11 +76,11 @@ export class PrivacyModalComponent implements OnInit {
     if (p) {
       this.privacyService.registrarConsentimiento({
         idPolitica: p.id,
-        esMenor: false // Simplificación para re-aceptación de adultos/usuarios existentes
+        esMenor: false 
       }).subscribe({
         next: () => {
           this.visible = false;
-          window.location.reload(); // Recargar para limpiar interceptores o estados
+          window.location.reload(); 
         },
         error: () => this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Error al registrar consentimiento.' })
       });

@@ -42,7 +42,7 @@ export class ModalCalificacionComponent implements OnInit {
   readonly usuario = signal<Usuario>(this.config.data.usuario);
   readonly isSubmitting = signal(false);
 
-  /** asistencia === false → aún no calificado */
+  
   get esNuevaCalificacion(): boolean {
     return !this.registro().asistencia;
   }

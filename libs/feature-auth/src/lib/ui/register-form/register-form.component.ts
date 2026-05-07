@@ -30,7 +30,7 @@ export class RegisterFormComponent implements OnInit {
   readonly type = input.required<RegisterType>();
   readonly theme = input<'glass' | 'light'>('glass');
   readonly idTypes = input.required<TipoIdentificacion[]>();
-  readonly grados = input<any[]>([]); // New input for dynamic grades
+  readonly grados = input<any[]>([]);
   readonly isLoading = input<boolean>(false);
   readonly isAdminMode = input<boolean>(false);
 
@@ -52,7 +52,7 @@ export class RegisterFormComponent implements OnInit {
     correo: ['', [Validators.required, Validators.email]],
     clave: ['', [Validators.required, Validators.minLength(6)]],
     genero: [''],
-    idGrado: [null as string | null], // Corrected field name to match DTO
+    idGrado: [null as string | null],
     fechaNacimiento: [null as Date | null, [Validators.required]],
     aceptaTerminos: [false, [Validators.requiredTrue]],
     acudienteNombre: ['']
