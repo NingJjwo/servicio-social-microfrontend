@@ -1,0 +1,32 @@
+import { Component, inject } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { RouterLink, RouterLinkActive } from '@angular/router';
+import { AuthService } from 'feature-auth';
+
+@Component({
+  selector: 'app-navbar-admin',
+  standalone: true,
+  imports: [CommonModule, RouterLink, RouterLinkActive],
+  templateUrl: './navbar-admin.component.html'
+})
+export class NavbarAdminComponent {
+  private readonly authService = inject(AuthService);
+
+  readonly menuItems = [
+    { label: 'Dashboard', icon: 'pi pi-th-large', routerLink: '/admin' },
+    { label: 'Usuarios', icon: 'pi pi-users', routerLink: '/admin/usuarios' },
+    { label: 'Configuración', icon: 'pi pi-cog', routerLink: '/admin/config' }
+  ];
+
+  get userName() {
+    return this.authService.currentUser()?.name || 'Administrador';
+  }
+
+  get userInitial() {
+    return this.userName.charAt(0).toUpperCase();
+  }
+
+  logout() {
+    this.authService.logout();
+  }
+}
