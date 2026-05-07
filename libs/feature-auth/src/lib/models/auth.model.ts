@@ -43,8 +43,10 @@ export interface RegisterRequest {
   direccion: string;
   correo: string;
   clave: string;
+  genero: string;
   idEntidadEducativa?: string;
   idEntidadSs?: string;
+  idGrado?: string;
   fechaNacimiento?: string;
   aceptaTerminos?: boolean;
   acudienteNombre?: string;

@@ -17,3 +17,15 @@ export interface OfertaEntidad {
     userPostulacion?: any;
     isAcceptedHere?: boolean;
 }
+
+export interface OfertaEntidadRequest {
+    nombre: string;
+    descripcion: string;
+    fechaInicio: string;
+    fechaFin: string;
+    cupos: number;
+    horario: string;
+    requisitos: string;
+    estado: string;
+    idEntidadSs: string;
+}

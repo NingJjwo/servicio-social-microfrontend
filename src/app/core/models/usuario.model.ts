@@ -9,5 +9,6 @@ export interface Usuario {
     entidadEducativa?: string;
     entidadSs?: string;
     idEntidadSs?: string;
+    grado?: string;
     activo: boolean;
 }
