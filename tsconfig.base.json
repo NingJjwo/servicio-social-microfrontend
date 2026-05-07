@@ -9,11 +9,13 @@
     "baseUrl": ".",
     "paths": {
       "@components/*": ["src/app/components/*"],
+      "@modals/*": ["src/app/components/modals/*"],
       "@env/*": ["src/environments/*"],
       "@guards/*": ["src/app/core/guards/*"],
       "@interceptors/*": ["src/app/core/interceptors/*"],
       "@models/*": ["src/app/core/models/*"],
       "@services/*": ["src/app/core/services/*"],
+      "@core/*": ["src/app/core/*"],
       "@shared/resilience": ["libs/shared-resilience/src/index.ts"],
       "feature-auth": ["libs/feature-auth/src/index.ts"],
       "shared-ui": ["libs/shared-ui/src/index.ts"]
