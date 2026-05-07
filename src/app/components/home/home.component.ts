@@ -40,6 +40,17 @@ export const ROLE_CARDS: RoleCard[] = [
     buttonClass: 'bg-[var(--p-primary-entidad-700)] hover:bg-[var(--p-primary-entidad-600)]',
     badgeClass: 'text-[var(--p-primary-entidad-300)]',
   },
+  {
+    id: 'admin',
+    title: 'Administrador',
+    description:
+      'Supervisión global del sistema, gestión de usuarios, roles y seguridad perimetral',
+    route: '/admin',
+    iconClass: 'pi pi-shield',
+    iconBg: 'bg-slate-700',
+    buttonClass: 'bg-slate-800 hover:bg-slate-700',
+    badgeClass: 'text-slate-300',
+  },
 ];
 export const PAGE_CONTENT = {
   appName: 'ServiSocial',
