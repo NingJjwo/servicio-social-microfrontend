@@ -14,7 +14,7 @@ import { DialogService, DynamicDialogModule } from 'primeng/dynamicdialog';
 import { MessageService, ConfirmationService } from 'primeng/api';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { TabsModule } from 'primeng/tabs';
-import { forkJoin, of, switchMap } from 'rxjs';
+import { forkJoin, map, of, switchMap } from 'rxjs';
 
 import { AsistenciaDiariaComponent } from './asistencia-diaria/asistencia-diaria.component';
 
@@ -23,6 +23,9 @@ import { ActividadEstudianteService } from '@services/actividad-estudiante.servi
 import { PostulacionService } from '@services/postulacion.service';
 import { UsuarioService } from '@services/usuario.service';
 import { OfertaEntidadService } from '@services/oferta-entidad.service';
+import { EvaluacionService } from '@services/evaluacion.service';
+import { ModalEvaluacionComponent } from '@modals/modal-evaluacion/modal-evaluacion.component';
+
 
 import { Actividad } from '@models/actividad.model';
 import { ActividadEstudiante } from '@models/actividad-estudiante.model';
@@ -38,6 +41,7 @@ export interface RegistroConEstudiante extends ActividadEstudiante {
 
 export interface PostulacionConEstudiante extends Postulacion {
   usuario?: Usuario;
+  horasCompletadas?: number;
 }
 
 @Component({
@@ -73,6 +77,8 @@ export class DashboardPlazaComponent implements OnInit {
   private readonly dialogService = inject(DialogService);
   private readonly messageService = inject(MessageService);
   private readonly confirmationService = inject(ConfirmationService);
+  private readonly evaluacionService = inject(EvaluacionService);
+
 
   ofertaId = '';
 
@@ -83,6 +89,8 @@ export class DashboardPlazaComponent implements OnInit {
 
   readonly registros = signal<RegistroConEstudiante[]>([]);
   readonly postulaciones = signal<PostulacionConEstudiante[]>([]);
+  readonly evaluacionesEnviadas = signal<Set<string>>(new Set());
+
 
   readonly cargandoOferta = signal(true);
   readonly cargandoActividades = signal(true);
@@ -119,18 +127,48 @@ export class DashboardPlazaComponent implements OnInit {
         if (!postulaciones.length) return of([]);
         const requests = postulaciones.map(p =>
           p.idEstudiante
-            ? this.usuarioService.getUsuario(p.idEstudiante).pipe(
-                switchMap(u => of({ ...p, usuario: u } as PostulacionConEstudiante))
+            ? forkJoin({
+                usuario: this.usuarioService.getUsuario(p.idEstudiante),
+                actividades: this.actividadEstudianteService.getByIdEstudiante(p.idEstudiante)
+              }).pipe(
+                map(({ usuario, actividades }) => {
+                  const horas = actividades
+                    .filter(a => a.asistencia)
+                    .reduce((acc, a) => acc + (a.valorHoras ?? 0), 0);
+                  return { ...p, usuario, horasCompletadas: horas } as PostulacionConEstudiante;
+                })
               )
             : of({ ...p } as PostulacionConEstudiante)
         );
         return forkJoin(requests);
       })
     ).subscribe({
-      next: (data: PostulacionConEstudiante[]) => { this.postulaciones.set(data); this.cargandoPostulaciones.set(false); },
+      next: (data: PostulacionConEstudiante[]) => { 
+        this.postulaciones.set(data); 
+        this.cargandoPostulaciones.set(false);
+        this.verificarEvaluaciones(data);
+      },
       error: () => this.cargandoPostulaciones.set(false)
     });
   }
+
+  private verificarEvaluaciones(data: PostulacionConEstudiante[]) {
+    const evaluables = data.filter(p => ((p.estado === false || String(p.estado) === 'false') && !p.rechazado && p.fechaAceptado) || (p.horasCompletadas ?? 0) >= 80);
+    evaluables.forEach(p => {
+      this.evaluacionService.getEvaluaciones(p.id).subscribe({
+        next: (resp) => {
+          const evalEnt = resp.data.find(e => e.tipoEvaluador === 'ENTIDAD');
+          if (evalEnt) {
+            this.evaluacionesEnviadas.update(set => {
+              set.add(p.id);
+              return new Set(set);
+            });
+          }
+        }
+      });
+    });
+  }
+
 
   onActividadChange(actividad: Actividad | null) {
     this.actividadSeleccionada.set(actividad);
@@ -209,15 +247,38 @@ export class DashboardPlazaComponent implements OnInit {
     });
   }
 
+  abrirEvaluacionEstudiante(postulacion: PostulacionConEstudiante) {
+    const ref = this.dialogService.open(ModalEvaluacionComponent, {
+      header: `Evaluar a ${postulacion.usuario?.nombres}`,
+      width: '500px',
+      data: {
+        tipo: 'entidad',
+        postulacionId: postulacion.id
+      }
+    });
+
+    ref?.onClose.subscribe((enviado: boolean) => {
+      if (enviado) {
+        this.evaluacionesEnviadas.update(set => {
+          set.add(postulacion.id);
+          return new Set(set);
+        });
+      }
+    });
+  }
+
+
   getEstadoLabel(p: PostulacionConEstudiante): string {
     if (p.rechazado) return 'Rechazado';
-    if (p.estado) return 'Aceptado';
+    if (p.estado) return 'En curso';
+    if (p.fechaAceptado) return 'Finalizado';
     return 'Pendiente';
   }
 
-  getEstadoSeverity(p: PostulacionConEstudiante): 'success' | 'danger' | 'warn' {
+  getEstadoSeverity(p: PostulacionConEstudiante): 'success' | 'danger' | 'warn' | 'info' {
     if (p.rechazado) return 'danger';
-    if (p.estado) return 'success';
+    if (p.estado) return 'info';
+    if (p.fechaAceptado) return 'success';
     return 'warn';
   }
 

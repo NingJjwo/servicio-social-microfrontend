@@ -70,7 +70,12 @@ export const routes: Routes = [
       {
         path: 'convenios',
         loadComponent: () => import('./components/dashboard/dashboard-coordinador/pages/convenios/convenios.component').then(m => m.ConveniosComponent)
+      },
+      {
+        path: 'retroalimentacion',
+        loadComponent: () => import('./components/dashboard/dashboard-coordinador/pages/retroalimentacion/retroalimentacion.component').then(m => m.RetroalimentacionComponent)
       }
+
     ]
   },
   {

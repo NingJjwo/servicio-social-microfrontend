@@ -108,6 +108,42 @@
       </div>
     </section>
 
+    <!-- EVALUATION SECTION (HUSSO-10) -->
+    <section *ngIf="certificadoEstado()?.habilitado" class="bg-white rounded-2xl border-2 border-dashed border-[var(--p-primary-estudiante-200)] p-5 md:p-6 shadow-sm overflow-hidden relative">
+      <div class="absolute -right-4 -top-4 w-24 h-24 bg-[var(--p-primary-estudiante-50)] rounded-full flex items-center justify-center opacity-50">
+        <i class="pi pi-star-fill text-[var(--p-primary-estudiante-100)] text-5xl"></i>
+      </div>
+      
+      <div class="relative z-10 flex flex-col md:flex-row items-center justify-between gap-6">
+        <div class="flex items-center gap-4 md:gap-5">
+          <div class="w-12 h-12 md:w-14 md:h-14 rounded-2xl bg-gradient-to-br from-yellow-400 to-orange-400 flex items-center justify-center shadow-lg shrink-0">
+            <i class="pi pi-sparkles text-white text-xl md:text-2xl"></i>
+          </div>
+          <div>
+            <h2 class="text-lg md:text-xl font-black text-slate-800 leading-tight">¡Servicio Social Finalizado!</h2>
+            <p class="text-slate-500 text-xs md:text-sm mt-1">Tu experiencia es valiosa. Ayúdanos a mejorar evaluando a la entidad <strong>{{ postulacionFinalizada()?.nombreOferta || postulacionAceptada()?.nombreOferta }}</strong>.</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3 shrink-0">
+          <ng-container *ngIf="!yaEvaluado(); else evaluado">
+            <p-button 
+              label="Evaluar Entidad ahora" 
+              icon="pi pi-star"
+              (onClick)="abrirModalEvaluacion()"
+              styleClass="!bg-[var(--p-primary-estudiante-600)] !border-[var(--p-primary-estudiante-600)] hover:!bg-[var(--p-primary-estudiante-700)] hover:!border-[var(--p-primary-estudiante-700)] !rounded-xl !px-5 md:!px-6 !py-2.5 md:!py-3 !text-xs md:!text-sm !font-bold shadow-lg transition-all duration-200 hover:-translate-y-0.5">
+            </p-button>
+          </ng-container>
+          <ng-template #evaluado>
+            <div class="flex items-center gap-2 px-4 py-2 bg-emerald-50 text-emerald-700 rounded-xl border border-emerald-100 font-bold text-[11px] md:text-sm">
+              <i class="pi pi-check-circle"></i>
+              ¡Gracias! Ya has enviado tu evaluación.
+            </div>
+          </ng-template>
+        </div>
+      </div>
+    </section>
+
     <!-- MIDDLE ROW -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
 

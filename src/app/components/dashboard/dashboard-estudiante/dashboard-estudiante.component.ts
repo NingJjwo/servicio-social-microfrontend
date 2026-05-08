@@ -15,6 +15,9 @@ import { Actividad as ActividadModel } from '@models/actividad.model';
 import { PrivacyService } from '../../../core/services/privacy.service';
 import { PrivacyModalComponent } from '../../modals/privacy-modal/privacy-modal.component';
 import { ModalRegistroActividadComponent } from './modal-registro-actividad/modal-registro-actividad.component';
+import { ModalEvaluacionComponent } from '@modals/modal-evaluacion/modal-evaluacion.component';
+import { EvaluacionService } from '@services/evaluacion.service';
+
 
 import { ButtonModule } from 'primeng/button';
 import { ProgressBarModule } from 'primeng/progressbar';
@@ -93,16 +96,26 @@ export class DashboardEstudianteComponent implements OnInit {
   private readonly dialogService = inject(DialogService);
   private readonly messageService = inject(MessageService);
   private readonly privacyService = inject(PrivacyService);
+  private readonly evaluacionService = inject(EvaluacionService);
+
 
   readonly usuario = signal<Usuario | null>(null);
   readonly necesitaAceptarPrivacidad = signal(false);
   readonly certificadoEstado = signal<CertificadoEstado | null>(null);
   readonly misActividades = signal<ActividadEstudiante[]>([]);
   readonly actividadesOferta = signal<ActividadModel[]>([]);
+  readonly yaEvaluado = signal(false);
+
 
   readonly postulacionAceptada = computed(() =>
     this.postulaciones().find((p) => p.estado == true || String(p.estado) === 'true')
   );
+
+  readonly postulacionFinalizada = computed(() => 
+    this.postulaciones().find((p) => (p.estado == false || String(p.estado) === 'false') && !p.rechazado && p.fechaAceptado)
+  );
+
+
 
   readonly nombreCompleto = computed(() => {
     const usr = this.usuario();
@@ -221,7 +234,20 @@ export class DashboardEstudianteComponent implements OnInit {
     this.postulacionService.getByEstudiante(idEstudiante).subscribe({
       next: (postulaciones: Postulacion[]) => {
         this.postulaciones.set(postulaciones);
+        
+        // Verificar si ya evaluó en alguna postulación válida
+        const postulacionParaEvaluar = postulaciones.find((p) => (p.estado === false || String(p.estado) === 'false') && !p.rechazado && p.fechaAceptado);
+        if (postulacionParaEvaluar) {
+          this.evaluacionService.getEvaluaciones(postulacionParaEvaluar.id).subscribe({
+            next: (resp) => {
+              const miEval = resp.data.find(e => e.tipoEvaluador === 'ESTUDIANTE');
+              this.yaEvaluado.set(!!miEval);
+            }
+          });
+        }
+
         const aceptada = postulaciones.find((p) => p.estado === true);
+
         if (aceptada?.idOfertaEntSs) {
           this.actividadService
             .getByIdOferta(aceptada.idOfertaEntSs)
@@ -418,6 +444,27 @@ export class DashboardEstudianteComponent implements OnInit {
       }
     });
   }
+
+  abrirModalEvaluacion(): void {
+    const postulacion = this.postulacionFinalizada() || this.postulacionAceptada();
+    if (!postulacion) return;
+
+    const ref = this.dialogService.open(ModalEvaluacionComponent, {
+      header: 'Evalúa tu Servicio Social',
+      width: '500px',
+      data: {
+        tipo: 'estudiante',
+        postulacionId: postulacion.id
+      }
+    });
+
+    ref?.onClose.subscribe((enviado: boolean) => {
+      if (enviado) {
+        this.yaEvaluado.set(true);
+      }
+    });
+  }
+
 
   readonly tablaActividades = computed(() => {
     const offerActs = this.actividadesOferta();
