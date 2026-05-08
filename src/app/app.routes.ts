@@ -102,6 +102,10 @@ export const routes: Routes = [
       {
         path: 'config',
         loadComponent: () => import('./components/dashboard/dashboard-admin/pages/config/config-admin.component').then(m => m.ConfigAdminComponent)
+      },
+      {
+        path: 'auditoria',
+        loadComponent: () => import('./components/dashboard/dashboard-admin/pages/auditoria/auditoria.component').then(m => m.AuditoriaComponent)
       }
     ]
   },
