@@ -11,6 +11,9 @@ import { OfertaEntidad } from '@models/oferta-entidad.model';
 import { AuthService } from 'feature-auth';
 import { UsuarioService } from '@services/usuario.service';
 import { ModalPlazaComponent } from '../../../../modals/modal-plaza/modal-plaza.component';
+import { AnuncioService } from '@services/anuncio.service';
+import { AnuncioResponse } from '@models/anuncio.model';
+import { computed } from '@angular/core';
 
 @Component({
   selector: 'app-gestion-plazas',
@@ -26,12 +29,15 @@ export class GestionPlazasComponent implements OnInit {
   private readonly dialogService = inject(DialogService);
   private readonly messageService = inject(MessageService);
   private readonly router = inject(Router);
+  private readonly anuncioService = inject(AnuncioService);
 
   readonly ofertas = signal<OfertaEntidad[]>([]);
+  readonly anuncios = signal<AnuncioResponse[]>([]);
   private entidadId: string | null = null;
 
   ngOnInit() {
     this.cargarDatos();
+    this.cargarAnuncios();
   }
 
   cargarDatos() {
@@ -135,4 +141,28 @@ export class GestionPlazasComponent implements OnInit {
   irAPlaza(ofertaId: string) {
     this.router.navigate(['/entidad/plazas', ofertaId]);
   }
+
+  private cargarAnuncios(): void {
+    this.anuncioService.getAnuncios().subscribe({
+      next: (resp: AnuncioResponse[]) => this.anuncios.set(resp),
+      error: (err: any) => console.error('Error fetching anuncios:', err)
+    });
+  }
+
+  marcarAnuncioLeido(anuncio: AnuncioResponse): void {
+    if (anuncio.leido) return;
+    this.anuncioService.marcarComoLeido(anuncio.id).subscribe({
+      next: () => {
+        this.anuncios.update((list: AnuncioResponse[]) => list.map((a: AnuncioResponse) => a.id === anuncio.id ? { ...a, leido: true } : a));
+      }
+    });
+  }
+
+  readonly unreadUrgentAnuncio = computed(() => 
+    this.anuncios().find((a: AnuncioResponse) => a.urgente && !a.leido)
+  );
+
+  readonly anunciosPendientes = computed(() => 
+    this.anuncios().filter((a: AnuncioResponse) => !a.leido).length
+  );
 }

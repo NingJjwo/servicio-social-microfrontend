@@ -26,6 +26,24 @@
         </p-button>
       </div>
     </header>
+    
+    <!-- URGENT ANNOUNCEMENT BANNER (HUSSO-19) -->
+    <div *ngIf="unreadUrgentAnuncio() as urgent" 
+         class="bg-gradient-to-r from-red-600 to-orange-500 rounded-2xl p-4 shadow-lg shadow-red-100 flex items-center justify-between animate-pulse">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center border border-white/30">
+          <i class="pi pi-exclamation-triangle text-white text-lg"></i>
+        </div>
+        <div>
+          <h3 class="text-white font-black text-sm uppercase tracking-wider">Anuncio Urgente</h3>
+          <p class="text-white/90 text-xs font-bold">{{ urgent.titulo }}</p>
+        </div>
+      </div>
+      <button (click)="marcarAnuncioLeido(urgent)" 
+              class="px-4 py-2 bg-white/20 hover:bg-white/30 border border-white/40 rounded-xl text-white text-[10px] font-black uppercase tracking-widest transition-all">
+        Entendido
+      </button>
+    </div>
 
     <!-- PROGRESS HERO BANNER -->
     <section class="relative overflow-hidden rounded-2xl shadow-xl">
@@ -104,6 +122,42 @@
               stat.label }}</span>
           </div>
           }
+        </div>
+      </div>
+    </section>
+
+    <!-- EVALUATION SECTION (HUSSO-10) -->
+    <section *ngIf="certificadoEstado()?.habilitado" class="bg-white rounded-2xl border-2 border-dashed border-[var(--p-primary-estudiante-200)] p-5 md:p-6 shadow-sm overflow-hidden relative">
+      <div class="absolute -right-4 -top-4 w-24 h-24 bg-[var(--p-primary-estudiante-50)] rounded-full flex items-center justify-center opacity-50">
+        <i class="pi pi-star-fill text-[var(--p-primary-estudiante-100)] text-5xl"></i>
+      </div>
+      
+      <div class="relative z-10 flex flex-col md:flex-row items-center justify-between gap-6">
+        <div class="flex items-center gap-4 md:gap-5">
+          <div class="w-12 h-12 md:w-14 md:h-14 rounded-2xl bg-gradient-to-br from-yellow-400 to-orange-400 flex items-center justify-center shadow-lg shrink-0">
+            <i class="pi pi-sparkles text-white text-xl md:text-2xl"></i>
+          </div>
+          <div>
+            <h2 class="text-lg md:text-xl font-black text-slate-800 leading-tight">¡Servicio Social Finalizado!</h2>
+            <p class="text-slate-500 text-xs md:text-sm mt-1">Tu experiencia es valiosa. Ayúdanos a mejorar evaluando a la entidad <strong>{{ postulacionFinalizada()?.nombreOferta || postulacionAceptada()?.nombreOferta }}</strong>.</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3 shrink-0">
+          <ng-container *ngIf="!yaEvaluado(); else evaluado">
+            <p-button 
+              label="Evaluar Entidad ahora" 
+              icon="pi pi-star"
+              (onClick)="abrirModalEvaluacion()"
+              styleClass="!bg-[var(--p-primary-estudiante-600)] !border-[var(--p-primary-estudiante-600)] hover:!bg-[var(--p-primary-estudiante-700)] hover:!border-[var(--p-primary-estudiante-700)] !rounded-xl !px-5 md:!px-6 !py-2.5 md:!py-3 !text-xs md:!text-sm !font-bold shadow-lg transition-all duration-200 hover:-translate-y-0.5">
+            </p-button>
+          </ng-container>
+          <ng-template #evaluado>
+            <div class="flex items-center gap-2 px-4 py-2 bg-emerald-50 text-emerald-700 rounded-xl border border-emerald-100 font-bold text-[11px] md:text-sm">
+              <i class="pi pi-check-circle"></i>
+              ¡Gracias! Ya has enviado tu evaluación.
+            </div>
+          </ng-template>
         </div>
       </div>
     </section>
@@ -187,81 +241,7 @@
         </div>
       </div>
 
-      <!-- NOTIFICATIONS WALL -->
-      <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
-        <div class="px-5 pt-5 pb-4 border-b border-slate-50 flex items-center justify-between">
-          <div class="flex items-center gap-2">
-            <div
-              class="w-7 h-7 rounded-lg bg-[var(--p-primary-estudiante-50)] flex items-center justify-center relative">
-              <i class="pi pi-bell text-[var(--p-primary-estudiante-600)] text-sm"></i>
-              <span
-                class="absolute -top-1 -right-1 w-3.5 h-3.5 bg-red-500 rounded-full text-[8px] text-white flex items-center justify-center font-bold border border-white">2</span>
-            </div>
-            <h2 class="text-sm font-bold text-slate-800">Muro de notificaciones</h2>
-          </div>
-          <button
-            class="text-[11px] font-semibold text-[var(--p-primary-estudiante-600)] hover:text-[var(--p-primary-estudiante-800)] transition-colors">Ver
-            todas</button>
-        </div>
-
-        <div class="p-5 grid grid-cols-1 sm:grid-cols-2 gap-5">
-
-          <!-- HOY -->
-          <div>
-            <div class="flex items-center gap-2 mb-3">
-              <div class="h-px flex-1 bg-slate-100"></div>
-              <span class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Hoy</span>
-              <div class="h-px flex-1 bg-slate-100"></div>
-            </div>
-            <div class="space-y-2.5">
-              @for (noti of notificacionesHoy(); track noti.texto) {
-              <div
-                class="flex gap-3 p-3 rounded-xl border border-[var(--p-primary-estudiante-100)] bg-gradient-to-r from-[var(--p-primary-estudiante-50)] to-white hover:border-[var(--p-primary-estudiante-200)] hover:shadow-sm transition-all duration-200 cursor-pointer group">
-                <div
-                  class="w-9 h-9 rounded-xl bg-[var(--p-primary-estudiante-600)] flex items-center justify-center shrink-0 shadow-sm group-hover:scale-105 transition-transform">
-                  <i [class]="noti.icono + ' text-white text-sm'"></i>
-                </div>
-                <div class="flex flex-col justify-center min-w-0">
-                  <p class="text-[12.5px] font-semibold text-slate-700 leading-tight line-clamp-2">{{ noti.texto }}</p>
-                  <p class="text-[10px] text-[var(--p-primary-estudiante-500)] mt-0.5 font-medium">{{ noti.detalle }}
-                  </p>
-                </div>
-              </div>
-              }
-            </div>
-          </div>
-
-          <!-- AYER -->
-          <div>
-            <div class="flex items-center gap-2 mb-3">
-              <div class="h-px flex-1 bg-slate-100"></div>
-              <span class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Ayer</span>
-              <div class="h-px flex-1 bg-slate-100"></div>
-            </div>
-            <div class="space-y-2.5">
-              @for (noti of notificacionesAyer(); track noti.texto) {
-              <div
-                class="flex gap-3 p-3 rounded-xl border border-slate-100 bg-slate-50/70 hover:bg-slate-100/70 hover:border-slate-200 hover:shadow-sm transition-all duration-200 cursor-pointer group">
-                <div
-                  class="w-9 h-9 rounded-xl bg-slate-200 flex items-center justify-center shrink-0 group-hover:bg-slate-300 transition-colors">
-                  <i [class]="noti.icono + ' text-slate-500 text-sm'"></i>
-                </div>
-                <div class="flex flex-col justify-center min-w-0">
-                  <p class="text-[12.5px] font-medium text-slate-600 leading-tight line-clamp-2">{{ noti.texto }}</p>
-                  <p class="text-[10px] text-slate-400 mt-0.5">{{ noti.detalle }}</p>
-                </div>
-              </div>
-              }
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- BOTTOM ROW -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-
-      <!-- ACTIVITIES TABLE -->
+      <!-- ACTIVITIES TABLE (MOVED HERE) -->
       <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
         <div
           class="px-5 pt-5 pb-4 border-b border-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -282,7 +262,7 @@
         <!-- Table -->
         <div class="overflow-x-auto min-h-[220px] flex flex-col">
           <p-table *ngIf="postulacionAceptada(); else noPostulacion" [value]="tablaActividades()" [paginator]="true"
-            [rows]="3" [showCurrentPageReport]="false" styleClass="p-datatable-sm"
+            [rows]="4" [showCurrentPageReport]="false" styleClass="p-datatable-sm"
             [tableStyle]="{ 'min-width': '100%' }">
             <ng-template pTemplate="header">
               <tr class="bg-slate-50/80">
@@ -345,44 +325,80 @@
           </ng-template>
         </div>
       </div>
+    </div>
 
-      <!-- TIP CARD -->
-      <div class="lg:col-span-4 flex flex-col gap-5">
+      <!-- BOTTOM ROW (ANUNCIOS & PRIVACY) -->
+      <div class="lg:col-span-8 flex flex-col gap-5">
 
-        <!-- Weekly Tip -->
+        <!-- ANUNCIOS INSTITUCIONALES (Using the premium "Tip" design) -->
         <div
-          class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[var(--p-primary-estudiante-900)] to-[var(--p-primary-estudiante-700)] shadow-lg p-5 flex flex-col flex-1 border border-[var(--p-primary-estudiante-700)]">
+          class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[var(--p-primary-estudiante-900)] to-[var(--p-primary-estudiante-700)] shadow-lg p-6 flex flex-col min-h-[350px] border border-[var(--p-primary-estudiante-700)]">
           <!-- Decoration -->
-          <div class="absolute -bottom-8 -right-8 w-32 h-32 rounded-full bg-white/5 blur-xl pointer-events-none"></div>
+          <div class="absolute -bottom-10 -right-10 w-40 h-40 rounded-full bg-white/5 blur-2xl pointer-events-none"></div>
           <div class="absolute top-0 right-0 w-full h-full opacity-[0.03]"
             style="background-image: radial-gradient(circle at 80% 20%, white 0%, transparent 60%);"></div>
-          <div class="absolute bottom-4 right-4 text-5xl opacity-[0.07] select-none">💡</div>
-
-          <div class="relative z-10">
-            <div class="inline-flex items-center gap-1.5 mb-4">
-              <div class="px-2.5 py-1 rounded-lg bg-white/10 border border-white/15 flex items-center gap-1.5">
-                <i class="pi pi-bolt text-yellow-300 text-[11px]"></i>
-                <span class="text-[10px] font-black text-white uppercase tracking-widest">Tip de la semana</span>
+          
+          <div class="relative z-10 flex flex-col h-full">
+            <div class="flex items-center justify-between mb-6">
+              <div class="inline-flex items-center gap-2">
+                <div class="px-3 py-1 rounded-xl bg-white/10 border border-white/15 flex items-center gap-2">
+                  <i class="pi pi-megaphone text-yellow-300 text-xs"></i>
+                  <span class="text-[11px] font-black text-white uppercase tracking-widest">Anuncios de Coordinación</span>
+                </div>
               </div>
+              <span *ngIf="notificacionesPendientes() > 0" 
+                    class="text-[10px] font-bold text-blue-300 bg-white/10 px-2.5 py-1 rounded-lg border border-white/10 animate-pulse tracking-tight">
+                {{ notificacionesPendientes() }} NUEVOS
+              </span>
             </div>
-            <p class="text-[13.5px] text-white/90 leading-relaxed font-medium italic">
-              {{ tipSemana() }}
-            </p>
-          </div>
 
-          <div class="relative z-10 mt-auto pt-4 border-t border-white/10 flex items-center gap-2.5">
-            <div class="w-7 h-7 rounded-full bg-white/15 flex items-center justify-center border border-white/20">
-              <i class="pi pi-user text-white/80 text-[10px]"></i>
-            </div>
-            <div>
-              <p class="text-xs font-bold text-[var(--p-primary-estudiante-200)]">{{ autorTip() }}</p>
-              <p class="text-[10px] text-white/40">Servicio Social UDENAR</p>
+            <!-- Scrollable list of announcements -->
+            <div class="flex-1 overflow-y-auto pr-2 space-y-4 custom-scrollbar" style="max-height: 280px;">
+              <div *ngIf="anuncios().length === 0" class="h-full flex flex-col items-center justify-center opacity-30 py-10">
+                <i class="pi pi-inbox text-4xl text-white mb-2"></i>
+                <p class="text-white text-xs font-bold uppercase tracking-widest">Sin anuncios por ahora</p>
+              </div>
+
+              @for (anuncio of anuncios(); track anuncio.id) {
+                <div (click)="marcarAnuncioLeido(anuncio)" 
+                     class="group relative p-4 rounded-2xl border transition-all cursor-pointer overflow-hidden"
+                     [ngClass]="anuncio.leido 
+                        ? 'bg-white/5 border-white/10 opacity-60' 
+                        : 'bg-white/15 border-white/20 hover:bg-white/20 shadow-lg hover:-translate-y-0.5'">
+                  
+                  <div class="flex items-start gap-3">
+                    <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-transform group-hover:scale-110"
+                         [ngClass]="anuncio.urgente ? 'bg-red-500/80 text-white shadow-[0_0_15px_rgba(239,68,68,0.4)]' : 'bg-white/10 text-white/80'">
+                      <i [class]="anuncio.urgente ? 'pi pi-exclamation-triangle' : 'pi pi-info-circle'" class="text-sm"></i>
+                    </div>
+                    
+                    <div class="flex-1 min-w-0">
+                      <div class="flex items-center justify-between gap-2">
+                        <h4 class="text-[13.5px] font-black text-white truncate group-hover:text-blue-200 transition-colors tracking-tight">{{ anuncio.titulo }}</h4>
+                        <span class="text-[9px] font-bold text-white/40 uppercase tracking-tighter whitespace-nowrap">{{ anuncio.fechaPublicacion | date:'dd MMM' }}</span>
+                      </div>
+                      <p class="text-[12px] text-white/60 leading-relaxed mt-1 line-clamp-2 italic" 
+                         [ngClass]="{'!text-white/80 !not-italic line-clamp-none': !anuncio.leido}">
+                        {{ anuncio.contenido }}
+                      </p>
+                    </div>
+                  </div>
+                  
+                  <!-- Blue dot for unread -->
+                  <div *ngIf="!anuncio.leido" 
+                       class="absolute top-2 right-2 w-1.5 h-1.5 bg-blue-400 rounded-full shadow-[0_0_10px_rgba(96,165,250,0.8)]">
+                  </div>
+                </div>
+              }
             </div>
           </div>
         </div>
+      </div>
 
+      <!-- RIGHT COLUMN (PRIVACY) -->
+      <div class="lg:col-span-4 flex flex-col gap-5">
         <!-- PRIVACY MANAGEMENT CARD (CI-2 & CI-3) -->
-        <div class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+        <div class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden h-full">
           <div class="px-5 pt-5 pb-4 border-b border-slate-50">
             <div class="flex items-center gap-2">
               <div class="w-7 h-7 rounded-lg bg-indigo-50 flex items-center justify-center">
@@ -426,4 +442,3 @@
     </div>
   </div>
   <app-privacy-modal *ngIf="necesitaAceptarPrivacidad()"></app-privacy-modal>
-</div>

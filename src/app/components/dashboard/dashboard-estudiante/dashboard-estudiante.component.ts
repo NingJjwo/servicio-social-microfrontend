@@ -15,6 +15,11 @@ import { Actividad as ActividadModel } from '@models/actividad.model';
 import { PrivacyService } from '../../../core/services/privacy.service';
 import { PrivacyModalComponent } from '../../modals/privacy-modal/privacy-modal.component';
 import { ModalRegistroActividadComponent } from './modal-registro-actividad/modal-registro-actividad.component';
+import { ModalEvaluacionComponent } from '@modals/modal-evaluacion/modal-evaluacion.component';
+import { EvaluacionService } from '@services/evaluacion.service';
+import { AnuncioService } from '@services/anuncio.service';
+import { AnuncioResponse } from '@models/anuncio.model';
+
 
 import { ButtonModule } from 'primeng/button';
 import { ProgressBarModule } from 'primeng/progressbar';
@@ -64,7 +69,6 @@ export interface StatProgreso {
   standalone: true,
   imports: [
     CommonModule,
-    DecimalPipe,
     ButtonModule,
     ProgressBarModule,
     TagModule,
@@ -93,16 +97,28 @@ export class DashboardEstudianteComponent implements OnInit {
   private readonly dialogService = inject(DialogService);
   private readonly messageService = inject(MessageService);
   private readonly privacyService = inject(PrivacyService);
+  private readonly evaluacionService = inject(EvaluacionService);
+  private readonly anuncioService = inject(AnuncioService);
+
 
   readonly usuario = signal<Usuario | null>(null);
   readonly necesitaAceptarPrivacidad = signal(false);
   readonly certificadoEstado = signal<CertificadoEstado | null>(null);
   readonly misActividades = signal<ActividadEstudiante[]>([]);
   readonly actividadesOferta = signal<ActividadModel[]>([]);
+  readonly yaEvaluado = signal(false);
+  readonly anuncios = signal<AnuncioResponse[]>([]);
+
 
   readonly postulacionAceptada = computed(() =>
     this.postulaciones().find((p) => p.estado == true || String(p.estado) === 'true')
   );
+
+  readonly postulacionFinalizada = computed(() => 
+    this.postulaciones().find((p) => (p.estado == false || String(p.estado) === 'false') && !p.rechazado && p.fechaAceptado)
+  );
+
+
 
   readonly nombreCompleto = computed(() => {
     const usr = this.usuario();
@@ -147,13 +163,21 @@ export class DashboardEstudianteComponent implements OnInit {
     }
     return 1;
   });
-  readonly calificacion = signal(4.5);
   readonly horasRestantes = computed(() => {
     const total = this.horasTotales();
     const done = this.horasCompletadas();
     return Math.max(0, total - done);
   });
-  readonly notificacionesPendientes = signal(2);
+  
+  readonly calificacion = signal(4.5);
+  
+  readonly unreadUrgentAnuncio = computed(() => 
+    this.anuncios().find(a => a.urgente && !a.leido)
+  );
+
+  readonly notificacionesPendientes = computed(() => 
+    this.anuncios().filter(a => !a.leido).length
+  );
 
   readonly progresoPorcentaje = computed(
     () => (this.horasCompletadas() / this.horasTotales()) * 100
@@ -190,6 +214,7 @@ export class DashboardEstudianteComponent implements OnInit {
           this.cargarEstadoCertificado();
           this.cargarMisActividades(ssId);
           this.verificarPrivacidad();
+          this.cargarAnuncios();
         },
         error: (err: any) => console.error('Error fetching usuario:', err)
       });
@@ -221,7 +246,20 @@ export class DashboardEstudianteComponent implements OnInit {
     this.postulacionService.getByEstudiante(idEstudiante).subscribe({
       next: (postulaciones: Postulacion[]) => {
         this.postulaciones.set(postulaciones);
+        
+        // Verificar si ya evaluó en alguna postulación válida
+        const postulacionParaEvaluar = postulaciones.find((p) => (p.estado === false || String(p.estado) === 'false') && !p.rechazado && p.fechaAceptado);
+        if (postulacionParaEvaluar) {
+          this.evaluacionService.getEvaluaciones(postulacionParaEvaluar.id).subscribe({
+            next: (resp) => {
+              const miEval = resp.data.find(e => e.tipoEvaluador === 'ESTUDIANTE');
+              this.yaEvaluado.set(!!miEval);
+            }
+          });
+        }
+
         const aceptada = postulaciones.find((p) => p.estado === true);
+
         if (aceptada?.idOfertaEntSs) {
           this.actividadService
             .getByIdOferta(aceptada.idOfertaEntSs)
@@ -419,6 +457,27 @@ export class DashboardEstudianteComponent implements OnInit {
     });
   }
 
+  abrirModalEvaluacion(): void {
+    const postulacion = this.postulacionFinalizada() || this.postulacionAceptada();
+    if (!postulacion) return;
+
+    const ref = this.dialogService.open(ModalEvaluacionComponent, {
+      header: 'Evalúa tu Servicio Social',
+      width: '500px',
+      data: {
+        tipo: 'estudiante',
+        postulacionId: postulacion.id
+      }
+    });
+
+    ref?.onClose.subscribe((enviado: boolean) => {
+      if (enviado) {
+        this.yaEvaluado.set(true);
+      }
+    });
+  }
+
+
   readonly tablaActividades = computed(() => {
     const offerActs = this.actividadesOferta();
     const myActs = this.misActividades();
@@ -544,35 +603,54 @@ export class DashboardEstudianteComponent implements OnInit {
     return ets;
   });
 
-  readonly notificacionesHoy = signal<Notificacion[]>([
-    {
-      icono: 'pi pi-check-circle',
-      texto: 'Policía de infancia confirmó 8h el 12 de febrero',
-      detalle: 'Hace 1 hora · 8 horas validadas',
-      activa: true,
-    },
-    {
-      icono: 'pi pi-file',
-      texto: 'Tu bitácora del 10 de febrero fue aprobada',
-      detalle: 'Hace 3h · 7:41 am',
-      activa: true,
-    },
-  ]);
+  private cargarAnuncios(): void {
+    this.anuncioService.getAnuncios().subscribe({
+      next: (resp) => this.anuncios.set(resp),
+      error: (err) => console.error('Error fetching anuncios:', err)
+    });
+  }
 
-  readonly notificacionesAyer = signal<Notificacion[]>([
-    {
-      icono: 'pi pi-clock',
-      texto: 'Registra tus horas de esta semana',
-      detalle: '15 de enero 2026 · Recordatorio semanal',
-      activa: false,
-    },
-    {
-      icono: 'pi pi-calendar',
-      texto: 'Próxima entrega de informe',
-      detalle: '15 de enero 2026 · Coordinadora Br-Q',
-      activa: false,
-    },
-  ]);
+  marcarAnuncioLeido(anuncio: AnuncioResponse): void {
+    if (anuncio.leido) return;
+    this.anuncioService.marcarComoLeido(anuncio.id).subscribe({
+      next: () => {
+        this.anuncios.update(list => list.map(a => a.id === anuncio.id ? { ...a, leido: true } : a));
+      }
+    });
+  }
+
+  readonly notificacionesHoy = computed<Notificacion[]>(() => {
+    const hoy = new Date();
+    return this.anuncios()
+      .filter(a => {
+        const d = new Date(a.fechaPublicacion);
+        return d.getDate() === hoy.getDate() && d.getMonth() === hoy.getMonth() && d.getFullYear() === hoy.getFullYear();
+      })
+      .map(a => ({
+        icono: a.urgente ? 'pi pi-exclamation-triangle' : 'pi pi-info-circle',
+        texto: a.titulo,
+        detalle: a.contenido,
+        activa: !a.leido,
+        raw: a // Guardamos la referencia para el click
+      }));
+  });
+
+  readonly notificacionesAyer = computed<Notificacion[]>(() => {
+    const hoy = new Date();
+    return this.anuncios()
+      .filter(a => {
+        const d = new Date(a.fechaPublicacion);
+        // Simplificado: si no es hoy, va a ayer/anteriores
+        return !(d.getDate() === hoy.getDate() && d.getMonth() === hoy.getMonth() && d.getFullYear() === hoy.getFullYear());
+      })
+      .map(a => ({
+        icono: a.urgente ? 'pi pi-exclamation-triangle' : 'pi pi-info-circle',
+        texto: a.titulo,
+        detalle: a.contenido,
+        activa: !a.leido,
+        raw: a
+      }));
+  });
 
   readonly actividades = signal<Actividad[]>([
     {
