@@ -8,18 +8,10 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const authService = inject(AuthService);
   const connectionService = inject(ConnectionService);
 
-  const PUBLIC_URLS = [
-    '/api/auth/register',
-    '/api/tipos-identificacion',
-    '/api/entidades',
-    '/api/health'
-  ];
-
-  const isPublic = PUBLIC_URLS.some(url => req.url.includes(url));
   const token = authService.getToken();
-
   let request = req;
-  if (!isPublic && token) {
+
+  if (token) {
     request = req.clone({
       setHeaders: {
         Authorization: `Bearer ${token}`
