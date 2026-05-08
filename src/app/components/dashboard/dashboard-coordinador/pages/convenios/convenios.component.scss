@@ -1,0 +1,138 @@
+/* ── KPI Cards ─────────────────────────────────────────────────────────── */
+.kpi-card {
+  @apply bg-white rounded-3xl border border-slate-100 shadow-sm p-5 flex items-center gap-4
+         hover:shadow-lg hover:-translate-y-1 transition-all duration-300 cursor-pointer
+         text-left w-full relative overflow-hidden;
+
+  &::after {
+    content: '';
+    @apply absolute inset-0 bg-purple-600/5 opacity-0 transition-opacity duration-300 rounded-3xl;
+  }
+
+  &:hover::after { @apply opacity-100; }
+
+  &--active {
+    @apply border-purple-200 ring-2 ring-purple-200 shadow-purple-100;
+  }
+}
+
+.kpi-icon {
+  @apply w-12 h-12 rounded-2xl flex items-center justify-center flex-shrink-0 shadow-md;
+}
+
+.kpi-body {
+  @apply flex flex-col;
+}
+
+.kpi-number {
+  @apply text-3xl font-black text-slate-800 leading-none;
+}
+
+.kpi-label {
+  @apply text-[11px] font-bold text-slate-400 uppercase tracking-wider mt-1;
+}
+
+/* ── Pill Filters ──────────────────────────────────────────────────────── */
+.pill-filter {
+  @apply h-9 px-4 rounded-xl text-xs font-bold border border-slate-200 text-slate-500
+         hover:border-slate-300 hover:bg-slate-50 transition-all;
+
+  &--on {
+    @apply bg-slate-800 text-white border-slate-800;
+  }
+
+  &--verde.pill-filter--on {
+    @apply bg-emerald-600 border-emerald-600 text-white;
+  }
+
+  &--amarillo.pill-filter--on {
+    @apply bg-amber-500 border-amber-500 text-white;
+  }
+
+  &--rojo.pill-filter--on {
+    @apply bg-red-500 border-red-500 text-white;
+  }
+}
+
+/* ── Convenio Card ─────────────────────────────────────────────────────── */
+.convenio-card {
+  @apply bg-white rounded-3xl border border-slate-100 shadow-sm p-6 cursor-pointer
+         hover:shadow-xl hover:-translate-y-1 hover:border-purple-100
+         transition-all duration-300 flex flex-col;
+}
+
+.logo-wrapper {
+  @apply w-16 h-16 rounded-2xl overflow-hidden border border-slate-100 shadow-sm flex-shrink-0
+         bg-white p-1;
+}
+
+/* ── Estado Badges ─────────────────────────────────────────────────────── */
+.estado-badge {
+  @apply inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-black
+         uppercase tracking-wider;
+
+  .dot {
+    @apply w-1.5 h-1.5 rounded-full flex-shrink-0;
+  }
+
+  &.badge-activo {
+    @apply bg-emerald-50 text-emerald-700;
+    .dot { @apply bg-emerald-500; }
+  }
+
+  &.badge-renovar {
+    @apply bg-amber-50 text-amber-700;
+    .dot { @apply bg-amber-400; }
+  }
+
+  &.badge-vencido {
+    @apply bg-red-50 text-red-700;
+    .dot { @apply bg-red-500; }
+  }
+
+  &.estado-badge--contrato {
+    @apply bg-indigo-50 text-indigo-600;
+  }
+}
+
+/* ── Form Modal ────────────────────────────────────────────────────────── */
+.form-group {
+  @apply flex flex-col gap-1.5;
+}
+
+.form-label {
+  @apply text-xs font-bold text-slate-600 uppercase tracking-wide;
+}
+
+.form-input {
+  @apply h-10 w-full px-4 rounded-xl border border-slate-200 text-sm text-slate-700 font-medium
+         bg-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-purple-300
+         focus:border-purple-400 transition-all;
+}
+
+.form-error {
+  @apply text-xs text-red-500 font-medium;
+}
+
+/* ── Detalle Modal ─────────────────────────────────────────────────────── */
+.detalle-row {
+  @apply flex flex-col gap-1 p-3 bg-white rounded-xl border border-slate-100;
+}
+
+.detalle-lbl {
+  @apply text-[10px] font-black uppercase tracking-wider text-slate-400;
+}
+
+.detalle-val {
+  @apply text-sm font-bold text-slate-700;
+}
+
+/* ── Animación de entrada ──────────────────────────────────────────────── */
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.animate-fade-in {
+  animation: fade-in 0.4s ease-out both;
+}

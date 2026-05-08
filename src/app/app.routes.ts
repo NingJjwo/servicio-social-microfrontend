@@ -66,6 +66,10 @@ export const routes: Routes = [
       {
         path: 'validacion-entidades',
         loadComponent: () => import('./components/dashboard/dashboard-coordinador/gestion-entidades/gestion-entidades.component').then(m => m.GestionEntidadesComponent)
+      },
+      {
+        path: 'convenios',
+        loadComponent: () => import('./components/dashboard/dashboard-coordinador/pages/convenios/convenios.component').then(m => m.ConveniosComponent)
       }
     ]
   },

@@ -287,7 +287,7 @@ export class DashboardEstudianteComponent implements OnInit {
               ['Correo Electrónico', usuario.correo],
               ['Teléfono', usuario.telefono || 'No registrado'],
               ['Dirección', usuario.direccion || 'No registrada'],
-              ['Entidad Educativa', usuario.entidadEducativa || 'UDENAR'],
+              ['Entidad Educativa', usuario.nombreEntidadEdu || 'UDENAR'],
               ['Estado de Cuenta', usuario.activo ? 'Activo' : 'Inactivo']
             ],
             theme: 'striped',
