@@ -13,7 +13,10 @@ import { DividerModule } from 'primeng/divider';
 import { DialogService, DynamicDialogModule } from 'primeng/dynamicdialog';
 import { MessageService, ConfirmationService } from 'primeng/api';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
+import { TabsModule } from 'primeng/tabs';
 import { forkJoin, of, switchMap } from 'rxjs';
+
+import { AsistenciaDiariaComponent } from './asistencia-diaria/asistencia-diaria.component';
 
 import { ActividadService } from '@services/actividad.service';
 import { ActividadEstudianteService } from '@services/actividad-estudiante.service';
@@ -52,7 +55,9 @@ export interface PostulacionConEstudiante extends Postulacion {
     SkeletonModule,
     DividerModule,
     DynamicDialogModule,
-    ConfirmDialogModule
+    ConfirmDialogModule,
+    TabsModule,
+    AsistenciaDiariaComponent
   ],
   providers: [DialogService, MessageService, ConfirmationService],
   templateUrl: './dashboard-plaza.html'
@@ -74,6 +79,7 @@ export class DashboardPlazaComponent implements OnInit {
   readonly oferta = signal<OfertaEntidad | null>(null);
   readonly actividades = signal<Actividad[]>([]);
   readonly actividadSeleccionada = signal<Actividad | null>(null);
+  vistaActivaValue: 'asistencia' | 'calificaciones' = 'asistencia';
 
   readonly registros = signal<RegistroConEstudiante[]>([]);
   readonly postulaciones = signal<PostulacionConEstudiante[]>([]);
@@ -128,6 +134,7 @@ export class DashboardPlazaComponent implements OnInit {
 
   onActividadChange(actividad: Actividad | null) {
     this.actividadSeleccionada.set(actividad);
+    this.vistaActivaValue = 'asistencia';
     if (!actividad) { this.registros.set([]); return; }
     this.cargandoRegistros.set(true);
     this.actividadEstudianteService.getByIdActividad(actividad.id).pipe(

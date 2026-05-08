@@ -45,94 +45,105 @@
         </div>
     </div>
 
-    <!-- VISTA: TABLA DE REGISTROS DE ACTIVIDAD (cuando hay actividad seleccionada) -->
+    <!-- VISTA: TABS (Asistencia + Calificaciones) cuando hay actividad seleccionada -->
     <ng-container *ngIf="actividadSeleccionada(); else vistaPostulaciones">
-        <div class="bg-white rounded-2xl border border-slate-200/60 shadow-sm overflow-hidden">
-            <div class="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                <div class="w-8 h-8 rounded-lg bg-[var(--p-primary-entidad-50)] flex items-center justify-center">
-                    <i class="pi pi-list text-[var(--p-primary-entidad-600)]"></i>
-                </div>
-                <div>
-                    <h2 class="text-sm font-bold text-slate-800">Registros de la Actividad</h2>
-                    <p class="text-xs text-slate-500">{{ actividadSeleccionada()?.titulo }}</p>
-                </div>
-                <span class="ml-auto text-xs font-bold text-slate-400">{{ registros().length }} registro(s)</span>
-            </div>
+        <p-tabs [(value)]="vistaActivaValue">
+            <p-tablist>
+                <p-tab value="asistencia">
+                    <i class="pi pi-calendar-clock mr-2"></i>Asistencia Diaria
+                </p-tab>
+                <p-tab value="calificaciones">
+                    <i class="pi pi-star mr-2"></i>Calificaciones
+                </p-tab>
+            </p-tablist>
 
-            <p-table [value]="registros()" [loading]="cargandoRegistros()" responsiveLayout="scroll"
-                styleClass="p-datatable-striped" [tableStyle]="{'min-width': '700px'}">
-                <ng-template pTemplate="header">
-                    <tr>
-                        <th class="text-xs font-bold text-slate-500 uppercase tracking-wide !px-5 !py-3">Estudiante</th>
-                        <th class="text-xs font-bold text-slate-500 uppercase tracking-wide !px-5 !py-3">Identificación
-                        </th>
-                        <th class="text-xs font-bold text-slate-500 uppercase tracking-wide !px-5 !py-3">Entidad
-                            Educativa</th>
-                        <th class="text-xs font-bold text-slate-500 uppercase tracking-wide text-center !px-5 !py-3">
-                            Estado</th>
-                        <th class="text-xs font-bold text-slate-500 uppercase tracking-wide text-center !px-5 !py-3">
-                            Evidencia</th>
-                        <th class="text-xs font-bold text-slate-500 uppercase tracking-wide text-center !px-5 !py-3">
-                            Acciones</th>
-                    </tr>
-                </ng-template>
+            <p-tabpanels>
+                <p-tabpanel value="asistencia">
+                    <app-asistencia-diaria [actividad]="actividadSeleccionada()!"></app-asistencia-diaria>
+                </p-tabpanel>
 
-                <ng-template pTemplate="body" let-registro>
-                    <tr class="hover:bg-slate-50/50 transition-colors">
-                        <td class="!px-5 !py-3.5">
-                            <div class="flex items-center gap-2">
-                                <div
-                                    class="w-7 h-7 rounded-full bg-[var(--p-primary-entidad-100)] flex items-center justify-center shrink-0">
-                                    <i class="pi pi-user text-[var(--p-primary-entidad-700)] text-xs"></i>
-                                </div>
-                                <span class="text-sm font-semibold text-slate-800">{{ registro.usuario?.nombres }} {{
-                                    registro.usuario?.apellidos }}</span>
+                <p-tabpanel value="calificaciones">
+                    <div class="bg-white rounded-2xl border border-slate-200/60 shadow-sm overflow-hidden">
+                        <div class="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
+                            <div class="w-8 h-8 rounded-lg bg-[var(--p-primary-entidad-50)] flex items-center justify-center">
+                                <i class="pi pi-star text-[var(--p-primary-entidad-600)]"></i>
                             </div>
-                        </td>
-                        <td class="!px-5 !py-3.5">
-                            <span class="text-xs text-slate-500">{{ registro.usuario?.tipoIdentificacion }}</span>
-                            <span class="text-sm font-medium text-slate-700 ml-1">{{ registro.usuario?.identificacion
-                                }}</span>
-                        </td>
-                        <td class="!px-5 !py-3.5">
-                            <span class="text-sm text-slate-600">{{ registro.usuario?.entidadEducativa ?? '—' }}</span>
-                        </td>
-                        <td class="text-center !px-5 !py-3.5">
-                            <p-tag [value]="registro.asistencia ? 'Calificado' : 'Pendiente'"
-                                [severity]="registro.asistencia ? 'success' : 'warn'"
-                                styleClass="!text-[10px] !font-bold"></p-tag>
-                        </td>
-                        <td class="text-center !px-5 !py-3.5">
-                            <span *ngIf="registro.archivoEvidencia; else sinEvidencia"
-                                class="text-xs text-slate-500 flex items-center justify-center gap-1">
-                                <i class="pi pi-file text-[var(--p-primary-entidad-600)]"></i>
-                                {{ registro.archivoEvidencia }}
-                            </span>
-                            <ng-template #sinEvidencia>
-                                <span class="text-xs text-slate-300">—</span>
+                            <div>
+                                <h2 class="text-sm font-bold text-slate-800">Calificaciones</h2>
+                                <p class="text-xs text-slate-500">{{ actividadSeleccionada()?.titulo }}</p>
+                            </div>
+                            <span class="ml-auto text-xs font-bold text-slate-400">{{ registros().length }} registro(s)</span>
+                        </div>
+
+                        <p-table [value]="registros()" [loading]="cargandoRegistros()" responsiveLayout="scroll"
+                            styleClass="p-datatable-striped" [tableStyle]="{'min-width': '700px'}">
+                            <ng-template pTemplate="header">
+                                <tr>
+                                    <th class="text-xs font-bold text-slate-500 uppercase tracking-wide !px-5 !py-3">Estudiante</th>
+                                    <th class="text-xs font-bold text-slate-500 uppercase tracking-wide !px-5 !py-3">Identificación</th>
+                                    <th class="text-xs font-bold text-slate-500 uppercase tracking-wide !px-5 !py-3">Entidad Educativa</th>
+                                    <th class="text-xs font-bold text-slate-500 uppercase tracking-wide text-center !px-5 !py-3">Estado</th>
+                                    <th class="text-xs font-bold text-slate-500 uppercase tracking-wide text-center !px-5 !py-3">Evidencia</th>
+                                    <th class="text-xs font-bold text-slate-500 uppercase tracking-wide text-center !px-5 !py-3">Acciones</th>
+                                </tr>
                             </ng-template>
-                        </td>
-                        <td class="text-center !px-5 !py-3.5">
-                            <p-button icon="pi pi-star" [rounded]="true" [text]="true"
-                                [pTooltip]="registro.asistencia ? 'Editar Calificación' : 'Calificar'"
-                                tooltipPosition="top" [severity]="registro.asistencia ? 'secondary' : 'success'"
-                                (onClick)="abrirCalificacion(registro)" size="small"></p-button>
-                        </td>
-                    </tr>
-                </ng-template>
 
-                <ng-template pTemplate="emptymessage">
-                    <tr>
-                        <td colspan="6">
-                            <div class="py-12 flex flex-col items-center justify-center text-slate-400 gap-2">
-                                <i class="pi pi-inbox text-4xl"></i>
-                                <p class="text-sm">Ningún estudiante ha registrado esta actividad aún.</p>
-                            </div>
-                        </td>
-                    </tr>
-                </ng-template>
-            </p-table>
-        </div>
+                            <ng-template pTemplate="body" let-registro>
+                                <tr class="hover:bg-slate-50/50 transition-colors">
+                                    <td class="!px-5 !py-3.5">
+                                        <div class="flex items-center gap-2">
+                                            <div class="w-7 h-7 rounded-full bg-[var(--p-primary-entidad-100)] flex items-center justify-center shrink-0">
+                                                <i class="pi pi-user text-[var(--p-primary-entidad-700)] text-xs"></i>
+                                            </div>
+                                            <span class="text-sm font-semibold text-slate-800">{{ registro.usuario?.nombres }} {{ registro.usuario?.apellidos }}</span>
+                                        </div>
+                                    </td>
+                                    <td class="!px-5 !py-3.5">
+                                        <span class="text-xs text-slate-500">{{ registro.usuario?.tipoIdentificacion }}</span>
+                                        <span class="text-sm font-medium text-slate-700 ml-1">{{ registro.usuario?.identificacion }}</span>
+                                    </td>
+                                    <td class="!px-5 !py-3.5">
+                                        <span class="text-sm text-slate-600">{{ registro.usuario?.entidadEducativa ?? '—' }}</span>
+                                    </td>
+                                    <td class="text-center !px-5 !py-3.5">
+                                        <p-tag [value]="registro.asistencia ? 'Calificado' : 'Pendiente'"
+                                            [severity]="registro.asistencia ? 'success' : 'warn'"
+                                            styleClass="!text-[10px] !font-bold"></p-tag>
+                                    </td>
+                                    <td class="text-center !px-5 !py-3.5">
+                                        <span *ngIf="registro.archivoEvidencia; else sinEvidencia"
+                                            class="text-xs text-slate-500 flex items-center justify-center gap-1">
+                                            <i class="pi pi-file text-[var(--p-primary-entidad-600)]"></i>
+                                            {{ registro.archivoEvidencia }}
+                                        </span>
+                                        <ng-template #sinEvidencia>
+                                            <span class="text-xs text-slate-300">—</span>
+                                        </ng-template>
+                                    </td>
+                                    <td class="text-center !px-5 !py-3.5">
+                                        <p-button icon="pi pi-star" [rounded]="true" [text]="true"
+                                            [pTooltip]="registro.asistencia ? 'Editar Calificación' : 'Calificar'"
+                                            tooltipPosition="top" [severity]="registro.asistencia ? 'secondary' : 'success'"
+                                            (onClick)="abrirCalificacion(registro)" size="small"></p-button>
+                                    </td>
+                                </tr>
+                            </ng-template>
+
+                            <ng-template pTemplate="emptymessage">
+                                <tr>
+                                    <td colspan="6">
+                                        <div class="py-12 flex flex-col items-center justify-center text-slate-400 gap-2">
+                                            <i class="pi pi-inbox text-4xl"></i>
+                                            <p class="text-sm">Ningún estudiante ha registrado esta actividad aún.</p>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </ng-template>
+                        </p-table>
+                    </div>
+                </p-tabpanel>
+            </p-tabpanels>
+        </p-tabs>
     </ng-container>
 
     <!-- VISTA: TABLA DE POSTULACIONES (cuando no hay actividad seleccionada) -->
