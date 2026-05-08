@@ -62,6 +62,10 @@ export const routes: Routes = [
       {
         path: 'configuracion',
         loadComponent: () => import('./components/dashboard/dashboard-coordinador/pages/configuracion/configuracion.component').then(m => m.ConfiguracionComponent)
+      },
+      {
+        path: 'validacion-entidades',
+        loadComponent: () => import('./components/dashboard/dashboard-coordinador/gestion-entidades/gestion-entidades.component').then(m => m.GestionEntidadesComponent)
       }
     ]
   },
