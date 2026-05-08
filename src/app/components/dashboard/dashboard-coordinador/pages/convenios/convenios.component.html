@@ -1,0 +1,430 @@
+<p-toast></p-toast>
+<p-confirmDialog></p-confirmDialog>
+
+<div class="animate-fade-in space-y-8">
+
+  <!-- ── Header ───────────────────────────────────────────────────────── -->
+  <header class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+    <div>
+      <p class="text-[10px] font-black uppercase tracking-[0.3em] text-purple-400 mb-2">
+        Panel de Control · Convenios
+      </p>
+      <h1 class="text-4xl font-black text-slate-800 tracking-tight leading-none">Entidades Aliadas</h1>
+      <p class="text-slate-400 font-medium text-sm mt-2">
+        {{ stats().totalActivos }} entidades con convenio vigente
+      </p>
+    </div>
+    <div class="flex items-center gap-3 flex-shrink-0">
+      <button
+        class="h-11 px-5 rounded-2xl font-bold text-sm border-2 border-slate-200 text-slate-600 hover:border-purple-300 hover:text-purple-700 hover:bg-purple-50 transition-all flex items-center gap-2"
+        (click)="cargarConvenios()">
+        <i class="pi pi-refresh text-base"></i>
+        Actualizar
+      </button>
+      <button id="btn-nuevo-convenio"
+        class="h-11 px-6 rounded-2xl font-bold text-sm bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-lg shadow-purple-200 hover:shadow-purple-300 hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center gap-2"
+        (click)="abrirModalRegistrar()">
+        <i class="pi pi-plus text-base"></i>
+        Nuevo convenio
+      </button>
+    </div>
+  </header>
+
+  <!-- ── KPI Cards ─────────────────────────────────────────────────────── -->
+  <div class="grid grid-cols-2 xl:grid-cols-4 gap-4">
+
+    <!-- Entidades Activas -->
+    <button class="kpi-card group" [class.kpi-card--active]="filtroEstado() === null" (click)="setFiltro(null)">
+      <div class="kpi-icon bg-gradient-to-br from-purple-500 to-indigo-600">
+        <i class="pi pi-building text-white text-lg"></i>
+      </div>
+      <div class="kpi-body">
+        <ng-container *ngIf="!loading(); else skStat">
+          <span class="kpi-number">{{ stats().totalActivos }}</span>
+        </ng-container>
+        <span class="kpi-label">Entidades Activas</span>
+      </div>
+    </button>
+
+    <!-- Convenios Vigentes -->
+    <button class="kpi-card group" [class.kpi-card--active]="filtroEstado() === EstadoConvenio.ACTIVO"
+      (click)="setFiltro(EstadoConvenio.ACTIVO)">
+      <div class="kpi-icon bg-gradient-to-br from-emerald-400 to-teal-600">
+        <i class="pi pi-file-check text-white text-lg"></i>
+      </div>
+      <div class="kpi-body">
+        <ng-container *ngIf="!loading(); else skStat">
+          <span class="kpi-number">{{ stats().totalVigentes }}</span>
+        </ng-container>
+        <span class="kpi-label">Convenios Vigentes</span>
+      </div>
+    </button>
+
+    <!-- Por Renovar -->
+    <button class="kpi-card group" [class.kpi-card--active]="filtroEstado() === EstadoConvenio.POR_RENOVAR"
+      (click)="setFiltro(EstadoConvenio.POR_RENOVAR)">
+      <div class="kpi-icon bg-gradient-to-br from-amber-400 to-orange-500">
+        <i class="pi pi-exclamation-triangle text-white text-lg"></i>
+      </div>
+      <div class="kpi-body">
+        <ng-container *ngIf="!loading(); else skStat">
+          <span class="kpi-number">{{ stats().totalPorRenovar }}</span>
+        </ng-container>
+        <span class="kpi-label">Por Renovar</span>
+      </div>
+    </button>
+
+    <!-- Cupos Disponibles -->
+    <button class="kpi-card group cursor-default" (click)="setFiltro(null)">
+      <div class="kpi-icon bg-gradient-to-br from-sky-400 to-blue-600">
+        <i class="pi pi-users text-white text-lg"></i>
+      </div>
+      <div class="kpi-body">
+        <ng-container *ngIf="!loading(); else skStat">
+          <span class="kpi-number">{{ stats().totalCuposDisponibles }}</span>
+        </ng-container>
+        <span class="kpi-label">Cupos Disponibles</span>
+      </div>
+    </button>
+  </div>
+
+  <!-- ── Barra de búsqueda + filtro estado ─────────────────────────────── -->
+  <div class="flex flex-col sm:flex-row gap-3">
+    <div class="relative flex-1">
+      <i class="pi pi-search absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+      <input type="text" placeholder="Buscar por entidad, contrato o municipio..."
+        class="w-full h-11 pl-10 pr-4 rounded-2xl border border-slate-200 bg-white text-sm text-slate-700 font-medium placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-purple-300 focus:border-purple-400 transition-all"
+        [ngModel]="busqueda()" (ngModelChange)="busqueda.set($event)" />
+    </div>
+    <div class="flex gap-2">
+      <button class="pill-filter" [class.pill-filter--on]="filtroEstado() === null"
+        (click)="setFiltro(null)">Todos</button>
+      <button class="pill-filter pill-filter--verde" [class.pill-filter--on]="filtroEstado() === EstadoConvenio.ACTIVO"
+        (click)="setFiltro(EstadoConvenio.ACTIVO)">Activos</button>
+      <button class="pill-filter pill-filter--amarillo"
+        [class.pill-filter--on]="filtroEstado() === EstadoConvenio.POR_RENOVAR"
+        (click)="setFiltro(EstadoConvenio.POR_RENOVAR)">Por renovar</button>
+      <button class="pill-filter pill-filter--rojo" [class.pill-filter--on]="filtroEstado() === EstadoConvenio.VENCIDO"
+        (click)="setFiltro(EstadoConvenio.VENCIDO)">Vencidos</button>
+    </div>
+  </div>
+
+  <!-- ── Skeleton ───────────────────────────────────────────────────────── -->
+  <ng-container *ngIf="loading()">
+    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+      <div *ngFor="let i of [1,2,3,4,5,6]" class="bg-white rounded-3xl border border-slate-100 p-6 space-y-4">
+        <p-skeleton height="3rem" styleClass="rounded-xl"></p-skeleton>
+        <p-skeleton height="1rem" styleClass="rounded-lg w-3/4"></p-skeleton>
+        <p-skeleton height="1rem" styleClass="rounded-lg w-1/2"></p-skeleton>
+      </div>
+    </div>
+  </ng-container>
+
+  <!-- ── Empty state ────────────────────────────────────────────────────── -->
+  <ng-container *ngIf="!loading() && conveniosFiltrados().length === 0">
+    <div class="bg-white rounded-3xl border border-slate-100 shadow-sm p-16 flex flex-col items-center text-center">
+      <div
+        class="w-28 h-28 rounded-full bg-gradient-to-br from-purple-50 to-indigo-100 flex items-center justify-center mb-6 shadow-inner">
+        <i class="pi pi-file-edit text-5xl text-purple-300"></i>
+      </div>
+      <h2 class="text-2xl font-black text-slate-800 mb-2">Sin convenios registrados</h2>
+      <p class="text-slate-400 font-medium text-sm max-w-md leading-relaxed mb-8">
+        Registra el primer convenio interinstitucional para habilitar plazas de servicio social oficiales.
+      </p>
+      <button
+        class="h-12 px-8 rounded-2xl font-bold text-sm bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-xl shadow-purple-200/60 hover:scale-105 active:scale-95 transition-all flex items-center gap-2"
+        (click)="abrirModalRegistrar()">
+        <i class="pi pi-plus text-base"></i>
+        Registrar primer convenio
+      </button>
+    </div>
+  </ng-container>
+
+  <!-- ── Grid de Cards ──────────────────────────────────────────────────── -->
+  <div *ngIf="!loading() && conveniosFiltrados().length > 0"
+    class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+
+    <div *ngFor="let c of conveniosFiltrados(); trackBy: trackById" class="convenio-card group"
+      (click)="abrirDetalle(c)">
+
+      <!-- Logo + nombre -->
+      <div class="flex items-start gap-4 mb-4">
+        <div class="logo-wrapper">
+          <img *ngIf="c.imageEntidadSs" [src]="c.imageEntidadSs" [alt]="c.nombreEntidadSs"
+            class="w-full h-full object-contain rounded-xl" />
+          <div *ngIf="!c.imageEntidadSs"
+            class="w-full h-full flex items-center justify-center rounded-xl bg-gradient-to-br from-purple-100 to-indigo-100">
+            <i class="pi pi-building text-purple-400 text-2xl"></i>
+          </div>
+        </div>
+        <div class="flex-1 min-w-0">
+          <h3 class="font-black text-slate-800 text-base leading-tight truncate">{{ c.nombreEntidadSs }}</h3>
+          <p class="text-slate-400 text-xs font-medium mt-0.5 truncate">
+            {{ c.tipoEntidadSs }} · {{ c.municipioEntidadSs }}
+          </p>
+        </div>
+        <!-- Acciones -->
+        <div class="flex flex-col gap-1 opacity-0 group-hover:opacity-100 transition-all flex-shrink-0">
+          <button
+            class="w-8 h-8 rounded-xl text-slate-300 hover:bg-purple-50 hover:text-purple-600 transition-all flex items-center justify-center"
+            pTooltip="Editar convenio" tooltipPosition="top" (click)="abrirModalEditar(c); $event.stopPropagation()">
+            <i class="pi pi-pencil text-sm"></i>
+          </button>
+          <button
+            class="w-8 h-8 rounded-xl text-slate-300 hover:bg-red-50 hover:text-red-500 transition-all flex items-center justify-center"
+            pTooltip="Eliminar convenio" tooltipPosition="top" (click)="eliminar(c, $event)">
+            <i class="pi pi-trash text-sm"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Badges -->
+      <div class="flex flex-wrap gap-2 mb-4">
+        <span class="estado-badge" [ngClass]="estadoClasses(c.estadoConvenio)">
+          <span class="dot"></span>
+          {{ estadoLabel(c.estadoConvenio) }}
+        </span>
+        <span class="estado-badge estado-badge--contrato">
+          {{ anioConvenio(c.fechaFin) }}
+        </span>
+      </div>
+
+      <!-- Footer -->
+      <div class="flex items-center justify-between mt-auto pt-3 border-t border-slate-100">
+        <span class="text-xs font-black text-purple-600">
+          <i class="pi pi-users mr-1 text-xs"></i>
+          {{ c.cuposDisponibles }} cupos libres
+        </span>
+        <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wide">
+          Vence {{ formatFecha(c.fechaFin) }}
+        </span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<p-dialog id="modal-nuevo-convenio" [header]="esEdicion() ? 'Editar convenio' : 'Registrar nuevo convenio'"
+  [(visible)]="showModalRegistrar" [modal]="true" [draggable]="false" [resizable]="false" [style]="{width: '680px'}"
+  [breakpoints]="{'768px': '95vw'}">
+
+  <form [formGroup]="form" class="space-y-5 pt-2">
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div class="form-group">
+        <label class="form-label">Institución Educativa</label>
+        <div
+          class="h-11 px-4 rounded-2xl bg-slate-50 border border-slate-100 flex items-center text-sm font-bold text-slate-600">
+          {{ entidadEduPropia()?.nombre ?? 'Cargando...' }}
+        </div>
+        <input type="hidden" formControlName="idEntEdu" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Entidad Receptora *</label>
+        <p-select [options]="entidadesReceptoras()" optionLabel="nombre" optionValue="id" formControlName="idEntSs"
+          placeholder="Seleccione una entidad" styleClass="w-full h-11 rounded-2xl border-slate-200 flex items-center"
+          [filter]="true" filterBy="nombre" [readonly]="esEdicion()">
+        </p-select>
+        <span *ngIf="form.get('idEntSs')?.invalid && form.get('idEntSs')?.touched" class="form-error">Requerido</span>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Número / Código de contrato *</label>
+      <input formControlName="contrato" type="text" class="form-input" placeholder="Ej: CONV-2026-001" />
+      <span *ngIf="form.get('contrato')?.invalid && form.get('contrato')?.touched" class="form-error">Requerido</span>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div class="form-group">
+        <label class="form-label">Fecha de inicio *</label>
+        <input formControlName="fechaInicio" type="date" class="form-input" />
+        <span *ngIf="form.get('fechaInicio')?.invalid && form.get('fechaInicio')?.touched"
+          class="form-error">Requerido</span>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Fecha de fin *</label>
+        <input formControlName="fechaFin" type="date" class="form-input" />
+        <span *ngIf="form.get('fechaFin')?.invalid && form.get('fechaFin')?.touched" class="form-error">Requerido</span>
+      </div>
+    </div>
+
+    <div class="form-group" *ngIf="!esEdicion()">
+      <label class="form-label">
+        <i class="pi pi-file-pdf text-red-400 mr-1"></i>
+        Documento PDF firmado *
+      </label>
+      <div class="flex flex-col gap-1 mb-2">
+        <p class="text-[10px] text-slate-400 font-medium">Formatos permitidos: PDF. Tamaño máximo: 10MB.</p>
+      </div>
+      <p-fileUpload mode="basic" chooseLabel="Seleccionar PDF" accept="application/pdf" maxFileSize="10000000"
+        (onSelect)="onFileSelect($event)" styleClass="p-button-outlined p-button-secondary w-full">
+      </p-fileUpload>
+      <p *ngIf="archivoSeleccionado" class="text-[10px] font-bold text-emerald-600 mt-1 flex items-center gap-1">
+        <i class="pi pi-check-circle"></i> {{ archivoSeleccionado.name }}
+      </p>
+    </div>
+
+    <div class="border-t border-slate-100 pt-4">
+      <p class="text-[10px] font-black uppercase tracking-[0.2em] text-purple-400 mb-3">
+        Responsable del convenio en la entidad receptora
+      </p>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="form-group">
+          <label class="form-label">Nombre</label>
+          <input formControlName="responsable" type="text" class="form-input" placeholder="Nombre completo" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Correo</label>
+          <input formControlName="correoResponsable" type="email" class="form-input" placeholder="correo@entidad.com" />
+          <span *ngIf="form.get('correoResponsable')?.invalid && form.get('correoResponsable')?.touched"
+            class="form-error">Correo inválido</span>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Teléfono</label>
+          <input formControlName="telefonoResponsable" type="text" class="form-input" placeholder="300 000 0000" />
+        </div>
+      </div>
+    </div>
+  </form>
+
+  <ng-template pTemplate="footer">
+    <div class="flex gap-3 justify-end">
+      <button
+        class="h-10 px-5 rounded-xl font-bold text-sm border border-slate-200 text-slate-600 hover:bg-slate-50 transition-all"
+        (click)="showModalRegistrar = false">Cancelar</button>
+      <button id="btn-guardar-convenio"
+        class="h-10 px-6 rounded-xl font-bold text-sm bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-md hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
+        [disabled]="guardando()" (click)="registrar()">
+        <i class="pi" [ngClass]="guardando() ? 'pi-spin pi-spinner' : 'pi-check'"></i>
+        {{ guardando() ? (esEdicion() ? 'Actualizando...' : 'Guardando...') : (esEdicion() ? 'Actualizar convenio' :
+        'Registrar convenio') }}
+      </button>
+    </div>
+  </ng-template>
+</p-dialog>
+
+<p-dialog id="modal-detalle-convenio" [header]="convenioDetalle()?.nombreEntidadSs ?? 'Detalle del Convenio'"
+  [(visible)]="showModalDetalle" [modal]="true" [draggable]="false" [resizable]="false" [style]="{width: '640px'}"
+  [breakpoints]="{'768px': '95vw'}">
+
+  <ng-container *ngIf="loadingDetalle()">
+    <div class="space-y-3 pt-2">
+      <p-skeleton height="2rem" styleClass="rounded-xl"></p-skeleton>
+      <p-skeleton height="1rem" styleClass="rounded-lg w-3/4"></p-skeleton>
+      <p-skeleton height="5rem" styleClass="rounded-2xl"></p-skeleton>
+      <p-skeleton height="5rem" styleClass="rounded-2xl"></p-skeleton>
+    </div>
+  </ng-container>
+
+  <ng-container *ngIf="!loadingDetalle() && convenioDetalle() as d">
+    <div class="space-y-5 pt-2">
+
+      <!-- Estado badge -->
+      <div class="flex items-center gap-3">
+        <span class="estado-badge" [ngClass]="estadoClasses(d.estadoConvenio)">
+          <span class="dot"></span>{{ estadoLabel(d.estadoConvenio) }}
+        </span>
+        <span class="text-xs font-bold text-slate-500">Contrato: {{ d.contrato }}</span>
+      </div>
+
+      <!-- Vigencia -->
+      <div class="grid grid-cols-2 gap-3">
+        <div class="detalle-row">
+          <span class="detalle-lbl"><i class="pi pi-calendar mr-1"></i>Inicio</span>
+          <span class="detalle-val">{{ formatFecha(d.fechaInicio) }}</span>
+        </div>
+        <div class="detalle-row">
+          <span class="detalle-lbl"><i class="pi pi-calendar-times mr-1"></i>Vencimiento</span>
+          <span class="detalle-val" [class.text-red-600]="d.estadoConvenio === EstadoConvenio.VENCIDO"
+            [class.text-amber-600]="d.estadoConvenio === EstadoConvenio.POR_RENOVAR">
+            {{ formatFecha(d.fechaFin) }}
+          </span>
+        </div>
+      </div>
+
+      <!-- Datos entidad receptora (CI-5) -->
+      <div class="bg-slate-50 rounded-2xl p-5 space-y-3">
+        <p class="text-[10px] font-black uppercase tracking-[0.2em] text-purple-500 mb-3">
+          Información de la entidad receptora
+        </p>
+        <div class="grid grid-cols-2 gap-3 text-sm">
+          <div>
+            <span class="detalle-lbl">NIT</span>
+            <p class="detalle-val">{{ d.nitEntidadSs }}</p>
+          </div>
+          <div>
+            <span class="detalle-lbl">Tipo</span>
+            <p class="detalle-val">{{ d.tipoEntidadSs }}</p>
+          </div>
+          <div>
+            <span class="detalle-lbl">Dirección</span>
+            <p class="detalle-val">{{ d.direccionEntidadSs }}</p>
+          </div>
+          <div>
+            <span class="detalle-lbl">Teléfono</span>
+            <p class="detalle-val">{{ d.telefonoEntidadSs }}</p>
+          </div>
+          <div class="col-span-2">
+            <span class="detalle-lbl">Representante legal</span>
+            <p class="detalle-val">{{ d.representanteLegalEntidadSs }}</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Responsable del convenio (CI-5) -->
+      <div class="bg-purple-50 rounded-2xl p-5 border border-purple-100" *ngIf="d.responsable">
+        <p class="text-[10px] font-black uppercase tracking-[0.2em] text-purple-500 mb-3">
+          Responsable del convenio
+        </p>
+        <div class="flex flex-col gap-2">
+          <div class="flex items-center gap-2 text-sm">
+            <i class="pi pi-user text-purple-400 text-xs"></i>
+            <span class="font-bold text-slate-700">{{ d.responsable }}</span>
+          </div>
+          <div class="flex items-center gap-2 text-sm" *ngIf="d.correoResponsable">
+            <i class="pi pi-envelope text-purple-400 text-xs"></i>
+            <a [href]="'mailto:' + d.correoResponsable" class="text-purple-600 hover:underline font-medium">
+              {{ d.correoResponsable }}
+            </a>
+          </div>
+          <div class="flex items-center gap-2 text-sm" *ngIf="d.telefonoResponsable">
+            <i class="pi pi-phone text-purple-400 text-xs"></i>
+            <span class="font-medium text-slate-700">{{ d.telefonoResponsable }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Documento PDF -->
+      <div *ngIf="d.urlDocumento" class="flex items-center gap-3 p-4 bg-red-50 rounded-2xl border border-red-100">
+        <i class="pi pi-file-pdf text-red-500 text-2xl"></i>
+        <div class="flex-1">
+          <p class="text-sm font-bold text-slate-700">Documento firmado</p>
+          <a [href]="d.urlDocumento" target="_blank"
+            class="text-xs text-red-600 hover:underline font-medium truncate block max-w-xs">
+            {{ d.urlDocumento }}
+          </a>
+        </div>
+        <a [href]="d.urlDocumento" target="_blank"
+          class="h-9 px-4 rounded-xl text-sm font-bold bg-red-500 text-white hover:bg-red-600 transition-all flex items-center gap-1">
+          <i class="pi pi-external-link text-xs"></i> Ver
+        </a>
+      </div>
+
+      <!-- Cupos -->
+      <div class="flex items-center justify-between p-4 bg-indigo-50 rounded-2xl border border-indigo-100">
+        <div class="flex items-center gap-2">
+          <i class="pi pi-users text-indigo-500"></i>
+          <span class="text-sm font-bold text-slate-700">Cupos disponibles</span>
+        </div>
+        <span class="text-2xl font-black text-indigo-600">{{ d.cuposDisponibles }}</span>
+      </div>
+
+    </div>
+  </ng-container>
+
+</p-dialog>
+
+<!-- Skeleton stat -->
+<ng-template #skStat>
+  <p-skeleton height="2rem" styleClass="rounded-lg w-16"></p-skeleton>
+</ng-template>

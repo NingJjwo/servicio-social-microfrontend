@@ -7,6 +7,7 @@ export interface Usuario {
     telefono: string;
     direccion: string;
     entidadEducativa?: string;
+    nombreEntidadEdu?: string;
     entidadSs?: string;
     idEntidadSs?: string;
     grado?: string;
