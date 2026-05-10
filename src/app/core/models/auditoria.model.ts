@@ -31,6 +31,7 @@ export interface AuditoriaFilterDTO {
   idUsuario?: string;
   fechaDesde?: string;  // ISO-8601 LocalDateTime
   fechaHasta?: string;  // ISO-8601 LocalDateTime
+  sort?: string;
 }
 
 /** Respuesta paginada estándar de Spring (Page<T>) */

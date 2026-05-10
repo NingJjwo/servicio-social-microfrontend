@@ -19,7 +19,7 @@ export class AuditoriaService {
    * GET /api/auditoria
    * RF-1: Listado paginado de todos los registros.
    */
-  listar(page = 0, size = 20, sort = 'fecha'): Observable<PageResponse<AuditoriaResponseDTO>> {
+  listar(page = 0, size = 20, sort = 'fecha,desc'): Observable<PageResponse<AuditoriaResponseDTO>> {
     const params = new HttpParams()
       .set('page', page)
       .set('size', size)
@@ -35,12 +35,12 @@ export class AuditoriaService {
     filtros: AuditoriaFilterDTO,
     page = 0,
     size = 20,
-    sort = 'fecha'
+    sort = 'fecha,desc'
   ): Observable<PageResponse<AuditoriaResponseDTO>> {
     let params = new HttpParams()
       .set('page', page)
       .set('size', size)
-      .set('sort', sort);
+      .set('sort', filtros.sort ?? sort);
 
     if (filtros.tipoCambio)  params = params.set('tipoCambio',  filtros.tipoCambio);
     if (filtros.idUsuario)   params = params.set('idUsuario',   filtros.idUsuario);

@@ -151,6 +151,7 @@ export class AuditoriaComponent implements OnInit {
       idUsuario:  this.idUsuarioFiltro || undefined,
       fechaDesde: this.fechaDesde?.toISOString() ?? undefined,
       fechaHasta: this.fechaHasta?.toISOString() ?? undefined,
+      sort: 'fecha,desc',
     };
   }
 
