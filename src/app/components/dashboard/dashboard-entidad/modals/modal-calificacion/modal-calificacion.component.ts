@@ -85,4 +85,22 @@ export class ModalCalificacionComponent implements OnInit {
   cancelar() {
     this.ref.close(false);
   }
+
+  abrirEvidencia(fileName: string): void {
+    if (!fileName) return;
+    this.actividadEstudianteService.getArchivo(fileName).subscribe({
+      next: (blob) => {
+        const url = window.URL.createObjectURL(blob);
+        window.open(url);
+      },
+      error: (err) => {
+        console.error('Error al abrir archivo de evidencia:', err);
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: 'No se pudo abrir el archivo de evidencia.'
+        });
+      }
+    });
+  }
 }

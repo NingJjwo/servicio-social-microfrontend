@@ -421,6 +421,24 @@ export class DashboardEstudianteComponent implements OnInit {
     });
   }
 
+  abrirEvidencia(fileName: string): void {
+    if (!fileName) return;
+    this.actividadEstudianteService.getArchivo(fileName).subscribe({
+      next: (blob) => {
+        const url = window.URL.createObjectURL(blob);
+        window.open(url);
+      },
+      error: (err) => {
+        console.error('Error al abrir archivo de evidencia:', err);
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: 'No se pudo abrir el archivo de evidencia.'
+        });
+      }
+    });
+  }
+
   abrirModalRegistro(): void {
     const postulacion = this.postulacionAceptada();
     if (!postulacion) {
@@ -507,6 +525,7 @@ export class DashboardEstudianteComponent implements OnInit {
         actividad: act.titulo,
         horas: act.valorHoras,
         estado: estado,
+        archivoEvidencia: submission?.archivoEvidencia || null,
       };
     });
   });

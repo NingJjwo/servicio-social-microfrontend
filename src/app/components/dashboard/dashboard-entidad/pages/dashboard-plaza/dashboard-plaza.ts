@@ -282,6 +282,24 @@ export class DashboardPlazaComponent implements OnInit {
     return 'warn';
   }
 
+  abrirEvidencia(fileName: string): void {
+    if (!fileName) return;
+    this.actividadEstudianteService.getArchivo(fileName).subscribe({
+      next: (blob) => {
+        const url = window.URL.createObjectURL(blob);
+        window.open(url);
+      },
+      error: (err) => {
+        console.error('Error al abrir archivo de evidencia:', err);
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: 'No se pudo abrir el archivo de evidencia.'
+        });
+      }
+    });
+  }
+
   volver() {
     this.router.navigate(['/entidad/plazas']);
   }

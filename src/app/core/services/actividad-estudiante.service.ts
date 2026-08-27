@@ -32,4 +32,8 @@ export class ActividadEstudianteService {
     calificar(id: string, CalificacionActividadEstudiante: CalificacionActividadEstudiante): Observable<ActividadEstudiante> {
         return this.http.put<ActividadEstudiante>(`${this.base}/${id}/calificar`, CalificacionActividadEstudiante);
     }
+
+    getArchivo(fileName: string): Observable<Blob> {
+        return this.http.get(`${this.base}/archivo/${fileName}`, { responseType: 'blob' });
+    }
 }
