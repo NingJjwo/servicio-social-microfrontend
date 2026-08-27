@@ -13,6 +13,10 @@ export class EntidadService {
 
   constructor(private http: HttpClient) { }
 
+  getById(id: string): Observable<Entidad> {
+    return this.http.get<Entidad>(`${this.base}/${id}`);
+  }
+
   getPendientes(): Observable<Entidad[]> {
     return this.http.get<Entidad[]>(`${this.base}/pendientes`);
   }

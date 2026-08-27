@@ -16,6 +16,7 @@ import { PrivacyService } from '../../../core/services/privacy.service';
 import { PrivacyModalComponent } from '../../modals/privacy-modal/privacy-modal.component';
 import { ModalRegistroActividadComponent } from './modal-registro-actividad/modal-registro-actividad.component';
 import { ModalEvaluacionComponent } from '@modals/modal-evaluacion/modal-evaluacion.component';
+import { ChatWidgetComponent } from '../../chat/chat-widget.component';
 import { EvaluacionService } from '@services/evaluacion.service';
 import { AnuncioService } from '@services/anuncio.service';
 import { AnuncioResponse } from '@models/anuncio.model';
@@ -82,6 +83,7 @@ export interface StatProgreso {
     DynamicDialogModule,
     PrivacyModalComponent,
     NavbarEstudianteComponent,
+    ChatWidgetComponent
   ],
   providers: [DialogService, MessageService],
   templateUrl: './dashboard-estudiante.component.html',
