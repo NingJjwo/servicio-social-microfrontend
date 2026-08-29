@@ -15,6 +15,7 @@ export class NavbarAdminComponent {
   readonly menuItems = [
     { label: 'Dashboard', icon: 'pi pi-th-large', routerLink: '/admin' },
     { label: 'Usuarios', icon: 'pi pi-users', routerLink: '/admin/usuarios' },
+    { label: 'Soporte', icon: 'pi pi-headset', routerLink: '/admin/tickets' },
     { label: 'Configuración', icon: 'pi pi-cog', routerLink: '/admin/config' }
   ];
 
