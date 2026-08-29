@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { roleGuard } from './core/guards/role.guard';
 
 export const routes: Routes = [
   {
@@ -28,6 +29,7 @@ export const routes: Routes = [
   },
   {
     path: 'estudiante',
+    canActivate: [roleGuard(['Estudiante'])],
     loadComponent: () =>
       import('./components/dashboard/dashboard-estudiante/dashboard-estudiante.component').then((m) => m.DashboardEstudianteComponent),
   },
@@ -37,7 +39,14 @@ export const routes: Routes = [
       import('./components/catalogo-entidades/catalogo-entidades.component').then((m) => m.CatalogoEntidadesComponent),
   },
   {
+    path: 'soporte',
+    canActivate: [roleGuard(['Estudiante'])],
+    loadComponent: () =>
+      import('./components/soporte/soporte.component').then((m) => m.SoporteComponent),
+  },
+  {
     path: 'coordinador',
+    canActivate: [roleGuard(['Coordinador', 'Admin'])],
     loadComponent: () =>
       import('./components/dashboard/dashboard-coordinador/dashboard-coordinador.component').then((m) => m.DashboardCoordinadorComponent),
     children: [
@@ -71,6 +80,7 @@ export const routes: Routes = [
   },
   {
     path: 'entidad',
+    canActivate: [roleGuard(['Entidad'])],
     loadComponent: () =>
       import('./components/dashboard/dashboard-entidad/dashboard-entidad.component').then((m) => m.DashboardEntidadComponent),
     children: [
@@ -87,6 +97,7 @@ export const routes: Routes = [
   },
   {
     path: 'admin',
+    canActivate: [roleGuard(['Admin'])],
     loadComponent: () =>
       import('./components/dashboard/dashboard-admin/dashboard-admin.component').then((m) => m.DashboardAdminComponent),
     children: [
@@ -94,6 +105,10 @@ export const routes: Routes = [
       {
         path: 'usuarios',
         loadComponent: () => import('./components/dashboard/dashboard-admin/pages/usuarios/gestion-usuarios.component').then(m => m.GestionUsuariosComponent)
+      },
+      {
+        path: 'tickets',
+        loadComponent: () => import('./components/dashboard/dashboard-admin/pages/tickets/gestion-tickets.component').then(m => m.GestionTicketsComponent)
       },
       {
         path: 'config',
