@@ -1,8 +1,9 @@
-import { Component, inject, input, signal, computed } from '@angular/core';
+import { Component, inject, input, signal, computed, OnInit } from '@angular/core';
 import { CommonModule, Location } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, lastValueFrom, of } from 'rxjs';
+import { catchError, timeout } from 'rxjs/operators';
 import { InputTextModule } from 'primeng/inputtext';
 import { PasswordModule } from 'primeng/password';
 import { ButtonModule } from 'primeng/button';
@@ -17,7 +18,6 @@ import { RegistrationService } from 'feature-auth';
 import { CatalogService } from '@services/catalog.service';
 import { ConnectionService } from '@shared/resilience';
 import { RegisterType, RegisterRequest, TipoIdentificacion, Entidad } from '../models/auth.model';
-import { lastValueFrom } from 'rxjs';
 import { resource } from '@angular/core';
 import { DatePickerModule } from 'primeng/datepicker';
 import { CheckboxModule } from 'primeng/checkbox';
@@ -46,7 +46,7 @@ import { TooltipModule } from 'primeng/tooltip';
   providers: [MessageService],
   templateUrl: './register-page.component.html'
 })
-export class RegisterPageComponent {
+export class RegisterPageComponent implements OnInit {
   private readonly fb = inject(FormBuilder).nonNullable;
   private readonly router = inject(Router);
   private readonly registrationService = inject(RegistrationService);
@@ -60,19 +60,28 @@ export class RegisterPageComponent {
   readonly type = input.required<RegisterType>();
 
   readonly idTypesResource = resource<TipoIdentificacion[], unknown>({
-    loader: () => lastValueFrom(this.catalogService.getTiposIdentificacion())
+    loader: () => lastValueFrom(this.catalogService.getTiposIdentificacion().pipe(
+      timeout(15000),
+      catchError(() => of([]))
+    ))
   });
 
   readonly institutionsResource = resource<Entidad[], unknown>({
-    loader: () => lastValueFrom(this.catalogService.getEntidades())
+    loader: () => lastValueFrom(this.catalogService.getEntidades().pipe(
+      timeout(15000),
+      catchError(() => of([]))
+    ))
   });
 
   readonly educationalInstitutions = computed(() => {
     return (this.institutionsResource.value() || []).filter(e => e.tipo === 'EDUCATIVA');
   });
 
-  readonly politicaActual = resource<PoliticaPrivacidad, unknown>({
-    loader: () => lastValueFrom(this.privacyService.getPoliticaActual())
+  readonly politicaActual = resource<PoliticaPrivacidad | null, unknown>({
+    loader: () => lastValueFrom(this.privacyService.getPoliticaActual().pipe(
+      timeout(15000),
+      catchError(() => of(null))
+    ))
   });
 
   readonly isMinor = computed(() => {
@@ -88,11 +97,29 @@ export class RegisterPageComponent {
     return age < 18;
   });
 
+  readonly generoOptions = [
+    { label: 'Masculino', value: 'Masculino' },
+    { label: 'Femenino', value: 'Femenino' },
+    { label: 'Otro', value: 'Otro' }
+  ];
+
   constructor() {
     this.connection.reconnected$.subscribe(() => {
       this.idTypesResource.reload();
       this.institutionsResource.reload();
     });
+  }
+
+  ngOnInit() {
+    const type = this.type();
+    if (type !== 'estudiante' && type !== 'entidad' && type !== 'colegio') {
+      this.router.navigate(['/']);
+      return;
+    }
+    if (type === 'estudiante') {
+      this.registerForm.get('genero')?.setValidators([Validators.required]);
+      this.registerForm.get('genero')?.updateValueAndValidity();
+    }
   }
 
   readonly registerForm = this.fb.group({
@@ -104,6 +131,7 @@ export class RegisterPageComponent {
     direccion: ['', [Validators.required]],
     correo: ['', [Validators.required, Validators.email]],
     clave: ['', [Validators.required, Validators.minLength(6)]],
+    genero: [''],
     idEntidadEducativa: [''],
     fechaNacimiento: ['', [Validators.required]],
     aceptaTerminos: [false, [Validators.requiredTrue]],
@@ -133,7 +161,7 @@ export class RegisterPageComponent {
         detail: 'Usuario registrado correctamente. Redirigiendo...'
       });
 
-      setTimeout(() => this.router.navigate(['/login']), 2000);
+      setTimeout(() => this.router.navigate(['/']), 2000);;
     } catch (err: any) {
       this.loading.set(false);
       const detail = err.error?.message || 'Error al conectar con el servidor. Verifica que el backend esté arriba.';
