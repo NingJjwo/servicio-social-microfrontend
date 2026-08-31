@@ -88,12 +88,18 @@
     </div>
 
     <footer class="mt-10 text-center">
-      <p class="text-white/60 text-base font-light tracking-wide">
-        ¿Eres nuevo?
-        <a [routerLink]="registerUrl()" class="text-white font-medium hover:underline transition-all duration-300 ml-1">
-          Regístrate como {{ roleContext() }}
-        </a>
-      </p>
+      @if (registerUrl(); as registerPath) {
+        <p class="text-white/60 text-base font-light tracking-wide">
+          ¿Eres nuevo?
+          <a [routerLink]="registerPath" class="text-white font-medium hover:underline transition-all duration-300 ml-1">
+            Regístrate como {{ roleContext() }}
+          </a>
+        </p>
+      } @else {
+        <p class="text-white/60 text-base font-light tracking-wide">
+          El acceso de administradores es gestionado por el sistema.
+        </p>
+      }
     </footer>
 
   </div>
