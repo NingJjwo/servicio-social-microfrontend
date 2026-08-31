@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { roleGuard } from './core/guards/role.guard';
+import { roleGuard } from '@guards/role.guard';
 
 export const routes: Routes = [
   {
