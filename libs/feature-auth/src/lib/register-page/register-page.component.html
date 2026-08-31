@@ -74,6 +74,15 @@
             class="!bg-white/10 !border !border-white/25 !rounded-full !text-white !px-6 !h-12 hover:!bg-white/20 focus:!bg-white/20 transition-all outline-none w-full shadow-none" />
         </div>
 
+        @if (type() === 'estudiante') {
+        <div class="flex flex-col gap-2 animate-fade-in">
+          <label for="genero" class="text-white/80 text-sm font-medium pl-1">Género</label>
+          <p-select id="genero" [options]="generoOptions" formControlName="genero" optionLabel="label"
+            optionValue="value" appendTo="body" placeholder="Seleccione" [class]="'w-full block'"
+            [styleClass]="'!bg-white/10 !border !border-white/25 !rounded-full !text-white !h-12 !flex !items-center !px-4 hover:!bg-white/20 focus:!bg-white/20 transition-all dropdown-glass shadow-none'"></p-select>
+        </div>
+        }
+
         <div class="col-span-full flex flex-col gap-2">
           <label for="correo" class="text-white/80 text-sm font-medium pl-1">Correo Electrónico</label>
           <input pInputText id="correo" formControlName="correo" type="email"

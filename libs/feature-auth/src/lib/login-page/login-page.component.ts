@@ -48,6 +48,7 @@ export class LoginPageComponent {
 
   protected readonly registerUrl = computed(() => {
     const role = this.roleContext();
+    if (role === 'admin') return null;
     const target = role === 'coordinador' ? 'colegio' : role;
     return `/register/${target}`;
   });
@@ -61,8 +62,19 @@ export class LoginPageComponent {
       await firstValueFrom(this.authService.login(this.email(), this.password()));
 
       this.loading.set(false);
-      const targetRole = this.roleContext() || 'estudiante';
-      const path = targetRole === 'coordinador' ? '/coordinador/inicio' : `/${targetRole}`;
+      const roles = this.authService.getUserRoles();
+      const path = roles.includes('Admin')
+        ? '/admin'
+        : roles.includes('Coordinador')
+          ? '/coordinador/inicio'
+          : roles.includes('Entidad')
+            ? '/entidad'
+            : roles.includes('Estudiante')
+              ? '/estudiante'
+              : this.roleContext() === 'coordinador'
+                ? '/coordinador/inicio'
+                : `/${this.roleContext() || 'estudiante'}`;
+
       this.router.navigateByUrl(path);
     } catch (err: any) {
       this.loading.set(false);
