@@ -37,3 +37,60 @@ body {
   margin: 0;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
 }
+
+.soporte-shell {
+  .p-select {
+    border-radius: 0.75rem !important;
+
+    .p-select-label {
+      font-weight: 500;
+      font-size: 0.875rem;
+      color: #334155;
+    }
+  }
+
+  .p-datatable {
+    .p-datatable-header-cell {
+      border: none !important;
+      background: transparent !important;
+    }
+    .p-datatable-tbody > tr {
+      border-bottom: 1px solid #f8fafc !important;
+      transition: background 150ms ease;
+    }
+    .p-paginator {
+      background: transparent !important;
+      border: none !important;
+      padding: 0.75rem 0 0 !important;
+    }
+  }
+
+  .p-dialog {
+    border-radius: 1rem !important;
+    box-shadow: 0 25px 60px -12px rgba(0, 0, 0, 0.15) !important;
+
+    .p-dialog-header {
+      padding: 1.75rem 1.75rem 0.75rem;
+      border-bottom: 1px solid #f1f5f9;
+      .p-dialog-title {
+        font-weight: 900;
+        font-size: 1.25rem;
+        color: #1e293b;
+      }
+    }
+    .p-dialog-content {
+      padding: 0 1.75rem 1rem;
+    }
+    .p-dialog-footer {
+      padding: 0 1.75rem 1.75rem;
+      border: none;
+    }
+  }
+
+  .p-tag {
+    border-radius: 0.5rem !important;
+    font-weight: 800 !important;
+    font-size: 0.65rem !important;
+    letter-spacing: 0.03em;
+  }
+}

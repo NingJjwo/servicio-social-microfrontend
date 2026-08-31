@@ -13,10 +13,11 @@ export class NavbarAdminComponent {
   private readonly authService = inject(AuthService);
 
   readonly menuItems = [
-    { label: 'Dashboard',    icon: 'pi pi-th-large',  routerLink: '/admin' },
-    { label: 'Usuarios',     icon: 'pi pi-users',     routerLink: '/admin/usuarios' },
-    { label: 'Auditoría',    icon: 'pi pi-history',   routerLink: '/admin/auditoria' },
-    { label: 'Configuración', icon: 'pi pi-cog',      routerLink: '/admin/config' }
+    { label: 'Dashboard', icon: 'pi pi-th-large', routerLink: '/admin' },
+    { label: 'Usuarios', icon: 'pi pi-users', routerLink: '/admin/usuarios' },
+    { label: 'Auditoría', icon: 'pi pi-history', routerLink: '/admin/auditoria' },
+    { label: 'Soporte', icon: 'pi pi-headset', routerLink: '/admin/tickets' },
+    { label: 'Configuración', icon: 'pi pi-cog', routerLink: '/admin/config' }
   ];
 
   get userName() {
