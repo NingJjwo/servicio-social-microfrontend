@@ -7,7 +7,7 @@ import { RegistrationService, RegisterFormComponent, TipoIdentificacion, Registe
 import { CatalogService } from '@services/catalog.service';
 import { UsuarioService } from '@services/usuario.service';
 import { firstValueFrom, lastValueFrom, of } from 'rxjs';
-import { catchError } from 'rxjs/operators';
+import { catchError, timeout } from 'rxjs/operators';
 import { GradoService } from '@services/grado.service';
 import { resource } from '@angular/core';
 
@@ -31,12 +31,14 @@ export class ModalRegistroEstudianteComponent {
 
   readonly idTypesResource = resource<TipoIdentificacion[], unknown>({
     loader: () => lastValueFrom(this.catalogService.getTiposIdentificacion().pipe(
+      timeout(15000),
       catchError(() => of([]))
     ))
   });
 
   readonly gradosResource = resource<any[], unknown>({
     loader: () => lastValueFrom(this.gradoService.getGrados().pipe(
+      timeout(15000),
       catchError(() => of([]))
     ))
   });
