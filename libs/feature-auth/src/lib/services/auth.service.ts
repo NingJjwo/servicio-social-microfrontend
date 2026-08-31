@@ -4,7 +4,7 @@ import { environment } from '@env/environment';
 import { Router } from '@angular/router';
 import { jwtDecode } from 'jwt-decode';
 import { KeycloakTokenResponse, JwtPayload } from '../models/auth.model';
-import { tap, catchError, map } from 'rxjs/operators';
+import { tap, catchError, map, finalize } from 'rxjs/operators';
 import { throwError, Observable } from 'rxjs';
 
 @Injectable({
@@ -14,6 +14,7 @@ export class AuthService {
   private readonly http = inject(HttpClient);
   private readonly router = inject(Router);
   private readonly TOKEN_KEY = 'auth_token';
+  private readonly REFRESH_TOKEN_KEY = 'refresh_token';
 
   private readonly keycloak = environment.keycloak.issuerUrl;
 
@@ -21,6 +22,7 @@ export class AuthService {
   readonly currentUser = this._currentUser.asReadonly();
 
   private clockOffset = 0;
+  private refreshInProgress: Observable<string> | null = null;
 
   constructor() {
     this.loadToken();
@@ -41,12 +43,52 @@ export class AuthService {
 
     return this.http.post<KeycloakTokenResponse>(url, body.toString(), { headers }).pipe(
       tap(res => {
-        this.storeToken(res.access_token);
+        this.storeTokens(res.access_token, res.refresh_token);
       }),
       catchError(err => {
         return throwError(() => err);
       })
     );
+  }
+
+  refreshAccessToken(): Observable<string> {
+    if (this.refreshInProgress) {
+      return this.refreshInProgress;
+    }
+
+    const refreshToken = this.getRefreshToken();
+    if (!refreshToken) {
+      return throwError(() => new Error('No refresh token disponible'));
+    }
+
+    const url = `${this.keycloak}/protocol/openid-connect/token`;
+
+    const body = new HttpParams()
+      .set('client_id', environment.keycloak.clientId)
+      .set('grant_type', 'refresh_token')
+      .set('refresh_token', refreshToken);
+
+    const headers = new HttpHeaders({
+      'Content-Type': 'application/x-www-form-urlencoded'
+    });
+
+    this.refreshInProgress = this.http.post<KeycloakTokenResponse>(url, body.toString(), { headers }).pipe(
+      tap(res => {
+        this.storeTokens(res.access_token, res.refresh_token);
+      }),
+      map(res => res.access_token),
+      catchError(err => {
+        if (err.status === 400 || err.status === 401) {
+          this.clearTokens();
+        }
+        return throwError(() => err);
+      }),
+      finalize(() => {
+        this.refreshInProgress = null;
+      })
+    );
+
+    return this.refreshInProgress;
   }
 
   forgotPassword(correo: string): Observable<{ message: string }> {
@@ -66,10 +108,9 @@ export class AuthService {
   }
 
   logout(): void {
-    localStorage.removeItem(this.TOKEN_KEY);
+    this.clearTokens();
     localStorage.removeItem('ss_last_activity');
     localStorage.removeItem('ss_force_logout');
-    this._currentUser.set(null);
 
     const logoutUrl = `${this.keycloak}/protocol/openid-connect/logout`;
     const clientId = environment.keycloak.clientId;
@@ -86,6 +127,16 @@ export class AuthService {
     return localStorage.getItem(this.TOKEN_KEY);
   }
 
+  getRefreshToken(): string | null {
+    return localStorage.getItem(this.REFRESH_TOKEN_KEY);
+  }
+
+  clearTokens(): void {
+    localStorage.removeItem(this.TOKEN_KEY);
+    localStorage.removeItem(this.REFRESH_TOKEN_KEY);
+    this._currentUser.set(null);
+  }
+
   getAuthenticatedImage(url: string): Observable<string> {
     return this.http.get(url, { responseType: 'blob' }).pipe(
       map(blob => URL.createObjectURL(blob))
@@ -99,7 +150,9 @@ export class AuthService {
     const payload = this.currentUser();
     if (payload && payload.exp) {
       const serverNowSecs = Math.floor(Date.now() / 1000) + this.clockOffset;
-      return payload.exp > serverNowSecs;
+      if (payload.exp <= serverNowSecs) {
+        return !!this.getRefreshToken();
+      }
     }
     return true;
   }
@@ -109,8 +162,9 @@ export class AuthService {
     return payload?.realm_access?.roles || [];
   }
 
-  private storeToken(token: string): void {
+  private storeTokens(token: string, refreshToken: string): void {
     localStorage.setItem(this.TOKEN_KEY, token);
+    localStorage.setItem(this.REFRESH_TOKEN_KEY, refreshToken);
     const payload = this.decodeToken(token);
 
     if (payload && payload.iat) {
@@ -126,6 +180,10 @@ export class AuthService {
       const payload = this.decodeToken(token);
       if (payload && payload.iat) {
         this.clockOffset = payload.iat - Math.floor(Date.now() / 1000);
+      }
+      if (payload && payload.exp && payload.exp <= this.getServerTimeSecs() && !this.getRefreshToken()) {
+        this.clearTokens();
+        return;
       }
       this._currentUser.set(payload);
     }
