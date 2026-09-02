@@ -68,7 +68,6 @@ export class ConnectionService {
       const newStatus: ConnectionStatus = isUp ? 'ONLINE' : 'OFFLINE';
 
       if (newStatus !== previousStatus) {
-        console.log(`[ConnectionService] Status: ${previousStatus} -> ${newStatus}`);
         if (previousStatus !== 'ONLINE' && newStatus === 'ONLINE') {
           this.reconnectedSubject.next();
         }

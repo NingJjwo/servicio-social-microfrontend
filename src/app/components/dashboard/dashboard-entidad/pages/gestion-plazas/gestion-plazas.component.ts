@@ -42,49 +42,38 @@ export class GestionPlazasComponent implements OnInit {
 
   cargarDatos() {
     const tokenPayload = this.authService.currentUser();
-    console.log('🔑 Token Payload completo:', tokenPayload);
-
     let ssId = (tokenPayload as any)?.['ss-id'];
     if (Array.isArray(ssId)) ssId = ssId[0];
 
-    
+
     let tokenEntidadId = (tokenPayload as any)?.['ss-id-ent-edu'] || (tokenPayload as any)?.['id_ent_ss'];
     if (Array.isArray(tokenEntidadId)) tokenEntidadId = tokenEntidadId[0];
 
     let correo = (tokenPayload as any)?.['email'] || (tokenPayload as any)?.['preferred_username'];
 
-    console.log('📌 ssId extraído:', ssId);
-    console.log('📌 tokenEntidadId extraído:', tokenEntidadId);
-    console.log('📌 correo extraído:', correo);
-
     if (tokenEntidadId) {
       this.entidadId = tokenEntidadId;
-      console.log('✅ Usando entidadId del token:', this.entidadId);
       this.cargarOfertas(this.entidadId!);
     } else if (ssId) {
       this.usuarioService.getUsuario(ssId).subscribe({
         next: (usr) => this.procesarUsuario(usr),
-        error: (err) => console.error('❌ Error al llamar a getUsuario:', err)
+        error: (err) => console.error('Error al llamar a getUsuario:', err)
       });
     } else if (correo) {
-      console.log('⚠️ Token no tiene UUIDs, buscando por correo:', correo);
       this.usuarioService.getUsuarioByCorreo(correo).subscribe({
         next: (usr) => this.procesarUsuario(usr),
-        error: (err) => console.error('❌ Error al llamar a getUsuarioByCorreo:', err)
+        error: (err) => console.error('Error al llamar a getUsuarioByCorreo:', err)
       });
     } else {
-       this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Sesión inválida (sin correo ni UUID).' });
+      this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Sesión inválida (sin correo ni UUID).' });
     }
   }
 
   private procesarUsuario(usr: any) {
-    console.log('👤 Respuesta del API:', usr);
     if (usr.idEntidadSs) {
       this.entidadId = usr.idEntidadSs;
-      console.log('✅ Usando entidadId del API:', this.entidadId);
       this.cargarOfertas(this.entidadId!);
     } else {
-      console.warn('❌ El usuario del API no tiene idEntidadSs');
       this.messageService.add({ severity: 'error', summary: 'Error', detail: 'El usuario no está asociado a una entidad receptora.' });
     }
   }
@@ -158,11 +147,11 @@ export class GestionPlazasComponent implements OnInit {
     });
   }
 
-  readonly unreadUrgentAnuncio = computed(() => 
+  readonly unreadUrgentAnuncio = computed(() =>
     this.anuncios().find((a: AnuncioResponse) => a.urgente && !a.leido)
   );
 
-  readonly anunciosPendientes = computed(() => 
+  readonly anunciosPendientes = computed(() =>
     this.anuncios().filter((a: AnuncioResponse) => !a.leido).length
   );
 }

@@ -93,7 +93,6 @@ export class ChatWidgetComponent implements OnInit, OnDestroy {
     const rawId = payload?.['ss-id'];
     this.currentUserId = Array.isArray(rawId) ? rawId[0] : rawId || '';
     this.currentUserRoles = this.authService.getUserRoles();
-    console.log('[ChatWidget] userId:', this.currentUserId, 'roles:', this.currentUserRoles);
   }
 
   loadSalas() {
@@ -277,7 +276,7 @@ export class ChatWidgetComponent implements OnInit, OnDestroy {
                     // Push a placeholder first so we track it
                     const placeholder = { id: p.idEstudiante, name: 'Cargando...', type: 'ESTUDIANTE', entidadId: entidadSsId };
                     allContacts.push(placeholder);
-                    
+
                     // Create query to get actual student name
                     const query = this.usuarioService.getUsuario(p.idEstudiante).pipe(
                       map((studentUser: any) => {
@@ -293,7 +292,7 @@ export class ChatWidgetComponent implements OnInit, OnDestroy {
                   }
                 });
               },
-              error: () => {},
+              error: () => { },
               complete: () => {
                 processedOffers++;
                 if (processedOffers === ofertas.length) {
@@ -347,7 +346,6 @@ export class ChatWidgetComponent implements OnInit, OnDestroy {
     const estudianteId: string = contact.estudianteId || contact.id;
     const entidadId: string = contact.entidadId || contact.id;
 
-    console.log('[ChatWidget] Crear sala:', { estudianteId, entidadId });
     this.chatService.crearSala(estudianteId, entidadId).subscribe({
       next: (sala) => {
         this.showNewRoomModal.set(false);
