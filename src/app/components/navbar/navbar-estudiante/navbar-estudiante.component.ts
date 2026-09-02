@@ -9,11 +9,21 @@ import { Usuario } from '@models/usuario.model';
 import { IconFieldModule } from 'primeng/iconfield';
 import { InputIconModule } from 'primeng/inputicon';
 import { InputTextModule } from 'primeng/inputtext';
+import { NotificationCenterComponent } from '../../notification-center/notification-center.component';
 
 @Component({
   selector: 'app-navbar-estudiante',
   standalone: true,
-  imports: [CommonModule, RouterLink, RippleModule, TooltipModule, IconFieldModule, InputIconModule, InputTextModule],
+  imports: [
+    CommonModule,
+    RouterLink,
+    RippleModule,
+    TooltipModule,
+    IconFieldModule,
+    InputIconModule,
+    InputTextModule,
+    NotificationCenterComponent
+  ],
   templateUrl: './navbar-estudiante.component.html',
   styleUrl: './navbar-estudiante.component.scss'
 })

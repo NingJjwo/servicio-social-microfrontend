@@ -4,6 +4,7 @@ import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { RippleModule } from 'primeng/ripple';
 import { TooltipModule } from 'primeng/tooltip';
 import { AuthService } from 'feature-auth';
+import { NotificationCenterComponent } from '../../notification-center/notification-center.component';
 
 interface NavItem {
   label: string;
@@ -15,7 +16,14 @@ interface NavItem {
 @Component({
   selector: 'app-navbar-entidad',
   standalone: true,
-  imports: [CommonModule, RouterLink, RouterLinkActive, RippleModule, TooltipModule],
+  imports: [
+    CommonModule,
+    RouterLink,
+    RouterLinkActive,
+    RippleModule,
+    TooltipModule,
+    NotificationCenterComponent
+  ],
   templateUrl: './navbar-entidad.component.html'
 })
 export class NavbarEntidadComponent {

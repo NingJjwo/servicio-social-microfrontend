@@ -121,10 +121,55 @@ export class WebsocketService {
     this.subscriptions.set(salaId, subscription);
   }
 
+  private notificationSubjects = new Map<string, Subject<any>>();
+
+  subscribeTopic(topic: string): Observable<any> {
+    if (!this.notificationSubjects.has(topic)) {
+      this.notificationSubjects.set(topic, new Subject<any>());
+    }
+
+    if (this.connected() && !this.subscriptions.has(topic)) {
+      this.doSubscribeTopic(topic);
+    }
+
+    return this.notificationSubjects.get(topic)!.asObservable();
+  }
+
+  unsubscribeTopic(topic: string): void {
+    const sub = this.subscriptions.get(topic);
+    if (sub) {
+      sub.unsubscribe();
+      this.subscriptions.delete(topic);
+    }
+  }
+
+  private doSubscribeTopic(topic: string): void {
+    if (!this.stompClient || !this.stompClient.active) return;
+
+    const subscription = this.stompClient.subscribe(topic, (message: IMessage) => {
+      if (message.body) {
+        try {
+          const parsed = JSON.parse(message.body);
+          const subject = this.notificationSubjects.get(topic);
+          if (subject) {
+            subject.next(parsed);
+          }
+        } catch (e) {
+          console.error('[STOMP] Error parsing message from topic ' + topic, e);
+        }
+      }
+    });
+
+    this.subscriptions.set(topic, subscription);
+  }
+
   private resubscribeAll(): void {
     this.subscriptions.clear();
     for (const salaId of this.messageSubjects.keys()) {
       this.doSubscribe(salaId);
+    }
+    for (const topic of this.notificationSubjects.keys()) {
+      this.doSubscribeTopic(topic);
     }
   }
 }
