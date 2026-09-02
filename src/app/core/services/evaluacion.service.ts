@@ -10,14 +10,14 @@ import {
 } from '@models/evaluacion.model';
 
 /**
- * HUSSO-10: Servicio Angular para la retroalimentación cruzada entre actores.
+ * Servicio Angular para la retroalimentación cruzada entre actores.
  */
 @Injectable({ providedIn: 'root' })
 export class EvaluacionService {
   private readonly http    = inject(HttpClient);
   private readonly apiUrl  = `${environment.apiUrl}/evaluacion`;
 
-  /** CI-2: Estudiante envía evaluación sobre la entidad */
+  /** Estudiante envía evaluación sobre la entidad */
   evaluarComoEstudiante(
     postulacionId: string,
     dto: EvaluacionEstudianteRequest
@@ -28,7 +28,7 @@ export class EvaluacionService {
     );
   }
 
-  /** CI-3: Entidad envía evaluación sobre el estudiante */
+  /** Entidad envía evaluación sobre el estudiante */
   evaluarComoEntidad(
     postulacionId: string,
     dto: EvaluacionEntidadRequest
@@ -44,7 +44,7 @@ export class EvaluacionService {
     return this.http.get<{ data: EvaluacionResumen[] }>(`${this.apiUrl}/${postulacionId}`);
   }
 
-  /** CI-5: Reporte anónimo de promedios (solo coordinador) */
+  /** Reporte anónimo de promedios (solo coordinador) */
   getReporteAnonimo(): Observable<{ data: ReporteAnonimo }> {
     return this.http.get<{ data: ReporteAnonimo }>(`${this.apiUrl}/reporte-anonimo`);
   }

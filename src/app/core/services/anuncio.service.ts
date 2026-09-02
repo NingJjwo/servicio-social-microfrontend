@@ -11,13 +11,13 @@ export class AnuncioService {
 
     getAnuncios(): Observable<AnuncioResponse[]> {
         return this.http.get<AnuncioResponse[]>(this.apiUrl).pipe(
-            tap(resp => console.log('[HUSSO-19] Anuncios Estudiante:', resp))
+            tap(resp => console.log('[Anuncios] Anuncios Estudiante:', resp))
         );
     }
 
     getAnunciosAdmin(): Observable<AnuncioResponse[]> {
         return this.http.get<AnuncioResponse[]>(`${this.apiUrl}/admin`).pipe(
-            tap(resp => console.log('[HUSSO-19] Anuncios Admin:', resp))
+            tap(resp => console.log('[Anuncios] Anuncios Admin:', resp))
         );
     }
 
