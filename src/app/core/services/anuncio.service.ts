@@ -10,15 +10,11 @@ export class AnuncioService {
     private readonly apiUrl = `${environment.apiUrl}/anuncios`;
 
     getAnuncios(): Observable<AnuncioResponse[]> {
-        return this.http.get<AnuncioResponse[]>(this.apiUrl).pipe(
-            tap(resp => console.log('[Anuncios] Anuncios Estudiante:', resp))
-        );
+        return this.http.get<AnuncioResponse[]>(this.apiUrl);
     }
 
     getAnunciosAdmin(): Observable<AnuncioResponse[]> {
-        return this.http.get<AnuncioResponse[]>(`${this.apiUrl}/admin`).pipe(
-            tap(resp => console.log('[Anuncios] Anuncios Admin:', resp))
-        );
+        return this.http.get<AnuncioResponse[]>(`${this.apiUrl}/admin`);
     }
 
     crearAnuncio(request: AnuncioRequest): Observable<AnuncioResponse> {

@@ -12,7 +12,7 @@ export class WebsocketService {
   private authService = inject(AuthService);
   private stompClient: Client | null = null;
   private readonly wsUrl = environment.wsUrl;
-  
+
   // Mapping of salaId to their respective message streams
   private messageSubjects = new Map<string, Subject<MensajeChat>>();
   private subscriptions = new Map<string, StompSubscription>();
@@ -26,7 +26,7 @@ export class WebsocketService {
     // We construct the url. If wsUrl is absolute it remains absolute, if relative it gets prepended with current host
     let brokerUrl = this.wsUrl;
     if (this.wsUrl.startsWith('/')) {
-        brokerUrl = `${protocol}//${host}${this.wsUrl}`;
+      brokerUrl = `${protocol}//${host}${this.wsUrl}`;
     }
 
     this.stompClient = new Client({
@@ -35,28 +35,21 @@ export class WebsocketService {
       heartbeatIncoming: 4000,
       heartbeatOutgoing: 4000,
       debug: (str) => {
-        // console.log('[STOMP] ' + str);
       }
     });
 
     this.stompClient.onConnect = (frame) => {
-      console.log('✅ Conectado a STOMP WebSocket');
       this.connected.set(true);
-      // Resubscribe to all active rooms on reconnect
       this.resubscribeAll();
     };
 
     this.stompClient.onStompError = (frame) => {
-      console.error('❌ STOMP error: ' + frame.headers['message']);
-      console.error('Additional details: ' + frame.body);
     };
 
     this.stompClient.onWebSocketError = (event) => {
-      console.error('❌ WebSocket error', event);
     };
 
     this.stompClient.onWebSocketClose = () => {
-      console.log('🔌 WebSocket disconnected');
       this.connected.set(false);
     };
   }
@@ -113,7 +106,6 @@ export class WebsocketService {
             subject.next(parsedMessage);
           }
         } catch (e) {
-          console.error('Error parsing STOMP message', e);
         }
       }
     });
@@ -155,7 +147,6 @@ export class WebsocketService {
             subject.next(parsed);
           }
         } catch (e) {
-          console.error('[STOMP] Error parsing message from topic ' + topic, e);
         }
       }
     });
