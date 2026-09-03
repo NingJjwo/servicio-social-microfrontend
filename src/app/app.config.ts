@@ -8,7 +8,6 @@ import { AppTheme } from 'shared-ui';
 import { routes } from './app.routes';
 import { authInterceptor } from 'feature-auth';
 import { responseInterceptor } from './core/interceptors/response.interceptor';
-import { ConfirmationService, MessageService } from 'primeng/api';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -16,7 +15,6 @@ export const appConfig: ApplicationConfig = {
     provideRouter(routes, withComponentInputBinding()),
     provideHttpClient(withInterceptors([authInterceptor, responseInterceptor])),
     provideAnimationsAsync(),
-    ConfirmationService, MessageService,
     providePrimeNG({
       theme: {
         preset: AppTheme,

@@ -22,7 +22,6 @@ import { AuthService } from 'feature-auth';
   imports: [
     CommonModule,
     ReactiveFormsModule,
-    RouterLink,
     InputTextModule,
     TextareaModule,
     ButtonModule,
