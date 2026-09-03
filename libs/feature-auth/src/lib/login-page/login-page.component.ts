@@ -11,6 +11,14 @@ import { firstValueFrom } from 'rxjs';
 import { AuthService } from '../services/auth.service';
 import { MessageService } from 'primeng/api';
 import { ToastModule } from 'primeng/toast';
+import {
+  homeForRole,
+  firstHeldRole,
+  slugForRole,
+  holdsContextRole,
+  contextRoleOf,
+} from '../role-home';
+import type { RoleName } from '../role-home';
 
 @Component({
   selector: 'app-login-page',
@@ -33,6 +41,7 @@ export class LoginPageComponent {
   private readonly router = inject(Router);
   private readonly authService = inject(AuthService);
   private readonly location = inject(Location);
+  private readonly messageService = inject(MessageService);
 
   protected readonly loading = signal(false);
   protected readonly email = signal('');
@@ -63,24 +72,46 @@ export class LoginPageComponent {
 
       this.loading.set(false);
       const roles = this.authService.getUserRoles();
-      const path = roles.includes('Admin')
-        ? '/admin'
-        : roles.includes('Coordinador')
-          ? '/coordinador/inicio'
-          : roles.includes('Entidad')
-            ? '/entidad'
-            : roles.includes('Estudiante')
-              ? '/estudiante'
-              : this.roleContext() === 'coordinador'
-                ? '/coordinador/inicio'
-                : `/${this.roleContext() || 'estudiante'}`;
 
+      if (!this.matchesContextRoles(roles)) {
+        this.errorMessage.set(this.resolveRoleMismatchError());
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Acceso denegado',
+          detail: 'No tienes el rol necesario para acceder desde este acceso.'
+        });
+        const heldRole = firstHeldRole(roles);
+        const slug = heldRole ? slugForRole(heldRole) : 'estudiante';
+        this.router.navigate(['/login'], { queryParams: { role: slug } });
+        return;
+      }
+
+      const path = this.resolveHomePath(roles);
       this.router.navigateByUrl(path);
     } catch (err: any) {
       this.loading.set(false);
-      this.errorMessage.set('Credenciales incorrectas o error en autenticación.');
+      this.errorMessage.set(this.resolveLoginError(err));
       console.error('Login error', err);
     }
+  }
+
+  private resolveHomePath(roles: string[]): string {
+    const path: RoleName = contextRoleOf(this.roleContext()) ?? 'Estudiante';
+    return homeForRole(path);
+  }
+
+  private matchesContextRoles(roles: string[]): boolean {
+    return holdsContextRole(roles, this.roleContext());
+  }
+
+  private resolveRoleMismatchError(): string {
+    return 'Este usuario no tiene el rol de este acceso. Accede desde tu rol correcto.';
+  }
+
+  private resolveLoginError(err: any): string {
+    return err?.status === 401
+      ? 'Credenciales incorrectas.'
+      : err?.error?.mensaje || err?.error?.message || 'Error al iniciar sesión. Inténtalo de nuevo.';
   }
 
   goBack() {
