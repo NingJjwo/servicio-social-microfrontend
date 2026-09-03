@@ -13,8 +13,12 @@ export class EntidadService {
 
   constructor(private http: HttpClient) { }
 
-  getPendientes(): Observable<GenericListData<Entidad>> {
-    return this.http.get<GenericListData<Entidad>>(`${this.base}/pendientes`);
+  getById(id: string): Observable<Entidad> {
+    return this.http.get<Entidad>(`${this.base}/${id}`);
+  }
+
+  getPendientes(): Observable<Entidad[]> {
+    return this.http.get<Entidad[]>(`${this.base}/pendientes`);
   }
 
   aprobar(id: string): Observable<Entidad> {
@@ -33,7 +37,15 @@ export class EntidadService {
     return this.http.post<Entidad>(`${this.base}/${id}/reactivar`, {});
   }
 
-  getAll(): Observable<GenericListData<Entidad>> {
-    return this.http.get<GenericListData<Entidad>>(this.base);
+  getAll(): Observable<Entidad[]> {
+    return this.http.get<Entidad[]>(this.base);
+  }
+
+  getByTipo(tipo: string): Observable<Entidad[]> {
+    return this.http.get<Entidad[]>(`${this.base}/tipo/${tipo}`);
+  }
+
+  getByTipoNot(tipo: string): Observable<Entidad[]> {
+    return this.http.get<Entidad[]>(`${this.base}/no-tipo/${tipo}`);
   }
 }

@@ -11,6 +11,9 @@ import { OfertaEntidad } from '@models/oferta-entidad.model';
 import { AuthService } from 'feature-auth';
 import { UsuarioService } from '@services/usuario.service';
 import { ModalPlazaComponent } from '../../../../modals/modal-plaza/modal-plaza.component';
+import { AnuncioService } from '@services/anuncio.service';
+import { AnuncioResponse } from '@models/anuncio.model';
+import { computed } from '@angular/core';
 
 @Component({
   selector: 'app-gestion-plazas',
@@ -26,59 +29,51 @@ export class GestionPlazasComponent implements OnInit {
   private readonly dialogService = inject(DialogService);
   private readonly messageService = inject(MessageService);
   private readonly router = inject(Router);
+  private readonly anuncioService = inject(AnuncioService);
 
   readonly ofertas = signal<OfertaEntidad[]>([]);
+  readonly anuncios = signal<AnuncioResponse[]>([]);
   private entidadId: string | null = null;
 
   ngOnInit() {
     this.cargarDatos();
+    this.cargarAnuncios();
   }
 
   cargarDatos() {
     const tokenPayload = this.authService.currentUser();
-    console.log('🔑 Token Payload completo:', tokenPayload);
-
     let ssId = (tokenPayload as any)?.['ss-id'];
     if (Array.isArray(ssId)) ssId = ssId[0];
 
-    
+
     let tokenEntidadId = (tokenPayload as any)?.['ss-id-ent-edu'] || (tokenPayload as any)?.['id_ent_ss'];
     if (Array.isArray(tokenEntidadId)) tokenEntidadId = tokenEntidadId[0];
 
     let correo = (tokenPayload as any)?.['email'] || (tokenPayload as any)?.['preferred_username'];
 
-    console.log('📌 ssId extraído:', ssId);
-    console.log('📌 tokenEntidadId extraído:', tokenEntidadId);
-    console.log('📌 correo extraído:', correo);
-
     if (tokenEntidadId) {
       this.entidadId = tokenEntidadId;
-      console.log('✅ Usando entidadId del token:', this.entidadId);
       this.cargarOfertas(this.entidadId!);
     } else if (ssId) {
       this.usuarioService.getUsuario(ssId).subscribe({
         next: (usr) => this.procesarUsuario(usr),
-        error: (err) => console.error('❌ Error al llamar a getUsuario:', err)
+        error: (err) => console.error('Error al llamar a getUsuario:', err)
       });
     } else if (correo) {
-      console.log('⚠️ Token no tiene UUIDs, buscando por correo:', correo);
       this.usuarioService.getUsuarioByCorreo(correo).subscribe({
         next: (usr) => this.procesarUsuario(usr),
-        error: (err) => console.error('❌ Error al llamar a getUsuarioByCorreo:', err)
+        error: (err) => console.error('Error al llamar a getUsuarioByCorreo:', err)
       });
     } else {
-       this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Sesión inválida (sin correo ni UUID).' });
+      this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Sesión inválida (sin correo ni UUID).' });
     }
   }
 
   private procesarUsuario(usr: any) {
-    console.log('👤 Respuesta del API:', usr);
     if (usr.idEntidadSs) {
       this.entidadId = usr.idEntidadSs;
-      console.log('✅ Usando entidadId del API:', this.entidadId);
       this.cargarOfertas(this.entidadId!);
     } else {
-      console.warn('❌ El usuario del API no tiene idEntidadSs');
       this.messageService.add({ severity: 'error', summary: 'Error', detail: 'El usuario no está asociado a una entidad receptora.' });
     }
   }
@@ -135,4 +130,28 @@ export class GestionPlazasComponent implements OnInit {
   irAPlaza(ofertaId: string) {
     this.router.navigate(['/entidad/plazas', ofertaId]);
   }
+
+  private cargarAnuncios(): void {
+    this.anuncioService.getAnuncios().subscribe({
+      next: (resp: AnuncioResponse[]) => this.anuncios.set(resp),
+      error: (err: any) => console.error('Error fetching anuncios:', err)
+    });
+  }
+
+  marcarAnuncioLeido(anuncio: AnuncioResponse): void {
+    if (anuncio.leido) return;
+    this.anuncioService.marcarComoLeido(anuncio.id).subscribe({
+      next: () => {
+        this.anuncios.update((list: AnuncioResponse[]) => list.map((a: AnuncioResponse) => a.id === anuncio.id ? { ...a, leido: true } : a));
+      }
+    });
+  }
+
+  readonly unreadUrgentAnuncio = computed(() =>
+    this.anuncios().find((a: AnuncioResponse) => a.urgente && !a.leido)
+  );
+
+  readonly anunciosPendientes = computed(() =>
+    this.anuncios().filter((a: AnuncioResponse) => !a.leido).length
+  );
 }

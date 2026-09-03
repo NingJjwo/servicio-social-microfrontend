@@ -1,0 +1,88 @@
+.evaluacion-container {
+    padding: 0.5rem;
+
+    &.actor-estudiante {
+        --actor-primary: #3b82f6;
+        --actor-soft: #eff6ff;
+        --actor-border: #bfdbfe;
+    }
+
+    &.actor-entidad {
+        --actor-primary: #14b8a6;
+        --actor-soft: #f0fdfa;
+        --actor-border: #99f6e4;
+    }
+
+    .criterio-row {
+        padding: 0.75rem;
+        background: #f8fafc;
+        border-radius: 12px;
+        border: 1px solid #f1f5f9;
+        transition: all 0.2s;
+
+        &:hover {
+            border-color: var(--actor-border);
+            background: var(--actor-soft);
+        }
+    }
+
+    .stars-container {
+        i {
+            transition: all 0.2s ease-in-out;
+            &:hover {
+                transform: scale(1.25);
+            }
+        }
+        
+        .pi-star-fill {
+            color: #f59e0b; // Amber 500 para estrellas llenas
+        }
+        
+        .pi-star {
+            color: #cbd5e1;
+        }
+    }
+
+    textarea {
+        border-radius: 12px;
+        border: 1px solid #e2e8f0;
+        padding: 1rem;
+        transition: all 0.2s;
+        min-height: 120px;
+        
+        &:focus {
+            border-color: var(--actor-primary);
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+            outline: none;
+        }
+    }
+
+    // Estilo para el botón de envío basado en el actor
+    ::ng-deep {
+        .p-button {
+            border-radius: 10px;
+            font-weight: 600;
+        }
+
+        form .p-button[type="submit"] {
+            background-color: var(--actor-primary) !important;
+            border-color: var(--actor-primary) !important;
+            color: #ffffff !important;
+
+            &:hover {
+                filter: brightness(0.9);
+            }
+
+            &:disabled {
+                opacity: 0.6;
+                background-color: #94a3b8 !important;
+                border-color: #94a3b8 !important;
+            }
+        }
+    }
+
+    .text-secondary {
+        color: #64748b;
+        font-size: 0.875rem;
+    }
+}

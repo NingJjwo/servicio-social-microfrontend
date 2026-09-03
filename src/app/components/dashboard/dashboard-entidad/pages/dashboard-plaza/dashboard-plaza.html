@@ -111,11 +111,12 @@
                                             styleClass="!text-[10px] !font-bold"></p-tag>
                                     </td>
                                     <td class="text-center !px-5 !py-3.5">
-                                        <span *ngIf="registro.archivoEvidencia; else sinEvidencia"
-                                            class="text-xs text-slate-500 flex items-center justify-center gap-1">
-                                            <i class="pi pi-file text-[var(--p-primary-entidad-600)]"></i>
-                                            {{ registro.archivoEvidencia }}
-                                        </span>
+                                        <button *ngIf="registro.archivoEvidencia; else sinEvidencia"
+                                            (click)="abrirEvidencia(registro.archivoEvidencia)"
+                                            class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-blue-50 border border-blue-100 text-blue-600 hover:bg-blue-100 text-xs font-semibold transition-all">
+                                            <i class="pi pi-eye"></i>
+                                            Ver archivo
+                                        </button>
                                         <ng-template #sinEvidencia>
                                             <span class="text-xs text-slate-300">—</span>
                                         </ng-template>
@@ -174,8 +175,10 @@
             <th class="text-xs font-bold text-slate-500 uppercase tracking-wide !px-5 !py-3">Nombres y Apellidos</th>
             <th class="text-xs font-bold text-slate-500 uppercase tracking-wide !px-5 !py-3">Entidad Educativa</th>
             <th class="text-xs font-bold text-slate-500 uppercase tracking-wide text-center !px-5 !py-3">Estado</th>
+            <th class="text-xs font-bold text-slate-500 uppercase tracking-wide text-center !px-5 !py-3">Evaluación</th>
             <th class="text-xs font-bold text-slate-500 uppercase tracking-wide text-center !px-5 !py-3">Acciones</th>
           </tr>
+
         </ng-template>
 
                 <ng-template pTemplate="body" let-postulacion>
@@ -205,8 +208,24 @@
               ></p-tag>
             </td>
             <td class="text-center !px-5 !py-3.5">
+                <ng-container *ngIf="getEstadoLabel(postulacion) === 'Finalizado' || (postulacion.horasCompletadas ?? 0) >= 80">
+                    <p-button *ngIf="!evaluacionesEnviadas().has(postulacion.id); else yaEvaluado"
+                        icon="pi pi-star" label="Evaluar" [rounded]="true" size="small"
+                        (onClick)="abrirEvaluacionEstudiante(postulacion)"
+                        styleClass="!py-1 !px-3 !text-[10px]">
+                    </p-button>
+                    <ng-template #yaEvaluado>
+                        <span class="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-2 py-1 rounded-md border border-emerald-100">
+                            <i class="pi pi-check mr-1"></i>Evaluado
+                        </span>
+                    </ng-template>
+                </ng-container>
+                <span *ngIf="getEstadoLabel(postulacion) !== 'Finalizado' && (postulacion.horasCompletadas ?? 0) < 80" class="text-xs text-slate-300">—</span>
+            </td>
+            <td class="text-center !px-5 !py-3.5">
+
                             <div class="flex items-center justify-center gap-1"
-                                *ngIf="!postulacion.estado && !postulacion.rechazado; else sinAcciones">
+                                *ngIf="getEstadoLabel(postulacion) === 'Pendiente'; else sinAcciones">
                                 <p-button icon="pi pi-check" [rounded]="true" [text]="true"
                                     pTooltip="Aceptar postulación" tooltipPosition="top" severity="success" size="small"
                                     (onClick)="confirmarAceptar(postulacion)"></p-button>
@@ -214,6 +233,7 @@
                                     pTooltip="Rechazar postulación" tooltipPosition="top" severity="danger" size="small"
                                     (onClick)="confirmarRechazar(postulacion)"></p-button>
                             </div>
+
                             <ng-template #sinAcciones>
                                 <span class="text-xs text-slate-300">—</span>
                             </ng-template>

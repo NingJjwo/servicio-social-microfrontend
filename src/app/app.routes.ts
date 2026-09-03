@@ -75,7 +75,20 @@ export const routes: Routes = [
       {
         path: 'validacion-entidades',
         loadComponent: () => import('./components/dashboard/dashboard-coordinador/gestion-entidades/gestion-entidades.component').then(m => m.GestionEntidadesComponent)
+      },
+      {
+        path: 'convenios',
+        loadComponent: () => import('./components/dashboard/dashboard-coordinador/pages/convenios/convenios.component').then(m => m.ConveniosComponent)
+      },
+      {
+        path: 'retroalimentacion',
+        loadComponent: () => import('./components/dashboard/dashboard-coordinador/pages/retroalimentacion/retroalimentacion.component').then(m => m.RetroalimentacionComponent)
+      },
+      {
+        path: 'anuncios',
+        loadComponent: () => import('./components/dashboard/dashboard-coordinador/pages/gestion-anuncios/gestion-anuncios.component').then(m => m.GestionAnunciosComponent)
       }
+
     ]
   },
   {
@@ -113,6 +126,10 @@ export const routes: Routes = [
       {
         path: 'config',
         loadComponent: () => import('./components/dashboard/dashboard-admin/pages/config/config-admin.component').then(m => m.ConfigAdminComponent)
+      },
+      {
+        path: 'auditoria',
+        loadComponent: () => import('./components/dashboard/dashboard-admin/pages/auditoria/auditoria.component').then(m => m.AuditoriaComponent)
       }
     ]
   },

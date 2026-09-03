@@ -4,11 +4,12 @@ import { RouterOutlet, RouterModule } from '@angular/router';
 import { NavbarCoordinadorComponent } from '../../navbar/navbar-coordinador/navbar-coordinador.component';
 import { ToastModule } from 'primeng/toast';
 import { MessageService } from 'primeng/api';
+import { ChatWidgetComponent } from '../../chat/chat-widget.component';
 
 @Component({
   selector: 'app-dashboard-coordinador',
   standalone: true,
-  imports: [CommonModule, RouterOutlet, NavbarCoordinadorComponent, ToastModule, RouterModule],
+  imports: [CommonModule, RouterOutlet, NavbarCoordinadorComponent, ToastModule, RouterModule, ChatWidgetComponent],
   providers: [MessageService],
   templateUrl: './dashboard-coordinador.component.html',
   styles: [`:host { display: block; }`]
