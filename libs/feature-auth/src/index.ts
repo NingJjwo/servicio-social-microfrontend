@@ -3,6 +3,7 @@ export * from './lib/register-page/register-page.component';
 export * from './lib/forgot-password/forgot-password.component';
 export * from './lib/reset-password/reset-password.component';
 export * from './lib/services/auth.service';
+export * from './lib/role-home';
 export * from './lib/services/registration.service';
 export * from './lib/guards/auth.guard';
 export * from './lib/interceptors/auth.interceptor';
