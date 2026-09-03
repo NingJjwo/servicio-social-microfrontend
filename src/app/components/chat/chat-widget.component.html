@@ -108,9 +108,16 @@
               : 'bg-white text-slate-800 border border-slate-100 rounded-tl-sm'"
           >
             <p class="text-[13px] leading-relaxed break-words" *ngIf="msg.contenido">{{ msg.contenido }}</p>
-            <a *ngIf="msg.archivo" [href]="msg.archivo" target="_blank" class="text-xs underline flex items-center gap-1 mt-1">
-              <i class="pi pi-file"></i> Ver archivo
-            </a>
+            <button 
+              *ngIf="msg.archivo" 
+              type="button" 
+              (click)="abrirArchivo(msg.archivo)" 
+              class="text-xs flex items-center gap-1.5 mt-1 font-medium underline text-left cursor-pointer p-0 bg-transparent border-0 transition-opacity hover:opacity-80"
+              [ngClass]="msg.enviadoPorId === currentUserId ? 'text-blue-100 hover:text-white' : 'text-blue-600 hover:text-blue-700'"
+            >
+              <i class="pi pi-paperclip"></i>
+              <span class="truncate max-w-[200px]">{{ getFileName(msg.archivo) || 'Ver archivo' }}</span>
+            </button>
             <span 
               class="text-[9px] mt-1 block text-right opacity-70"
               [ngClass]="msg.enviadoPorId === currentUserId ? 'text-blue-100' : 'text-slate-400'"
@@ -162,7 +169,15 @@
 </div>
 
 <!-- Modal Nueva Sala -->
-<p-dialog header="Nueva Conversación" [(visible)]="showNewRoomModal" [modal]="true" [style]="{ width: '400px' }" [draggable]="false" [resizable]="false">
+<p-dialog 
+  header="Nueva Conversación" 
+  [(visible)]="showNewRoomModal" 
+  [modal]="true" 
+  [style]="{ width: '420px', maxWidth: '95vw' }" 
+  [draggable]="false" 
+  [resizable]="false"
+  appendTo="body"
+>
   <div class="flex flex-col gap-4 py-2">
     <p class="text-sm text-slate-600">Selecciona con quién deseas iniciar una conversación:</p>
     
@@ -170,16 +185,35 @@
       <label class="text-xs font-bold text-slate-700 uppercase">Contacto</label>
       <p-select 
         [options]="availableContacts()" 
-        [(ngModel)]="selectedContact" 
+        [ngModel]="selectedContact()"
+        (ngModelChange)="selectedContact.set($event)"
         optionLabel="name" 
         placeholder="Seleccionar contacto"
         styleClass="w-full"
+        appendTo="body"
+        [filter]="true"
+        filterBy="name"
+        scrollHeight="220px"
         [emptyMessage]="'No hay contactos disponibles'"
+        [emptyFilterMessage]="'No se encontraron resultados'"
       >
+        <ng-template pTemplate="selectedItem" let-contact>
+          <div class="flex items-center gap-2" *ngIf="contact">
+            <i class="pi pi-user text-slate-500"></i>
+            <span class="text-sm font-medium text-slate-800">{{ contact.name }}</span>
+          </div>
+        </ng-template>
         <ng-template pTemplate="item" let-contact>
-          <div class="flex items-center gap-2">
-            <i class="pi pi-user text-slate-400"></i>
-            <span class="text-sm font-medium">{{ contact.name }}</span>
+          <div class="flex items-center gap-2.5 py-1">
+            <div class="w-7 h-7 rounded-full bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold text-xs shrink-0">
+              {{ contact.name ? contact.name.charAt(0).toUpperCase() : 'U' }}
+            </div>
+            <div class="flex flex-col min-w-0">
+              <span class="text-sm font-medium text-slate-800 truncate">{{ contact.name }}</span>
+              <span class="text-[10px] text-slate-400 font-semibold" *ngIf="contact.type">
+                {{ contact.type === 'ENTIDAD_EDUCATIVA' ? 'Entidad Educativa' : (contact.type === 'ENTIDAD_SS' ? 'Entidad SS' : 'Estudiante') }}
+              </span>
+            </div>
           </div>
         </ng-template>
       </p-select>
@@ -195,3 +229,4 @@
 </p-dialog>
 
 <p-toast></p-toast>
+

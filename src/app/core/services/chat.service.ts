@@ -38,4 +38,8 @@ export class ChatService {
     formData.append('archivo', file);
     return this.http.post<MensajeChat>(`${this.apiUrl}/salas/${salaId}/mensajes`, formData);
   }
+
+  getArchivo(fileName: string): Observable<Blob> {
+    return this.http.get(`${this.apiUrl}/archivo/${fileName}`, { responseType: 'blob' });
+  }
 }

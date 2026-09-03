@@ -65,6 +65,7 @@ export class ChatWidgetComponent implements OnInit, OnDestroy {
   readonly selectedContact = signal<any>(null);
 
   @ViewChild('messagesContainer') messagesContainer!: ElementRef;
+  @ViewChild('fileInput') fileInput?: ElementRef<HTMLInputElement>;
 
   currentUserId: string = '';
   currentUserRoles: string[] = [];
@@ -157,7 +158,7 @@ export class ChatWidgetComponent implements OnInit, OnDestroy {
       this.chatService.enviarMensajeArchivo(salaId, this.selectedFile, text).subscribe({
         next: () => {
           this.newMessage.set('');
-          this.selectedFile = null;
+          this.removeFile();
         },
         error: (err) => {
           console.error('Error enviando archivo', err);
@@ -186,6 +187,32 @@ export class ChatWidgetComponent implements OnInit, OnDestroy {
   }
   removeFile() {
     this.selectedFile = null;
+    if (this.fileInput?.nativeElement) {
+      this.fileInput.nativeElement.value = '';
+    }
+  }
+
+  abrirArchivo(fileName: string) {
+    if (!fileName) return;
+    this.chatService.getArchivo(fileName).subscribe({
+      next: (blob) => {
+        const url = window.URL.createObjectURL(blob);
+        window.open(url, '_blank');
+      },
+      error: (err) => {
+        console.error('Error al abrir archivo:', err);
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: 'No se pudo abrir el archivo adjunto.'
+        });
+      }
+    });
+  }
+
+  getFileName(archivo: string): string {
+    if (!archivo) return '';
+    return archivo.split('/').pop()?.split('\\').pop() || archivo;
   }
 
   getSalaName(sala: SalaChat): string {
