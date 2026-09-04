@@ -1,6 +1,4 @@
 <div class="flex flex-col gap-5">
-
-  <!-- Template banner -->
   <div class="flex items-center justify-between gap-4 rounded-2xl px-5 py-4 bg-gradient-to-br from-[#4c1d95] via-[#6d28d9] to-[#7c3aed] shadow-[0_4px_24px_rgba(109,40,217,0.25)]">
     <div class="flex items-center gap-3">
       <div class="flex items-center justify-center w-11 h-11 rounded-xl bg-white/15 backdrop-blur border border-white/20 text-white">
@@ -19,8 +17,6 @@
       class="!bg-white/15 !text-white !border !border-white/25 !rounded-xl !h-9 !px-4 !text-xs !font-bold hover:!bg-white/25 transition-all">
     </button>
   </div>
-
-  <!-- Upload / file section -->
   <div *ngIf="!resultado()" class="flex flex-col gap-4">
 
     <div *ngIf="!selectedFile()"
@@ -95,8 +91,6 @@
       </div>
     </div>
   </div>
-
-  <!-- Results section -->
   <div *ngIf="resultado()" class="flex flex-col gap-4 animate-fade-in">
 
     <div class="flex items-center gap-3 rounded-2xl p-4 bg-gradient-to-br from-slate-50 to-slate-100 border border-slate-200">
@@ -179,7 +173,6 @@
     </div>
   </div>
 
-  <!-- Footer actions -->
   <div class="flex items-center justify-end gap-3 pt-3 border-t border-slate-100">
     <ng-container *ngIf="!resultado()">
       <button pButton
