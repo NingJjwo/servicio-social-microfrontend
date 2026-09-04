@@ -7,10 +7,10 @@
     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
         <div class="flex items-center gap-3">
             <p-button icon="pi pi-arrow-left" [text]="true" severity="secondary" (onClick)="volver()"
-                pTooltip="Volver a Gestión de Plazas" tooltipPosition="right"></p-button>
+                pTooltip="Volver a Gestión de Convocatorias" tooltipPosition="right"></p-button>
             <div>
                 <p class="text-xs font-bold text-[var(--p-primary-entidad-600)] uppercase tracking-widest mb-0.5">
-                    Gestión de Plaza</p>
+                    Gestión de Convocatoria</p>
                 <h1 class="text-2xl font-bold text-slate-800 tracking-tight leading-none">
                     <ng-container *ngIf="!cargandoOferta(); else skeletonTitle">
                         {{ oferta()?.nombre ?? 'Plaza' }}

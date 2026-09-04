@@ -31,7 +31,7 @@ export class NavbarEntidadComponent {
   private readonly router = inject(Router);
 
   readonly navItems: NavItem[] = [
-    { label: 'Gestión de Plazas', icon: 'pi pi-briefcase', route: '/entidad/plazas' },
+    { label: 'Gestión de Convocatorias', icon: 'pi pi-briefcase', route: '/entidad/plazas' },
   ];
 
   onLogout() {
