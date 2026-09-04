@@ -30,7 +30,7 @@ export class NavbarEntidadComponent {
   readonly authService = inject(AuthService);
   private readonly router = inject(Router);
 
-  readonly primaryRole = primaryRoleLabel(this.authService.getUserRoles());
+  readonly primaryRole = 'Entidad';
 
   readonly navItems: NavItem[] = [
     { label: 'Gestión de Plazas', icon: 'pi pi-briefcase', route: '/entidad/plazas' },
