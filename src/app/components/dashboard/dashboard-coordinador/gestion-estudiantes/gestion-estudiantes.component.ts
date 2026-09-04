@@ -10,6 +10,7 @@ import { ProgressBarModule } from 'primeng/progressbar';
 import { TooltipModule } from 'primeng/tooltip';
 import { DialogService, DynamicDialogRef } from 'primeng/dynamicdialog';
 import { ModalRegistroEstudianteComponent } from '@components/modals/modal-registro-estudiante/modal-registro-estudiante.component';
+import { ModalImportacionEstudiantesComponent } from '@components/modals/modal-importacion-estudiantes/modal-importacion-estudiantes.component';
 import { EstudianteService, EstudianteRow } from '@services/estudiante.service';
 import { CoordinadorService } from '@services/coordinador.service';
 import { SeguimientoEstudiante } from '@models/coordinador.model';
@@ -154,11 +155,31 @@ export class GestionEstudiantesComponent implements OnInit {
       width: '70%',
       contentStyle: { overflow: 'auto' },
       baseZIndex: 10000,
+      draggable: false,
+      resizable: false,
       maximizable: true,
       styleClass: 'custom-dialog-glass'
     });
 
     this.ref?.onClose.subscribe((refresh: boolean) => {
+      if (refresh) {
+        this.loadEstudiantes();
+      }
+    });
+  }
+
+  openImportarModal() {
+    const importRef = this.dialogService.open(ModalImportacionEstudiantesComponent, {
+      header: 'Cargar Estudiantes',
+      width: '640px',
+      contentStyle: { overflow: 'auto' },
+      baseZIndex: 10000,
+      draggable: false,
+      resizable: false,
+      styleClass: 'custom-dialog-glass'
+    });
+
+    importRef?.onClose.subscribe((refresh: boolean) => {
       if (refresh) {
         this.loadEstudiantes();
       }
