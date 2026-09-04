@@ -1,0 +1,217 @@
+<div class="flex flex-col gap-5">
+
+  <!-- Template banner -->
+  <div class="flex items-center justify-between gap-4 rounded-2xl px-5 py-4 bg-gradient-to-br from-[#4c1d95] via-[#6d28d9] to-[#7c3aed] shadow-[0_4px_24px_rgba(109,40,217,0.25)]">
+    <div class="flex items-center gap-3">
+      <div class="flex items-center justify-center w-11 h-11 rounded-xl bg-white/15 backdrop-blur border border-white/20 text-white">
+        <i class="pi pi-file-excel text-xl"></i>
+      </div>
+      <div>
+        <p class="text-sm font-bold text-white leading-tight">Plantilla Oficial</p>
+        <p class="text-xs text-purple-200 mt-0.5">Descarga la plantilla con las columnas requeridas</p>
+      </div>
+    </div>
+    <button pButton
+      icon="pi pi-download"
+      label="Descargar Plantilla"
+      [loading]="isDownloadingTemplate()"
+      (click)="descargarPlantilla()"
+      class="!bg-white/15 !text-white !border !border-white/25 !rounded-xl !h-9 !px-4 !text-xs !font-bold hover:!bg-white/25 transition-all">
+    </button>
+  </div>
+
+  <!-- Upload / file section -->
+  <div *ngIf="!resultado()" class="flex flex-col gap-4">
+
+    <div *ngIf="!selectedFile()"
+      (dragover)="onDragOver($event)"
+      (dragleave)="onDragLeave($event)"
+      (drop)="onDrop($event)"
+      [class.border-violet-500]="isDragOver()"
+      [class.bg-violet-50]="isDragOver()"
+      [class.shadow-[0_0_0_4px_rgba(124,58,237,0.08)]]="isDragOver()"
+      class="relative flex flex-col items-center justify-center text-center rounded-2xl p-10 cursor-pointer border-2 border-dashed border-slate-200 bg-slate-50 hover:border-violet-400 hover:bg-purple-50/50 transition-all group">
+
+      <input type="file"
+        accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel"
+        (change)="onFileChange($event)"
+        class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
+
+      <div class="flex items-center justify-center w-16 h-16 rounded-full border-2 border-purple-200 bg-slate-100 text-violet-600 mb-4 transition-all duration-300 group-hover:-translate-y-1 group-hover:bg-gradient-to-br group-hover:from-violet-600 group-hover:to-purple-800 group-hover:text-white group-hover:shadow-[0_8px_24px_rgba(109,40,217,0.3)] group-hover:border-transparent">
+        <i class="pi pi-cloud-upload text-3xl"></i>
+      </div>
+      <p class="text-sm font-bold text-slate-700">Arrastra tu archivo Excel aqui</p>
+      <p class="text-xs text-slate-400 mt-1">o haz clic para explorar</p>
+      <div class="flex items-center gap-2 mt-4">
+        <span class="text-[10px] font-bold text-violet-600 bg-violet-100 px-2 py-0.5 rounded-md tracking-wide">.xlsx</span>
+        <span class="text-[10px] font-bold text-violet-600 bg-violet-100 px-2 py-0.5 rounded-md tracking-wide">.xls</span>
+        <span class="text-slate-300 text-xs">|</span>
+        <span class="text-xs text-slate-400">Max. 10 MB</span>
+      </div>
+    </div>
+
+    <div *ngIf="selectedFile()" class="flex items-center justify-between gap-3 rounded-2xl px-4 py-3 bg-white border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
+      <div class="flex items-center gap-3">
+        <div class="flex items-center justify-center w-11 h-11 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-600">
+          <i class="pi pi-file-excel text-2xl"></i>
+        </div>
+        <div>
+          <p class="text-sm font-bold text-slate-800 leading-tight truncate max-w-[200px]">{{ selectedFile()?.name }}</p>
+          <p class="text-[11px] text-slate-400 mt-0.5">{{ formatFileSize(selectedFile()?.size || 0) }}</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="text-xs font-bold text-emerald-600 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full">Listo</span>
+        <button pButton
+          icon="pi pi-times"
+          [disabled]="isUploading()"
+          (click)="removeFile()"
+          class="p-button-text !rounded-xl !w-9 !h-9 !text-slate-400 hover:!bg-rose-50 hover:!text-rose-500 transition-all"
+          pTooltip="Quitar archivo">
+        </button>
+      </div>
+    </div>
+
+    <div *ngIf="isUploading()" class="rounded-2xl p-5 flex flex-col gap-3 bg-gradient-to-br from-purple-50 to-violet-50 border border-purple-200">
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-8 rounded-full bg-violet-100 text-violet-600 flex items-center justify-center">
+          <i class="pi pi-spin pi-spinner text-sm"></i>
+        </div>
+        <div>
+          <p class="text-sm font-bold text-purple-900">Procesando estudiantes...</p>
+          <p class="text-xs text-purple-600 mt-0.5">Validando filas y creando cuentas</p>
+        </div>
+      </div>
+      <p-progressBar mode="indeterminate" [style]="{'height': '5px', 'border-radius': '10px'}"></p-progressBar>
+    </div>
+
+    <div *ngIf="errorMessage()" class="flex items-start gap-3 rounded-2xl p-4 bg-rose-50 border border-rose-200">
+      <div class="w-8 h-8 rounded-full bg-rose-100 text-rose-500 flex items-center justify-center flex-shrink-0 mt-0.5">
+        <i class="pi pi-times text-sm"></i>
+      </div>
+      <div>
+        <p class="text-sm font-bold text-rose-700">Error al procesar el archivo</p>
+        <p class="text-xs text-rose-600 mt-1">{{ errorMessage() }}</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Results section -->
+  <div *ngIf="resultado()" class="flex flex-col gap-4 animate-fade-in">
+
+    <div class="flex items-center gap-3 rounded-2xl p-4 bg-gradient-to-br from-slate-50 to-slate-100 border border-slate-200">
+      <div [class]="resultado()!.creados > 0
+        ? 'w-12 h-12 rounded-full flex items-center justify-center flex-shrink-0 bg-gradient-to-br from-emerald-500 to-green-700 text-white shadow-[0_4px_12px_rgba(22,163,74,0.3)]'
+        : 'w-12 h-12 rounded-full flex items-center justify-center flex-shrink-0 bg-gradient-to-br from-amber-500 to-amber-700 text-white shadow-[0_4px_12px_rgba(217,119,6,0.3)]'">
+        <i [class]="'pi text-xl ' + (resultado()!.creados > 0 ? 'pi-check' : 'pi-exclamation-triangle')"></i>
+      </div>
+      <div>
+        <p class="text-sm font-black text-slate-800">
+          {{ resultado()!.creados > 0 ? 'Importacion completada' : 'Sin estudiantes creados' }}
+        </p>
+        <p class="text-xs text-slate-500 mt-0.5">Se procesaron {{ resultado()!.filasProcesadas }} filas del archivo</p>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-3 gap-3">
+      <div class="flex flex-col items-center text-center rounded-2xl p-4 bg-slate-50 border border-slate-200 hover:-translate-y-0.5 hover:shadow-md transition-all">
+        <div class="w-8 h-8 rounded-full bg-slate-200 text-slate-500 flex items-center justify-center mb-2">
+          <i class="pi pi-table text-sm"></i>
+        </div>
+        <span class="text-[10px] uppercase tracking-widest font-bold text-slate-400">Total</span>
+        <span class="text-3xl font-black text-slate-800 mt-1">{{ resultado()?.filasProcesadas }}</span>
+      </div>
+
+      <div class="flex flex-col items-center text-center rounded-2xl p-4 bg-gradient-to-br from-emerald-50 to-green-100 border border-emerald-200 hover:-translate-y-0.5 hover:shadow-md transition-all">
+        <div class="w-8 h-8 rounded-full bg-emerald-500 text-white flex items-center justify-center mb-2">
+          <i class="pi pi-user-plus text-sm"></i>
+        </div>
+        <span class="text-[10px] uppercase tracking-widest font-bold text-emerald-600">Creados</span>
+        <span class="text-3xl font-black text-emerald-700 mt-1">{{ resultado()?.creados }}</span>
+      </div>
+
+      <div class="flex flex-col items-center text-center rounded-2xl p-4 bg-gradient-to-br from-rose-50 to-red-100 border border-rose-200 hover:-translate-y-0.5 hover:shadow-md transition-all">
+        <div class="w-8 h-8 rounded-full bg-rose-500 text-white flex items-center justify-center mb-2">
+          <i class="pi pi-ban text-sm"></i>
+        </div>
+        <span class="text-[10px] uppercase tracking-widest font-bold text-rose-500">Omitidos</span>
+        <span class="text-3xl font-black text-rose-600 mt-1">{{ resultado()?.omitidos }}</span>
+      </div>
+    </div>
+
+    <div class="h-1.5 rounded-full bg-slate-100 overflow-hidden">
+      <div class="h-full rounded-full bg-gradient-to-r from-emerald-500 to-green-400 shadow-[0_0_8px_rgba(22,163,74,0.3)] transition-all duration-700"
+        [style.width.%]="getSuccessPercent()">
+      </div>
+    </div>
+    <p class="text-[11px] text-slate-400 text-center -mt-2">
+      {{ getSuccessPercent() | number:'1.0-0' }}% de filas creadas exitosamente
+    </p>
+
+    <div *ngIf="(resultado()?.errores?.length ?? 0) > 0" class="flex flex-col gap-2">
+      <div class="flex items-center gap-2 mb-1">
+        <i class="pi pi-exclamation-circle text-amber-500 text-sm"></i>
+        <h3 class="text-xs font-bold text-slate-700 uppercase tracking-wider">Detalle de Inconsistencias</h3>
+        <span class="text-[10px] font-bold text-amber-600 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full">
+          {{ resultado()!.errores.length }}
+        </span>
+      </div>
+      <div class="border border-slate-100 rounded-2xl overflow-hidden max-h-52 overflow-y-auto">
+        <p-table [value]="resultado()?.errores || []" styleClass="p-datatable-sm">
+          <ng-template pTemplate="header">
+            <tr class="bg-slate-50">
+              <th class="!text-[10px] !uppercase !font-bold !text-slate-400 !py-2 !text-center !bg-slate-50" style="width: 15%">Fila</th>
+              <th class="!text-[10px] !uppercase !font-bold !text-slate-400 !py-2 !text-left !bg-slate-50" style="width: 35%">Correo</th>
+              <th class="!text-[10px] !uppercase !font-bold !text-slate-400 !py-2 !text-left !bg-slate-50" style="width: 50%">Motivo</th>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-error>
+            <tr class="text-xs border-b border-slate-50 hover:bg-slate-50/50 transition-colors">
+              <td class="!text-center !py-2">
+                <span class="inline-flex items-center justify-center w-6 h-6 bg-slate-100 text-slate-500 font-bold rounded-lg text-[11px]">{{ error.fila }}</span>
+              </td>
+              <td class="!text-slate-500 !py-2 truncate" style="max-width: 120px">{{ error.correo || 'N/A' }}</td>
+              <td class="!py-2 !text-rose-600 !font-medium">{{ error.razon }}</td>
+            </tr>
+          </ng-template>
+        </p-table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer actions -->
+  <div class="flex items-center justify-end gap-3 pt-3 border-t border-slate-100">
+    <ng-container *ngIf="!resultado()">
+      <button pButton
+        label="Cancelar"
+        [disabled]="isUploading()"
+        (click)="cerrar()"
+        class="p-button-text !text-slate-500 !rounded-xl !h-11 !px-5 !font-bold hover:!bg-slate-100 transition-all">
+      </button>
+      <button pButton
+        icon="pi pi-upload"
+        label="Importar Estudiantes"
+        [disabled]="!selectedFile() || isUploading()"
+        [loading]="isUploading()"
+        (click)="importar()"
+        class="!bg-gradient-to-br !from-[#4c1d95] !to-[#6d28d9] !text-white !border-0 !rounded-xl !h-11 !px-6 !font-bold hover:!shadow-[0_6px_20px_rgba(109,40,217,0.4)] hover:!-translate-y-px transition-all disabled:!opacity-40">
+      </button>
+    </ng-container>
+
+    <ng-container *ngIf="resultado()">
+      <button pButton
+        *ngIf="resultado()!.omitidos > 0"
+        icon="pi pi-refresh"
+        label="Nueva Importacion"
+        (click)="nuevaImportacion()"
+        class="p-button-text !text-slate-500 !rounded-xl !h-11 !px-5 !font-bold hover:!bg-slate-100 transition-all">
+      </button>
+      <button pButton
+        label="Finalizar"
+        (click)="cerrar()"
+        class="!bg-gradient-to-br !from-[#4c1d95] !to-[#6d28d9] !text-white !border-0 !rounded-xl !h-11 !px-8 !font-bold hover:!shadow-[0_6px_20px_rgba(109,40,217,0.4)] hover:!-translate-y-px transition-all shadow-lg">
+      </button>
+    </ng-container>
+  </div>
+
+</div>
