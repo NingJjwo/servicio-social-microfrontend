@@ -29,7 +29,7 @@ export class NavbarAdminComponent {
   }
 
   get primaryRole() {
-    return primaryRoleLabel(this.authService.getUserRoles());
+    return 'Admin';
   }
 
   logout() {
