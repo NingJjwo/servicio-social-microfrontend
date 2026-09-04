@@ -23,11 +23,6 @@ export const routes: Routes = [
       import('feature-auth').then((m) => m.ResetPasswordComponent),
   },
   {
-    path: 'register/:type',
-    loadComponent: () =>
-      import('feature-auth').then((m) => m.RegisterPageComponent),
-  },
-  {
     path: 'estudiante',
     canActivate: [roleGuard(['Estudiante'])],
     loadComponent: () =>
@@ -87,6 +82,10 @@ export const routes: Routes = [
       {
         path: 'anuncios',
         loadComponent: () => import('./components/dashboard/dashboard-coordinador/pages/gestion-anuncios/gestion-anuncios.component').then(m => m.GestionAnunciosComponent)
+      },
+      {
+        path: 'adelanto-horas',
+        loadComponent: () => import('./components/dashboard/dashboard-coordinador/pages/adelanto-horas/adelanto-horas.component').then(m => m.AdelantoHorasComponent)
       }
 
     ]

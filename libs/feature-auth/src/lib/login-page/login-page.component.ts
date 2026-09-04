@@ -55,12 +55,6 @@ export class LoginPageComponent {
   protected readonly logoUrl = signal('full-logo.png');
   protected readonly appName = signal('ServiSocial');
 
-  protected readonly registerUrl = computed(() => {
-    const role = this.roleContext();
-    if (role === 'admin') return null;
-    const target = role === 'coordinador' ? 'colegio' : role;
-    return `/register/${target}`;
-  });
 
   async onSubmit(): Promise<void> {
     if (!this.email() || !this.password()) return;

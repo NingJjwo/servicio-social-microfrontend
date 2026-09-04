@@ -8,6 +8,7 @@ import {
   DashboardEstadisticas, 
   DetalleEstudiante 
 } from '@models/coordinador.model';
+import { EstudianteImportResultado } from '@models/estudiante-import.model';
 
 @Injectable({
   providedIn: 'root'
@@ -42,5 +43,21 @@ export class CoordinadorService {
 
   getReportePdf(): Observable<Blob> {
     return this.http.get(`${this.baseUrl}/reporte/pdf`, { responseType: 'blob' });
+  }
+
+  importarEstudiantes(archivo: File): Observable<EstudianteImportResultado> {
+    const formData = new FormData();
+    formData.append('archivo', archivo);
+    return this.http.post<EstudianteImportResultado>(
+      `${environment.apiUrl}/coordinador/estudiantes/importar`,
+      formData
+    );
+  }
+
+  descargarPlantilla(): Observable<Blob> {
+    return this.http.get(
+      `${environment.apiUrl}/coordinador/estudiantes/plantilla`,
+      { responseType: 'blob' }
+    );
   }
 }

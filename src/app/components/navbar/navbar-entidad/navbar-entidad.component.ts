@@ -3,9 +3,9 @@ import { CommonModule } from '@angular/common';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { RippleModule } from 'primeng/ripple';
 import { TooltipModule } from 'primeng/tooltip';
-import { AuthService } from 'feature-auth';
 import { UsuarioService } from '@services/usuario.service';
 import { Usuario } from '@models/usuario.model';
+import { AuthService, primaryRoleLabel } from 'feature-auth';
 import { NotificationCenterComponent } from '../../notification-center/notification-center.component';
 
 interface NavItem {
@@ -45,6 +45,7 @@ export class NavbarEntidadComponent implements OnInit {
     if (!usr) return '';
     return `${usr.nombres?.charAt(0) || ''}${usr.apellidos?.charAt(0) || ''}`.toUpperCase();
   });
+  readonly primaryRole = 'Entidad';
 
   readonly navItems: NavItem[] = [
     { label: 'Gestión de Convocatorias', icon: 'pi pi-briefcase', route: '/entidad/plazas' },

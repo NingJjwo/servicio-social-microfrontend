@@ -27,6 +27,13 @@
   .text-shadow {
     text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.4);
   }
+  .animate-fade-in {
+    animation: fadeIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
 }
 
 * {

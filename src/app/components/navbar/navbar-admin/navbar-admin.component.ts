@@ -1,7 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink, RouterLinkActive } from '@angular/router';
-import { AuthService } from 'feature-auth';
+import { AuthService, primaryRoleLabel } from 'feature-auth';
 
 @Component({
   selector: 'app-navbar-admin',
@@ -21,11 +21,15 @@ export class NavbarAdminComponent {
   ];
 
   get userName() {
-    return this.authService.currentUser()?.name || 'Administrador';
+    return this.authService.currentUser()?.name || 'Usuario';
   }
 
   get userInitial() {
     return this.userName.charAt(0).toUpperCase();
+  }
+
+  get primaryRole() {
+    return 'Admin';
   }
 
   logout() {

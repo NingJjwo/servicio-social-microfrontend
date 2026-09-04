@@ -33,9 +33,9 @@
     <div class="flex items-center gap-3 pl-1">
       <div class="flex flex-col text-right hidden lg:flex">
         <span class="text-[11px] font-bold text-slate-700 leading-none">
-          {{ nombreCompleto() }}
+          {{ authService.currentUser()?.name || 'Usuario' }}
         </span>
-        <span class="text-[9px] font-medium text-slate-400 uppercase tracking-wide mt-0.5">Coordinador</span>
+        <span class="text-[9px] font-medium text-slate-400 uppercase tracking-wide mt-0.5">{{ primaryRole }}</span>
       </div>
 
       <div

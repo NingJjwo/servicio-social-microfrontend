@@ -88,16 +88,13 @@
     </div>
 
     <footer class="mt-10 text-center">
-      @if (registerUrl(); as registerPath) {
+      @if (roleContext() === 'admin') {
         <p class="text-white/60 text-base font-light tracking-wide">
-          ¿Eres nuevo?
-          <a [routerLink]="registerPath" class="text-white font-medium hover:underline transition-all duration-300 ml-1">
-            Regístrate como {{ roleContext() }}
-          </a>
+          El acceso de administradores es gestionado por el sistema.
         </p>
       } @else {
         <p class="text-white/60 text-base font-light tracking-wide">
-          El acceso de administradores es gestionado por el sistema.
+          Si aún no tienes cuenta, contacta a tu coordinador.
         </p>
       }
     </footer>
