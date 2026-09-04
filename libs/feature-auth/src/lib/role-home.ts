@@ -51,3 +51,11 @@ export function holdsContextRole(roles: string[], context: string | undefined): 
   const mapped = contextRoleOf(context);
   return !!mapped && roles.includes(mapped);
 }
+
+export function primaryRoleLabel(roles: string[]): string {
+  const order = ['Admin', 'Coordinador', 'Entidad', 'Estudiante'];
+  for (const role of order) {
+    if (roles.includes(role)) return role;
+  }
+  return 'Sin rol';
+}
