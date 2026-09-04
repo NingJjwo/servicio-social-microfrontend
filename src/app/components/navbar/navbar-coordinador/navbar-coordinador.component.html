@@ -33,14 +33,17 @@
     <div class="flex items-center gap-3 pl-1">
       <div class="flex flex-col text-right hidden lg:flex">
         <span class="text-[11px] font-bold text-slate-700 leading-none">
-          {{ authService.currentUser()?.name || 'Coordinador' }}
+          {{ nombreCompleto() }}
         </span>
         <span class="text-[9px] font-medium text-slate-400 uppercase tracking-wide mt-0.5">Coordinador</span>
       </div>
 
       <div
-        class="w-8 h-8 rounded-full bg-gradient-to-br from-slate-100 to-slate-200 border border-slate-200 flex items-center justify-center text-slate-500 shadow-sm overflow-hidden">
-        <i class="pi pi-user text-xs"></i>
+        class="w-8 h-8 rounded-full bg-gradient-to-br from-[var(--p-coordinator-primary)] to-[var(--p-coordinator-primary)]/80 flex items-center justify-center text-white text-xs font-bold shadow-sm overflow-hidden">
+        <span *ngIf="iniciales(); else defaultCoordIcon">{{ iniciales() }}</span>
+        <ng-template #defaultCoordIcon>
+          <i class="pi pi-user text-xs"></i>
+        </ng-template>
       </div>
 
       <button (click)="onLogout()"
