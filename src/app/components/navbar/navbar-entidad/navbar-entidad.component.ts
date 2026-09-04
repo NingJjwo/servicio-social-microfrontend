@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { RippleModule } from 'primeng/ripple';
 import { TooltipModule } from 'primeng/tooltip';
-import { AuthService } from 'feature-auth';
+import { AuthService, primaryRoleLabel } from 'feature-auth';
 import { NotificationCenterComponent } from '../../notification-center/notification-center.component';
 
 interface NavItem {
@@ -29,6 +29,8 @@ interface NavItem {
 export class NavbarEntidadComponent {
   readonly authService = inject(AuthService);
   private readonly router = inject(Router);
+
+  readonly primaryRole = primaryRoleLabel(this.authService.getUserRoles());
 
   readonly navItems: NavItem[] = [
     { label: 'Gestión de Plazas', icon: 'pi pi-briefcase', route: '/entidad/plazas' },
