@@ -56,10 +56,6 @@ export const routes: Routes = [
           import('./components/dashboard/dashboard-coordinador/gestion-estudiantes/gestion-estudiantes.component').then((m) => m.GestionEstudiantesComponent),
       },
       {
-        path: 'entidades',
-        loadComponent: () => import('./components/dashboard/dashboard-coordinador/pages/entidades/entidades.component').then(m => m.EntidadesComponent)
-      },
-      {
         path: 'solicitudes',
         loadComponent: () => import('./components/dashboard/dashboard-coordinador/pages/solicitudes/solicitudes.component').then(m => m.SolicitudesComponent)
       },
