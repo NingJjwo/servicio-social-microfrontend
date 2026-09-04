@@ -31,7 +31,7 @@ export class NavbarCoordinadorComponent {
   private readonly router = inject(Router);
 
   get primaryRole() {
-    return primaryRoleLabel(this.authService.getUserRoles());
+    return 'Coordinador';
   }
 
   readonly navItems: NavItem[] = [
