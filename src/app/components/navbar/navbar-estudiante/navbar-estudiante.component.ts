@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { RippleModule } from 'primeng/ripple';
 import { TooltipModule } from 'primeng/tooltip';
-import { AuthService } from 'feature-auth';
+import { AuthService, primaryRoleLabel } from 'feature-auth';
 import { UsuarioService } from '@services/usuario.service';
 import { Usuario } from '@models/usuario.model';
 import { IconFieldModule } from 'primeng/iconfield';
@@ -31,6 +31,8 @@ export class NavbarEstudianteComponent implements OnInit {
   readonly authService = inject(AuthService);
   private readonly usuarioService = inject(UsuarioService);
   private readonly router = inject(Router);
+
+  readonly primaryRole = primaryRoleLabel(this.authService.getUserRoles());
 
   readonly usuario = signal<Usuario | null>(null);
 
