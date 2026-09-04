@@ -32,7 +32,7 @@ export class NavbarEstudianteComponent implements OnInit {
   private readonly usuarioService = inject(UsuarioService);
   private readonly router = inject(Router);
 
-  readonly primaryRole = primaryRoleLabel(this.authService.getUserRoles());
+  readonly primaryRole = 'Estudiante';
 
   readonly usuario = signal<Usuario | null>(null);
 
