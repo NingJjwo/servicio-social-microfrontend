@@ -55,7 +55,7 @@ export class NavbarCoordinadorComponent implements OnInit {
     { label: 'Adelanto Horas', icon: 'pi pi-clock', route: '/coordinador/adelanto-horas' },
     { label: 'Convenios', icon: 'pi pi-file-edit', route: '/coordinador/convenios' },
     { label: 'Validación', icon: 'pi pi-shield', route: '/coordinador/validacion-entidades' },
-    { label: 'Solicitudes', icon: 'pi pi-inbox', route: '/coordinador/solicitudes' },
+    //{ label: 'Solicitudes', icon: 'pi pi-inbox', route: '/coordinador/solicitudes' },
     { label: 'Retroalimentación', icon: 'pi pi-chart-bar', route: '/coordinador/retroalimentacion' },
     { label: 'Anuncios', icon: 'pi pi-megaphone', route: '/coordinador/anuncios' },
     { label: 'Configuración', icon: 'pi pi-cog', route: '/coordinador/configuracion' },

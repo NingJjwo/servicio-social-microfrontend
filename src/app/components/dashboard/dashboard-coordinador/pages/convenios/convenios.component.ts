@@ -84,6 +84,16 @@ export class ConveniosComponent implements OnInit {
   readonly EstadoConvenio = EstadoConvenio; // para usar en el template
 
 
+  readonly opcionesTipoAlianza = [
+    { label: 'Convenio', value: 'CONVENIO' },
+    { label: 'Contrato', value: 'CONTRATO' }
+  ];
+
+  readonly opcionesTipoConvenio = [
+    { label: 'Escrito', value: 'ESCRITO' },
+    { label: 'Verbal', value: 'VERBAL' }
+  ];
+
   form!: FormGroup;
 
   ngOnInit(): void {
@@ -113,15 +123,28 @@ export class ConveniosComponent implements OnInit {
 
   private inicializarForm(): void {
     this.form = this.fb.group({
+      tipoAlianza: ['CONVENIO', Validators.required],
+      tipoConvenio: ['ESCRITO'],
+      justificacion: [''],
       idEntEdu: ['', Validators.required],
       idEntSs: ['', Validators.required],
-      contrato: ['', Validators.required],
+      contrato: [''],
       fechaInicio: ['', Validators.required],
       fechaFin: ['', Validators.required],
       urlDocumento: [''],
       responsable: [''],
       correoResponsable: ['', Validators.email],
       telefonoResponsable: ['']
+    });
+
+    this.form.get('tipoAlianza')?.valueChanges.subscribe(tipo => {
+      const contratoCtrl = this.form.get('contrato');
+      if (tipo === 'CONTRATO') {
+        contratoCtrl?.setValidators([Validators.required]);
+      } else {
+        contratoCtrl?.clearValidators();
+      }
+      contratoCtrl?.updateValueAndValidity();
     });
   }
 
@@ -156,7 +179,11 @@ export class ConveniosComponent implements OnInit {
   abrirModalRegistrar(): void {
     this.esEdicion.set(false);
     this.idConvenioEditar.set(null);
-    this.form.reset();
+    this.form.reset({
+      tipoAlianza: 'CONVENIO',
+      tipoConvenio: 'ESCRITO',
+      justificacion: ''
+    });
     if (this.entidadEduPropia()) {
       this.form.patchValue({ idEntEdu: this.entidadEduPropia()?.id });
     }
@@ -169,7 +196,10 @@ export class ConveniosComponent implements OnInit {
     this.idConvenioEditar.set(c.id);
     this.archivoSeleccionado = null;
     
+    const esContrato = c.contrato && !c.contrato.startsWith('CONV-');
     this.form.patchValue({
+      tipoAlianza: esContrato ? 'CONTRATO' : 'CONVENIO',
+      tipoConvenio: 'ESCRITO',
       idEntEdu: c.idEntEdu,
       idEntSs: c.idEntSs,
       contrato: c.contrato,
@@ -197,11 +227,22 @@ export class ConveniosComponent implements OnInit {
   registrar(): void {
     if (this.form.invalid) { this.form.markAllAsTouched(); return; }
     this.guardando.set(true);
-    const dto: ConvenioRequest = this.form.value;
+    const formVal = this.form.value;
+    const tipoAlianza = formVal.tipoAlianza;
+    let contrato = formVal.contrato;
+
+    if (tipoAlianza === 'CONVENIO' && (!contrato || !contrato.trim())) {
+      contrato = `CONV-${formVal.tipoConvenio || 'ESCRITO'}-${Math.floor(1000 + Math.random() * 9000)}`;
+    }
+
+    const dto: ConvenioRequest = {
+      ...formVal,
+      contrato
+    };
 
     const request = this.esEdicion() && this.idConvenioEditar()
       ? this.convenioService.actualizar(this.idConvenioEditar()!, dto.idEntEdu, dto.idEntSs, dto)
-      : this.convenioService.registrar(dto, this.archivoSeleccionado || undefined);
+      : this.convenioService.registrar(dto, (tipoAlianza === 'CONTRATO' ? this.archivoSeleccionado : undefined) || undefined);
 
     request.subscribe({
       next: () => {

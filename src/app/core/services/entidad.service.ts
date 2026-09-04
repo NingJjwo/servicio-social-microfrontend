@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '@env/environment.development';
 import { Observable } from 'rxjs';
-import { Entidad } from '@models/entidad.model';
+import { Entidad, DashboardEntidad } from '@models/entidad.model';
 import { GenericListData } from '@models/api-response.model';
 
 @Injectable({
@@ -15,6 +15,13 @@ export class EntidadService {
 
   getById(id: string): Observable<Entidad> {
     return this.http.get<Entidad>(`${this.base}/${id}`);
+  }
+
+  getDashboardResumen(entidadId?: string): Observable<DashboardEntidad> {
+    const url = entidadId
+      ? `${environment.apiUrl}/dashboard/entidad/resumen?entidadId=${entidadId}`
+      : `${environment.apiUrl}/dashboard/entidad/resumen`;
+    return this.http.get<DashboardEntidad>(url);
   }
 
   getPendientes(): Observable<Entidad[]> {

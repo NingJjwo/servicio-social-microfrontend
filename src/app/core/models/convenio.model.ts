@@ -49,7 +49,10 @@ export interface ConvenioDetalle {
 export interface ConvenioRequest {
   idEntEdu: string;
   idEntSs: string;
-  contrato: string;
+  contrato?: string;
+  tipoAlianza?: 'CONVENIO' | 'CONTRATO';
+  tipoConvenio?: 'ESCRITO' | 'VERBAL';
+  justificacion?: string;
   fechaInicio: string;
   fechaFin: string;
   urlDocumento?: string;

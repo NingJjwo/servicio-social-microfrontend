@@ -7,6 +7,7 @@ import { PostulacionService } from './postulacion.service';
 import { ActividadEstudianteService } from './actividad-estudiante.service';
 import { CertificadoService } from './certificado.service';
 import { OfertaEntidadService } from './oferta-entidad.service';
+import { EntidadService } from './entidad.service';
 import { WebsocketService } from './websocket.service';
 import {
   NotificacionItem,
@@ -23,6 +24,7 @@ export class NotificacionService {
   private readonly actividadEstudianteService = inject(ActividadEstudianteService);
   private readonly certificadoService = inject(CertificadoService);
   private readonly ofertaEntidadService = inject(OfertaEntidadService);
+  private readonly entidadService = inject(EntidadService);
   private readonly websocketService = inject(WebsocketService);
 
   private liveSubscribed = false;
@@ -46,14 +48,16 @@ export class NotificacionService {
         return lista.filter(n =>
           n.tipo === 'POSTULACION_ESTADO' ||
           n.tipo === 'BITACORA_RECHAZADA' ||
-          n.tipo === 'CERTIFICADO_DISPONIBLE'
+          n.tipo === 'CERTIFICADO_DISPONIBLE' ||
+          n.tipo === 'ACTIVIDAD_POR_APROBAR'
         );
       case 'alertas':
         return lista.filter(n =>
           n.categoria === 'alerta' ||
           n.categoria === 'urgente' ||
           n.tipo === 'PERIODO_RECORDATORIO' ||
-          n.tipo === 'BITACORA_RECHAZADA'
+          n.tipo === 'BITACORA_RECHAZADA' ||
+          n.tipo === 'ACTIVIDAD_POR_APROBAR'
         );
       case 'todas':
       default:
@@ -263,8 +267,56 @@ export class NotificacionService {
           this.cargando.set(false);
         }
       });
+    } else if (rol === 'Entidad') {
+      forkJoin({
+        anuncios: this.anuncioService.getAnuncios().pipe(catchError(() => of([]))),
+        resumen: this.entidadService.getDashboardResumen().pipe(catchError(() => of(null)))
+      }).subscribe({
+        next: ({ anuncios, resumen }) => {
+          const items: NotificacionItem[] = [];
+
+          if (Array.isArray(anuncios)) {
+            anuncios.forEach(a => {
+              const id = `anuncio-${a.id}`;
+              items.push({
+                id,
+                tipo: 'ANUNCIO_INSTITUCIONAL',
+                titulo: a.titulo,
+                mensaje: a.contenido,
+                fecha: a.fechaPublicacion,
+                leida: a.leido || readIds.has(id),
+                categoria: a.urgente ? 'urgente' : 'informativo',
+                icono: a.urgente ? 'pi pi-exclamation-triangle' : 'pi pi-megaphone',
+                metadata: { anuncioId: a.id }
+              });
+            });
+          }
+
+          if (resumen && resumen.totalActividadesPorAprobar > 0) {
+            const id = `entidad-pendientes-actividades`;
+            items.push({
+              id,
+              tipo: 'ACTIVIDAD_POR_APROBAR',
+              titulo: 'Actividades Pendientes de Aprobación',
+              mensaje: `Tienes ${resumen.totalActividadesPorAprobar} evidencia(s) de estudiantes esperando tu revisión y aprobación.`,
+              detalle: 'Ingresa a tus plazas para revisar la asistencia y calificar horas.',
+              fecha: new Date().toISOString(),
+              leida: readIds.has(id),
+              categoria: 'alerta',
+              icono: 'pi pi-clock',
+              rutaAccion: '/entidad/plazas',
+              textoAccion: 'Revisar actividades'
+            });
+          }
+
+          items.sort((a, b) => new Date(b.fecha).getTime() - new Date(a.fecha).getTime());
+          this.notificaciones.set(items);
+          this.cargando.set(false);
+        },
+        error: () => this.cargando.set(false)
+      });
     } else {
-      // Coordinador / Admin / Entidad
+      // Coordinador / Admin
       this.anuncioService.getAnuncios().pipe(catchError(() => of([]))).subscribe({
         next: (anuncios) => {
           const items: NotificacionItem[] = [];
@@ -382,6 +434,25 @@ export class NotificacionService {
           }
         }
       });
+    } else if (rol === 'Entidad') {
+      this.websocketService.subscribeTopic('/topic/notificaciones/entidad').subscribe({
+        next: (payload) => {
+          if (payload) {
+            this.recibirNotificacionLive(payload);
+          }
+        }
+      });
+      const token = this.authService.currentUser();
+      const entidadId = (token as any)?.['id_ent_ss'] || (token as any)?.['ss-id-ent-edu'];
+      if (entidadId) {
+        this.websocketService.subscribeTopic(`/topic/notificaciones/entidad/${entidadId}`).subscribe({
+          next: (payload) => {
+            if (payload) {
+              this.recibirNotificacionLive(payload);
+            }
+          }
+        });
+      }
     } else if (rol === 'Coordinador' || rol === 'Admin') {
       this.websocketService.subscribeTopic('/topic/notificaciones/coordinacion').subscribe({
         next: (payload) => {
@@ -403,8 +474,10 @@ export class NotificacionService {
       detalle: payload.motivo ? `Motivo: "${payload.motivo}"` : undefined,
       fecha: payload.fecha || new Date().toISOString(),
       leida: false,
-      categoria: payload.tipo === 'BITACORA_RECHAZADA' ? 'alerta' : (payload.estado === false ? 'alerta' : 'exito'),
-      icono: payload.tipo === 'BITACORA_RECHAZADA' ? 'pi pi-exclamation-circle' : 'pi pi-bell'
+      categoria: payload.tipo === 'BITACORA_RECHAZADA' || payload.tipo === 'ACTIVIDAD_POR_APROBAR' ? 'alerta' : (payload.estado === false ? 'alerta' : 'exito'),
+      icono: payload.tipo === 'BITACORA_RECHAZADA' ? 'pi pi-exclamation-circle' : (payload.tipo === 'ACTIVIDAD_POR_APROBAR' ? 'pi pi-clock' : 'pi pi-bell'),
+      rutaAccion: payload.tipo === 'ACTIVIDAD_POR_APROBAR' ? '/entidad/plazas' : undefined,
+      textoAccion: payload.tipo === 'ACTIVIDAD_POR_APROBAR' ? 'Revisar' : undefined
     };
 
     this.notificaciones.update(actual => [nuevoItem, ...actual]);

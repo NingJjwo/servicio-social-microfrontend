@@ -1,10 +1,11 @@
-﻿export type TipoNotificacion =
+export type TipoNotificacion =
   | 'POSTULACION_ESTADO'
   | 'BITACORA_RECHAZADA'
   | 'PERIODO_RECORDATORIO'
   | 'NUEVA_PLAZA'
   | 'CERTIFICADO_DISPONIBLE'
-  | 'ANUNCIO_INSTITUCIONAL';
+  | 'ANUNCIO_INSTITUCIONAL'
+  | 'ACTIVIDAD_POR_APROBAR';
 
 export type CategoriaNotificacion = 'academico' | 'urgente' | 'alerta' | 'informativo' | 'exito';
 

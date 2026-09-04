@@ -12,13 +12,16 @@ import { AuthService } from 'feature-auth';
 import { UsuarioService } from '@services/usuario.service';
 import { ModalPlazaComponent } from '../../../../modals/modal-plaza/modal-plaza.component';
 import { AnuncioService } from '@services/anuncio.service';
+import { EntidadService } from '@services/entidad.service';
 import { AnuncioResponse } from '@models/anuncio.model';
+import { DashboardEntidad } from '@models/entidad.model';
+import { ProgressBarModule } from 'primeng/progressbar';
 import { computed } from '@angular/core';
 
 @Component({
   selector: 'app-gestion-plazas',
   standalone: true,
-  imports: [CommonModule, ButtonModule, ToastModule, TagModule, DynamicDialogModule],
+  imports: [CommonModule, ButtonModule, ToastModule, TagModule, DynamicDialogModule, ProgressBarModule],
   providers: [DialogService],
   templateUrl: './gestion-plazas.component.html'
 })
@@ -30,9 +33,12 @@ export class GestionPlazasComponent implements OnInit {
   private readonly messageService = inject(MessageService);
   private readonly router = inject(Router);
   private readonly anuncioService = inject(AnuncioService);
+  private readonly entidadService = inject(EntidadService);
 
   readonly ofertas = signal<OfertaEntidad[]>([]);
   readonly anuncios = signal<AnuncioResponse[]>([]);
+  readonly resumenEntidad = signal<DashboardEntidad | null>(null);
+  readonly cargandoResumen = signal<boolean>(false);
   private entidadId: string | null = null;
 
   ngOnInit() {
@@ -54,6 +60,7 @@ export class GestionPlazasComponent implements OnInit {
     if (tokenEntidadId) {
       this.entidadId = tokenEntidadId;
       this.cargarOfertas(this.entidadId!);
+      this.cargarResumen(this.entidadId!);
     } else if (ssId) {
       this.usuarioService.getUsuario(ssId).subscribe({
         next: (usr) => this.procesarUsuario(usr),
@@ -73,9 +80,24 @@ export class GestionPlazasComponent implements OnInit {
     if (usr.idEntidadSs) {
       this.entidadId = usr.idEntidadSs;
       this.cargarOfertas(this.entidadId!);
+      this.cargarResumen(this.entidadId!);
     } else {
       this.messageService.add({ severity: 'error', summary: 'Error', detail: 'El usuario no está asociado a una entidad receptora.' });
     }
+  }
+
+  cargarResumen(entidadId?: string) {
+    this.cargandoResumen.set(true);
+    this.entidadService.getDashboardResumen(entidadId).subscribe({
+      next: (resumen) => {
+        this.resumenEntidad.set(resumen);
+        this.cargandoResumen.set(false);
+      },
+      error: (err) => {
+        console.error('Error al obtener resumen de entidad:', err);
+        this.cargandoResumen.set(false);
+      }
+    });
   }
 
   openNuevaPlaza() {
