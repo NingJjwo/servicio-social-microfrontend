@@ -16,8 +16,8 @@ export interface AuditoriaResponseDTO {
 export interface AuditoriaFilterDTO {
   tipoCambio?: string;
   idUsuario?: string;
-  fechaDesde: string;
-  fechaHasta: string;
+  fechaDesde?: string;
+  fechaHasta?: string;
   sort?: string;
 }
 
