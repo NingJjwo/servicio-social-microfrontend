@@ -5,8 +5,8 @@ import { DynamicDialogRef, DynamicDialogConfig } from 'primeng/dynamicdialog';
 import { ButtonModule } from 'primeng/button';
 import { TextareaModule } from 'primeng/textarea';
 import { MessageService } from 'primeng/api';
-import { EvaluacionService } from '../../services/evaluacion.service';
-import { TipoEvaluador } from '../../models/evaluacion.model';
+import { EvaluacionService } from '../../services/evaluaciones/evaluacion.service';
+import { TipoEvaluador } from '../../models/evaluaciones/evaluacion.model';
 
 @Component({
   selector: 'app-modal-evaluacion',

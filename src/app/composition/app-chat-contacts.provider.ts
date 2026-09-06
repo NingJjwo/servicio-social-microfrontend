@@ -2,11 +2,11 @@ import { Injectable, inject } from '@angular/core';
 import { Observable, forkJoin, of } from 'rxjs';
 import { map, catchError, switchMap } from 'rxjs/operators';
 import { AuthService } from 'shared-auth';
-import { UsuarioService } from '@shared/services/usuario.service';
-import { PostulacionService } from '@shared/services/postulacion.service';
-import { EstudianteService } from '@shared/services/estudiante.service';
-import { OfertaEntidadService } from '@shared/services/oferta-entidad.service';
-import { EntidadService } from '@shared/services/entidad.service';
+import { UsuarioService } from '@services/usuarios/usuario.service';
+import { PostulacionService } from '@services/postulaciones/postulacion.service';
+import { EstudianteService } from '@services/estudiantes/estudiante.service';
+import { OfertaEntidadService } from '@services/ofertas/oferta-entidad.service';
+import { EntidadService } from '@services/entidades/entidad.service';
 import {
   CHAT_CONTACTS,
   ChatContact,

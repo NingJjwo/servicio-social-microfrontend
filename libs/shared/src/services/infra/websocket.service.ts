@@ -2,7 +2,7 @@ import { Injectable, signal, inject } from '@angular/core';
 import { Client, IMessage, StompSubscription } from '@stomp/stompjs';
 import { AuthService } from 'shared-auth';
 import { environment } from '@env/environment';
-import { MensajeChat } from '../models/chat.model';
+import { MensajeChat } from '../../models/chat/chat.model';
 import { Subject, Observable } from 'rxjs';
 
 @Injectable({

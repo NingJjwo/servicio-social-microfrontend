@@ -22,3 +22,5 @@ export * from './services/adelanto-horas.service';
 export * from './services/convenio.service';
 export * from './services/coordinador.service';
 export * from './services/grado.service';
+
+export * from './routes';

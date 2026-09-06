@@ -17,7 +17,7 @@ import { TooltipModule } from 'primeng/tooltip';
 import { TagModule } from 'primeng/tag';
 import { RippleModule } from 'primeng/ripple';
 import { NOTIFICATION_CENTER } from '../../notifications/notification-center.token';
-import { NotificacionItem, FiltroNotificacion, TipoNotificacion, CategoriaNotificacion } from '../../models/notificacion.model';
+import { NotificacionItem, FiltroNotificacion, TipoNotificacion, CategoriaNotificacion } from '../../models/notificaciones/notificacion.model';
 
 @Component({
   selector: 'app-notification-center',

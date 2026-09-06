@@ -11,8 +11,8 @@ import { Toast } from 'primeng/toast';
 import { catchError, of } from 'rxjs';
 
 import { RechazoModalComponent } from '@shared/components/rechazo-modal/rechazo-modal.component';
-import { EntidadService } from '@shared/services/entidad.service';
-import { Entidad, EstadoEntidad } from '@shared/models/entidad.model';
+import { EntidadService } from '@services/entidades/entidad.service';
+import { Entidad, EstadoEntidad } from '@models/entidades/entidad.model';
 
 @Component({
   selector: 'app-gestion-entidades',

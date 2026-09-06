@@ -1,7 +1,7 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { EvaluacionService } from '@shared/services/evaluacion.service';
-import { ReporteAnonimo } from '@shared/models/evaluacion.model';
+import { EvaluacionService } from '@services/evaluaciones/evaluacion.service';
+import { ReporteAnonimo } from '@models/evaluaciones/evaluacion.model';
 import { ProgressBarModule } from 'primeng/progressbar';
 import { SkeletonModule } from 'primeng/skeleton';
 import { TooltipModule } from 'primeng/tooltip';

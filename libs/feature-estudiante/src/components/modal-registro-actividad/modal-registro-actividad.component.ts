@@ -11,12 +11,12 @@ import { DividerModule } from 'primeng/divider';
 import { FloatLabelModule } from 'primeng/floatlabel';
 import { MessageService } from 'primeng/api';
 
-import { ActividadService } from '@shared/services/actividad.service';
-import { ActividadEstudianteService } from '@shared/services/actividad-estudiante.service';
+import { ActividadService } from '@services/actividades/actividad.service';
+import { ActividadEstudianteService } from '@services/actividades/actividad-estudiante.service';
 import { AuthService } from 'shared-auth';
-import { Actividad } from '@shared/models/actividad.model';
-import { Postulacion } from '@shared/models/postulacion.model';
-import { ActividadEstudiante } from '@shared/models/actividad-estudiante.model';
+import { Actividad } from '@models/actividades/actividad.model';
+import { Postulacion } from '@models/postulaciones/postulacion.model';
+import { ActividadEstudiante } from '@models/actividades/actividad-estudiante.model';
 
 @Component({
   selector: 'app-modal-registro-actividad',

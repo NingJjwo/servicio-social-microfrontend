@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '@env/environment';
 import { Observable } from 'rxjs';
-import { Postulacion, PostulacionRequest } from '../models/postulacion.model';
+import { Postulacion, PostulacionRequest } from '../../models/postulaciones/postulacion.model';
 
 
 @Injectable({

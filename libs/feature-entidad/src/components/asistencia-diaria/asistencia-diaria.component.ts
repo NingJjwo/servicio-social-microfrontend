@@ -14,7 +14,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 
 import { AsistenciaService } from '../../services/asistencia.service';
 import { AsistenciaEstudiante, EstadoValidacion } from '../../models/asistencia.model';
-import { Actividad } from '@shared/models/actividad.model';
+import { Actividad } from '@models/actividades/actividad.model';
 
 @Component({
   selector: 'app-asistencia-diaria',

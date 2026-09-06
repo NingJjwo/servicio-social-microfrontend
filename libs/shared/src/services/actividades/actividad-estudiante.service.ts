@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '@env/environment';
 import { Observable } from 'rxjs';
-import { ActividadEstudiante, ActividadEstudianteRequest, CalificacionActividadEstudiante } from '../models/actividad-estudiante.model';
+import { ActividadEstudiante, ActividadEstudianteRequest, CalificacionActividadEstudiante } from '../../models/actividades/actividad-estudiante.model';
 
 
 @Injectable({

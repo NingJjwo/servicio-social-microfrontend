@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '@env/environment';
 import { Observable } from 'rxjs';
-import { Ticket } from '../models/ticket.model';
+import { Ticket } from '../../models/tickets/ticket.model';
 
 export interface CreateTicketRequest {
   problemType: string;

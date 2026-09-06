@@ -7,3 +7,5 @@ export * from './pages/dashboard/dashboard-entidad.component';
 export * from './pages/detalle-plaza/detalle-plaza.component';
 export * from './pages/plazas/gestion-plazas.component';
 export * from './services/asistencia.service';
+
+export * from './routes';

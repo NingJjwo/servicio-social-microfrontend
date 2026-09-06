@@ -3,7 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { environment } from '@env/environment';
 import { Observable } from 'rxjs';
 import { AsistenciaEstudiante, RegistrarAsistenciaRequest } from '../models/asistencia.model';
-import { GenericResponse } from '@shared/models/api-response.model';
+import { GenericResponse } from '@models/api-response.model';
 
 @Injectable({
   providedIn: 'root'

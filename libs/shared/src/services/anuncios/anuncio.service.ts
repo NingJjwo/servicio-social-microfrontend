@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, map, tap } from 'rxjs';
 import { environment } from '@env/environment';
-import { AnuncioRequest, AnuncioResponse } from '../models/anuncio.model';
+import { AnuncioRequest, AnuncioResponse } from '../../models/anuncios/anuncio.model';
 
 interface ApiListResponse<T> { data: T[]; }
 interface ApiDataResponse<T> { data: T; }

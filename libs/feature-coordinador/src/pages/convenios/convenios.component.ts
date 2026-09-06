@@ -12,7 +12,7 @@ import { TagModule } from 'primeng/tag';
 import { MessageService, ConfirmationService } from 'primeng/api';
 import { ConvenioService } from '../../services/convenio.service';
 
-import { UsuarioService } from '@shared/services/usuario.service';
+import { UsuarioService } from '@services/usuarios/usuario.service';
 
 import {
   ConvenioResumen, ConvenioDetalle, ConvenioRequest,
@@ -21,8 +21,8 @@ import {
 import { SelectModule } from 'primeng/select';
 import { FileUploadModule } from 'primeng/fileupload';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
-import { EntidadService } from '@shared/services/entidad.service';
-import { Entidad } from '@shared/models/entidad.model';
+import { EntidadService } from '@services/entidades/entidad.service';
+import { Entidad } from '@models/entidades/entidad.model';
 
 @Component({
   selector: 'app-convenios',

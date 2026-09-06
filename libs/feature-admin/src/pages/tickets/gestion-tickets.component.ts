@@ -10,8 +10,8 @@ import { ToastModule } from 'primeng/toast';
 import { DialogModule } from 'primeng/dialog';
 import { TagModule } from 'primeng/tag';
 import { MessageService } from 'primeng/api';
-import { TicketService } from '@shared/services/ticket.service';
-import { Ticket, TicketState } from '@shared/models/ticket.model';
+import { TicketService } from '@services/tickets/ticket.service';
+import { Ticket, TicketState } from '@models/tickets/ticket.model';
 
 @Component({
   selector: 'app-admin-tickets',

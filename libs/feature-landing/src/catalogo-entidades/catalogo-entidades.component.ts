@@ -7,10 +7,10 @@ import { CardModule } from 'primeng/card';
 import { BadgeModule } from 'primeng/badge';
 import { TagModule } from 'primeng/tag';
 
-import { DepartamentoService } from '@shared/services/departamento.service';
-import { MunicipioService } from '@shared/services/municipio.service';
+import { DepartamentoService } from '@services/ubicacion/departamento.service';
+import { MunicipioService } from '@services/ubicacion/municipio.service';
 
-import { Departamento, Municipio } from '@shared/models/ubicacion.model';
+import { Departamento, Municipio } from '@models/ubicacion/ubicacion.model';
 
 import { AuthService } from 'shared-auth';
 import { DialogService, DynamicDialogModule } from 'primeng/dynamicdialog';
@@ -19,10 +19,10 @@ import { ToastModule } from 'primeng/toast';
 import { ModalInscripcionComponent } from '@shared/components/modal-inscripcion/modal-inscripcion.component';
 import { environment } from '@env/environment';
 import { firstValueFrom } from 'rxjs';
-import { OfertaEntidadService } from '@shared/services/oferta-entidad.service';
-import { OfertaEntidad } from '@shared/models/oferta-entidad.model';
-import { PostulacionService } from '@shared/services/postulacion.service';
-import { Postulacion } from '@shared/models/postulacion.model';
+import { OfertaEntidadService } from '@services/ofertas/oferta-entidad.service';
+import { OfertaEntidad } from '@models/ofertas/oferta-entidad.model';
+import { PostulacionService } from '@services/postulaciones/postulacion.service';
+import { Postulacion } from '@models/postulaciones/postulacion.model';
 
 export interface FilteredOffer extends OfertaEntidad {
   isActive: boolean;

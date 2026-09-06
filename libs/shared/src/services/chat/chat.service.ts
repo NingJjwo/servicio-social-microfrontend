@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { environment } from '@env/environment';
 import { Observable } from 'rxjs';
-import { SalaChat, MensajeChat } from '../models/chat.model';
+import { SalaChat, MensajeChat } from '../../models/chat/chat.model';
 
 @Injectable({
   providedIn: 'root'

@@ -1,8 +1,8 @@
 import { Component, OnInit, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule, FormsModule } from '@angular/forms';
-import { AnuncioService } from '@shared/services/anuncio.service';
-import { AnuncioResponse, AnuncioRequest, Audiencia } from '@shared/models/anuncio.model';
+import { AnuncioService } from '@services/anuncios/anuncio.service';
+import { AnuncioResponse, AnuncioRequest, Audiencia } from '@models/anuncios/anuncio.model';
 import { MessageService, ConfirmationService } from 'primeng/api';
 
 import { TableModule } from 'primeng/table';

@@ -2,17 +2,17 @@ import { Injectable, inject, signal, computed } from '@angular/core';
 import { forkJoin, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { AuthService } from 'shared-auth';
-import { AnuncioService } from '@shared/services/anuncio.service';
-import { PostulacionService } from '@shared/services/postulacion.service';
-import { ActividadEstudianteService } from '@shared/services/actividad-estudiante.service';
-import { CertificadoService } from '@shared/services/certificado.service';
-import { OfertaEntidadService } from '@shared/services/oferta-entidad.service';
-import { EntidadService } from '@shared/services/entidad.service';
-import { NotificationLiveService } from '@shared/services/notification-live.service';
+import { AnuncioService } from '@services/anuncios/anuncio.service';
+import { PostulacionService } from '@services/postulaciones/postulacion.service';
+import { ActividadEstudianteService } from '@services/actividades/actividad-estudiante.service';
+import { CertificadoService } from '@services/certificados/certificado.service';
+import { OfertaEntidadService } from '@services/ofertas/oferta-entidad.service';
+import { EntidadService } from '@services/entidades/entidad.service';
+import { NotificationLiveService } from '@services/notificaciones/notification-live.service';
 import {
   NotificacionItem,
   FiltroNotificacion
-} from '@shared/models/notificacion.model';
+} from '@models/notificaciones/notificacion.model';
 import { NotificationCenterApi } from '@shared/notifications/notification-center.token';
 
 @Injectable({

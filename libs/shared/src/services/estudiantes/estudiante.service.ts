@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '@env/environment';
 import { Observable, map } from 'rxjs';
-import { Usuario } from '../models/usuario.model';
+import { Usuario } from '../../models/usuarios/usuario.model';
 
 export interface EstudianteRow extends Usuario {
   id?: number | string;

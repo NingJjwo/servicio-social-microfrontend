@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '@env/environment';
 import { Observable } from 'rxjs';
-import { OfertaEntidad } from '../models/oferta-entidad.model';
+import { OfertaEntidad } from '../../models/ofertas/oferta-entidad.model';
 
 
 @Injectable({

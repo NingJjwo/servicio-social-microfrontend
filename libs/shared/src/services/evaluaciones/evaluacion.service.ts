@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '@env/environment';
-import { EvaluacionEstudianteRequest, EvaluacionEntidadRequest, EvaluacionResumen, ReporteAnonimo } from '../models/evaluacion.model';
+import { EvaluacionEstudianteRequest, EvaluacionEntidadRequest, EvaluacionResumen, ReporteAnonimo } from '../../models/evaluaciones/evaluacion.model';
 
 /**
  * Servicio Angular para la retroalimentación cruzada entre actores.

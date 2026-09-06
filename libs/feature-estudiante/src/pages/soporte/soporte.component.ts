@@ -12,8 +12,8 @@ import { DialogModule } from 'primeng/dialog';
 import { TagModule } from 'primeng/tag';
 import { TooltipModule } from 'primeng/tooltip';
 import { MessageService } from 'primeng/api';
-import { TicketService } from '@shared/services/ticket.service';
-import { Ticket, TicketState } from '@shared/models/ticket.model';
+import { TicketService } from '@services/tickets/ticket.service';
+import { Ticket, TicketState } from '@models/tickets/ticket.model';
 import { AuthService } from 'shared-auth';
 
 @Component({

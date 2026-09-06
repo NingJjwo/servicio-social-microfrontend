@@ -1,11 +1,11 @@
 import { Component, OnInit, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators, FormsModule } from '@angular/forms';
-import { UsuarioService } from '@shared/services/usuario.service';
+import { UsuarioService } from '@services/usuarios/usuario.service';
 import { GradoService } from '../../services/grado.service';
-import { CatalogService } from '@shared/services/catalog.service';
+import { CatalogService } from '@services/catalogo/catalog.service';
 import { AuthService } from 'shared-auth';
-import { Usuario } from '@shared/models/usuario.model';
+import { Usuario } from '@models/usuarios/usuario.model';
 import { Grado } from '../../models/grado.model';
 import { Entidad } from 'shared-auth';
 import { CardModule } from 'primeng/card';

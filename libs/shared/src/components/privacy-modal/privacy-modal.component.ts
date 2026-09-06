@@ -1,6 +1,6 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { PrivacyService, PoliticaPrivacidad } from '../../services/privacy.service';
+import { PrivacyService, PoliticaPrivacidad } from '../../services/privacidad/privacy.service';
 import { ButtonModule } from 'primeng/button';
 import { DialogModule } from 'primeng/dialog';
 import { CheckboxModule } from 'primeng/checkbox';

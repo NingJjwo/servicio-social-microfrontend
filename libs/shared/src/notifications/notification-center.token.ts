@@ -1,5 +1,5 @@
 import { InjectionToken, Signal } from '@angular/core';
-import { FiltroNotificacion, NotificacionItem } from '../models/notificacion.model';
+import { FiltroNotificacion, NotificacionItem } from '../models/notificaciones/notificacion.model';
 
 /**
  * Contrato del centro de notificaciones (libs/shared).

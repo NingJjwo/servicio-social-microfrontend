@@ -10,10 +10,10 @@ import { TagModule } from 'primeng/tag';
 import { TooltipModule } from 'primeng/tooltip';
 import { MessageService } from 'primeng/api';
 
-import { ActividadEstudianteService } from '@shared/services/actividad-estudiante.service';
-import { ActividadEstudiante, CalificacionActividadEstudiante } from '@shared/models/actividad-estudiante.model';
-import { Actividad } from '@shared/models/actividad.model';
-import { Usuario } from '@shared/models/usuario.model';
+import { ActividadEstudianteService } from '@services/actividades/actividad-estudiante.service';
+import { ActividadEstudiante, CalificacionActividadEstudiante } from '@models/actividades/actividad-estudiante.model';
+import { Actividad } from '@models/actividades/actividad.model';
+import { Usuario } from '@models/usuarios/usuario.model';
 
 @Component({
   selector: 'app-modal-calificacion',

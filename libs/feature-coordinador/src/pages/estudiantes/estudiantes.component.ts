@@ -15,7 +15,7 @@ import { InputIconModule } from 'primeng/inputicon';
 import { FormsModule } from '@angular/forms';
 import { TooltipModule } from 'primeng/tooltip';
 import { DetalleEstudianteComponent } from '../../components/detalle-estudiante/detalle-estudiante.component';
-import { CertificadoService } from '@shared/services/certificado.service';
+import { CertificadoService } from '@services/certificados/certificado.service';
 
 @Component({
   selector: 'app-dashboard-estudiantes',

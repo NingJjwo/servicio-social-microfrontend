@@ -17,8 +17,8 @@ import { DatePickerModule }  from 'primeng/datepicker';
 import { DialogModule }      from 'primeng/dialog';
 import { MessageService }    from 'primeng/api';
 import { AuditoriaService }  from '../../services/auditoria.service';
-import { UsuarioService }    from '@shared/services/usuario.service';
-import { Usuario }           from '@shared/models/usuario.model';
+import { UsuarioService }    from '@services/usuarios/usuario.service';
+import { Usuario }           from '@models/usuarios/usuario.model';
 import {
   AuditoriaResponseDTO,
   AuditoriaFilterDTO,

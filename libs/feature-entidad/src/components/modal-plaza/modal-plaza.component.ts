@@ -7,7 +7,7 @@ import { TextareaModule } from 'primeng/textarea';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { DatePickerModule } from 'primeng/datepicker';
 import { DynamicDialogConfig, DynamicDialogRef } from 'primeng/dynamicdialog';
-import { OfertaEntidadService } from '@shared/services/oferta-entidad.service';
+import { OfertaEntidadService } from '@services/ofertas/oferta-entidad.service';
 import { MessageModule } from 'primeng/message';
 
 @Component({

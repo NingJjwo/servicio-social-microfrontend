@@ -10,7 +10,7 @@ import {
   ConvenioStats,
   EstadoConvenio
 } from '../models/convenio.model';
-import { GenericListData } from '@shared/models/api-response.model';
+import { GenericListData } from '@models/api-response.model';
 
 @Injectable({ providedIn: 'root' })
 export class ConvenioService {

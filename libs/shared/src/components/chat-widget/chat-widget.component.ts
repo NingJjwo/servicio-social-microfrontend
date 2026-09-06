@@ -1,9 +1,9 @@
 import { Component, signal, computed, inject, OnInit, OnDestroy, ElementRef, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ChatService } from '../../services/chat.service';
-import { WebsocketService } from '../../services/websocket.service';
+import { ChatService } from '../../services/chat/chat.service';
+import { WebsocketService } from '../../services/infra/websocket.service';
 import { AuthService } from 'shared-auth';
-import { SalaChat, MensajeChat } from '../../models/chat.model';
+import { SalaChat, MensajeChat } from '../../models/chat/chat.model';
 import { CHAT_CONTACTS, ChatContact } from '../../chat/chat-contacts.token';
 
 import { ButtonModule } from 'primeng/button';

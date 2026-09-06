@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '@env/environment';
-import { CertificadoEstado, TrazabilidadCertificado } from '../models/certificado.model';
+import { CertificadoEstado, TrazabilidadCertificado } from '../../models/certificados/certificado.model';
 
 @Injectable({
   providedIn: 'root'

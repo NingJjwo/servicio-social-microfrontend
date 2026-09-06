@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { merge, Observable } from 'rxjs';
 import { AuthService } from 'shared-auth';
-import { WebsocketService } from './websocket.service';
+import { WebsocketService } from '../infra/websocket.service';
 
 /**
  * Infraestructura realtime de notificaciones (core).

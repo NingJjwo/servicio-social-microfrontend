@@ -4,8 +4,8 @@ import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { RippleModule } from 'primeng/ripple';
 import { TooltipModule } from 'primeng/tooltip';
 import { AuthService, primaryRoleLabel } from 'shared-auth';
-import { UsuarioService } from '@shared/services/usuario.service';
-import { Usuario } from '@shared/models/usuario.model';
+import { UsuarioService } from '@services/usuarios/usuario.service';
+import { Usuario } from '@models/usuarios/usuario.model';
 import { NotificationCenterComponent } from '@shared/components/notification-center/notification-center.component';
 
 interface NavItem {

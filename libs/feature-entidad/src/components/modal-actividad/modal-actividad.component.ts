@@ -9,8 +9,8 @@ import { DatePickerModule } from 'primeng/datepicker';
 import { SelectModule } from 'primeng/select';
 import { DynamicDialogConfig, DynamicDialogRef } from 'primeng/dynamicdialog';
 import { MessageService } from 'primeng/api';
-import { ActividadService } from '@services/actividad.service';
-import { Actividad, ActividadRequest } from '@models/actividad.model';
+import { ActividadService } from '@services/actividades/actividad.service';
+import { Actividad, ActividadRequest } from '@models/actividades/actividad.model';
 
 @Component({
   selector: 'app-modal-actividad',

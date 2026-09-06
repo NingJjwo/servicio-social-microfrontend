@@ -5,8 +5,8 @@ import { ButtonModule } from 'primeng/button';
 import { MessageService } from 'primeng/api';
 import { RegistrationService, TipoIdentificacion, RegisterRequest, AuthService } from 'shared-auth'
 import { RegisterFormComponent } from 'shared-auth';
-import { CatalogService } from '@shared/services/catalog.service';
-import { UsuarioService } from '@shared/services/usuario.service';
+import { CatalogService } from '@services/catalogo/catalog.service';
+import { UsuarioService } from '@services/usuarios/usuario.service';
 import { firstValueFrom, lastValueFrom, of } from 'rxjs';
 import { catchError, timeout } from 'rxjs/operators';
 import { GradoService } from '../../services/grado.service';

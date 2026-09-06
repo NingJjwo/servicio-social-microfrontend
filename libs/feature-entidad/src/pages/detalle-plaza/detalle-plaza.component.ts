@@ -18,24 +18,24 @@ import { forkJoin, map, of, switchMap } from 'rxjs';
 
 import { AsistenciaDiariaComponent } from '../../components/asistencia-diaria/asistencia-diaria.component';
 
-import { ActividadService } from '@shared/services/actividad.service';
-import { ActividadEstudianteService } from '@shared/services/actividad-estudiante.service';
+import { ActividadService } from '@services/actividades/actividad.service';
+import { ActividadEstudianteService } from '@services/actividades/actividad-estudiante.service';
 
-import { UsuarioService } from '@shared/services/usuario.service';
-import { OfertaEntidadService } from '@shared/services/oferta-entidad.service';
-import { EvaluacionService } from '@shared/services/evaluacion.service';
+import { UsuarioService } from '@services/usuarios/usuario.service';
+import { OfertaEntidadService } from '@services/ofertas/oferta-entidad.service';
+import { EvaluacionService } from '@services/evaluaciones/evaluacion.service';
 import { ModalEvaluacionComponent } from '@shared/components/modal-evaluacion/modal-evaluacion.component';
 
-import { Actividad } from '@shared/models/actividad.model';
-import { ActividadEstudiante } from '@shared/models/actividad-estudiante.model';
+import { Actividad } from '@models/actividades/actividad.model';
+import { ActividadEstudiante } from '@models/actividades/actividad-estudiante.model';
 
-import { Usuario } from '@shared/models/usuario.model';
-import { OfertaEntidad } from '@shared/models/oferta-entidad.model';
+import { Usuario } from '@models/usuarios/usuario.model';
+import { OfertaEntidad } from '@models/ofertas/oferta-entidad.model';
 
 import { ModalCalificacionComponent } from '../../components/modal-calificacion/modal-calificacion.component';
 import { ModalActividadComponent } from '../../components/modal-actividad/modal-actividad.component';
-import { PostulacionService } from '@shared/services/postulacion.service';
-import { Postulacion } from '@shared/models/postulacion.model';
+import { PostulacionService } from '@services/postulaciones/postulacion.service';
+import { Postulacion } from '@models/postulaciones/postulacion.model';
 
 export interface RegistroConEstudiante extends ActividadEstudiante {
   usuario?: Usuario;

@@ -2,8 +2,8 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '@env/environment';
 import { Observable } from 'rxjs';
-import { Entidad, DashboardEntidad } from '../models/entidad.model';
-import { GenericListData } from '../models/api-response.model';
+import { Entidad, DashboardEntidad } from '../../models/entidades/entidad.model';
+import { GenericListData } from '../../models/api-response.model';
 
 @Injectable({
   providedIn: 'root'

@@ -14,10 +14,10 @@ import { ModalImportacionEstudiantesComponent } from '../modal-importacion-estud
 
 import { CoordinadorService } from '../../services/coordinador.service';
 import { SeguimientoEstudiante } from '../../models/coordinador.model';
-import { UsuarioService } from '@shared/services/usuario.service';
+import { UsuarioService } from '@services/usuarios/usuario.service';
 import { AuthService } from 'shared-auth';
 import { catchError, of, map } from 'rxjs';
-import { EstudianteService, EstudianteRow } from '@shared/services/estudiante.service';
+import { EstudianteService, EstudianteRow } from '@services/estudiantes/estudiante.service';
 
 @Component({
   selector: 'app-gestion-estudiantes',

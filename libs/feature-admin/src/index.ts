@@ -8,3 +8,5 @@ export * from './pages/tickets/gestion-tickets.component';
 export * from './pages/usuarios/gestion-usuarios.component';
 export * from './services/admin.service';
 export * from './services/auditoria.service';
+
+export * from './routes';
