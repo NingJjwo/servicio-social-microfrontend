@@ -1,13 +1,14 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, computed, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink, RouterLinkActive } from '@angular/router';
-import { AuthService, primaryRoleLabel } from 'shared-auth';
+import { AuthService } from 'shared-auth';
 
 @Component({
   selector: 'app-navbar-admin',
   standalone: true,
   imports: [CommonModule, RouterLink, RouterLinkActive],
-  templateUrl: './navbar-admin.component.html'
+  templateUrl: './navbar-admin.component.html',
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class NavbarAdminComponent {
   private readonly authService = inject(AuthService);
@@ -20,17 +21,10 @@ export class NavbarAdminComponent {
     { label: 'Configuración', icon: 'pi pi-cog', routerLink: '/admin/config' }
   ];
 
-  get userName() {
-    return this.authService.currentUser()?.name || 'Usuario';
-  }
+  readonly userName = computed(() => this.authService.currentUser()?.name || 'Usuario');
+  readonly userInitial = computed(() => this.userName().charAt(0).toUpperCase());
 
-  get userInitial() {
-    return this.userName.charAt(0).toUpperCase();
-  }
-
-  get primaryRole() {
-    return 'Admin';
-  }
+  readonly primaryRole = 'Admin';
 
   logout() {
     this.authService.logout();
