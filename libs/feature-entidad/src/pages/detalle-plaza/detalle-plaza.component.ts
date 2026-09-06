@@ -33,6 +33,7 @@ import { Usuario } from '@shared/models/usuario.model';
 import { OfertaEntidad } from '@shared/models/oferta-entidad.model';
 
 import { ModalCalificacionComponent } from '../../components/modal-calificacion/modal-calificacion.component';
+import { ModalActividadComponent } from '../../components/modal-actividad/modal-actividad.component';
 import { PostulacionService } from '@shared/services/postulacion.service';
 import { Postulacion } from '@shared/models/postulacion.model';
 
@@ -111,10 +112,27 @@ export class DetallePlazaComponent implements OnInit {
     });
   }
 
-  cargarActividades() {
+  cargarActividades(selectId?: string) {
     this.cargandoActividades.set(true);
     this.actividadService.getByIdOferta(this.ofertaId).subscribe({
-      next: (data: Actividad[]) => { this.actividades.set(data); this.cargandoActividades.set(false); },
+      next: (data: Actividad[]) => {
+        this.actividades.set(data);
+        this.cargandoActividades.set(false);
+        if (selectId) {
+          const encontrada = data.find(a => a.id === selectId);
+          if (encontrada) {
+            this.onActividadChange(encontrada);
+          }
+        } else if (this.actividadSeleccionada()) {
+          const seleccionActual = data.find(a => a.id === this.actividadSeleccionada()?.id);
+          if (seleccionActual) {
+            this.actividadSeleccionada.set(seleccionActual);
+          } else {
+            this.actividadSeleccionada.set(null);
+            this.registros.set([]);
+          }
+        }
+      },
       error: () => this.cargandoActividades.set(false)
     });
   }
@@ -297,7 +315,81 @@ export class DetallePlazaComponent implements OnInit {
     });
   }
 
+  abrirCrearActividad() {
+    const ref = this.dialogService.open(ModalActividadComponent, {
+      header: 'Nueva Actividad',
+      width: '620px',
+      contentStyle: { overflow: 'auto', padding: '1.5rem' },
+      baseZIndex: 10000,
+      data: {
+        ofertaId: this.ofertaId
+      }
+    });
+
+    ref?.onClose.subscribe((result: any) => {
+      if (result) {
+        const idToSelect = typeof result === 'object' && result?.id ? result.id : undefined;
+        this.cargarActividades(idToSelect);
+      }
+    });
+  }
+
+  abrirEditarActividad(actividad: Actividad) {
+    const ref = this.dialogService.open(ModalActividadComponent, {
+      header: 'Editar Actividad',
+      width: '620px',
+      contentStyle: { overflow: 'auto', padding: '1.5rem' },
+      baseZIndex: 10000,
+      data: {
+        ofertaId: this.ofertaId,
+        actividad
+      }
+    });
+
+    ref?.onClose.subscribe((result: any) => {
+      if (result) {
+        this.cargarActividades(actividad.id);
+      }
+    });
+  }
+
+  confirmarEliminarActividad(actividad: Actividad) {
+    this.confirmationService.confirm({
+      message: `¿Estás seguro de que deseas eliminar la actividad <strong>${actividad.titulo}</strong>? Esta acción no se puede deshacer.`,
+      header: 'Eliminar Actividad',
+      icon: 'pi pi-trash',
+      acceptLabel: 'Sí, eliminar',
+      rejectLabel: 'Cancelar',
+      acceptButtonStyleClass: 'p-button-danger',
+      accept: () => {
+        this.actividadService.delete(actividad.id).subscribe({
+          next: () => {
+            this.messageService.add({
+              severity: 'success',
+              summary: 'Eliminada',
+              detail: 'Actividad eliminada correctamente.'
+            });
+            if (this.actividadSeleccionada()?.id === actividad.id) {
+              this.actividadSeleccionada.set(null);
+              this.registros.set([]);
+            }
+            this.cargarActividades();
+          },
+          error: (err) => {
+            console.error('Error al eliminar actividad:', err);
+            this.messageService.add({
+              severity: 'error',
+              summary: 'Error',
+              detail: 'No se pudo eliminar la actividad.'
+            });
+          }
+        });
+      }
+    });
+  }
+
   volver() {
     this.router.navigate(['/entidad/plazas']);
   }
 }
+

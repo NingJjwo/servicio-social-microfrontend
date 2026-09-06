@@ -23,3 +23,22 @@ export interface Entidad {
     nombre: string;
   };
 }
+
+export interface ResumenColegio {
+  colegioId: string;
+  nombreColegio: string;
+  totalEstudiantes: number;
+  actividadesPorAprobar: number;
+  estudiantesFinalizados: number;
+  promedioHorasValidadas: number;
+  porcentajeProgreso: number;
+}
+
+export interface DashboardEntidad {
+  totalActividadesPorAprobar: number;
+  totalEstudiantesEnCurso: number;
+  totalEstudiantesFinalizados: number;
+  totalPostulacionesPendientes: number;
+  resumenPorColegio: ResumenColegio[];
+}
+

@@ -8,7 +8,7 @@
     <div class="min-w-0">
       <p class="font-bold text-slate-800 text-sm truncate">{{ usuario().nombres }} {{ usuario().apellidos }}</p>
       <p class="text-xs text-slate-500">{{ usuario().tipoIdentificacion }} {{ usuario().identificacion }}</p>
-      <p class="text-xs text-[var(--p-primary-entidad-600)] font-semibold mt-0.5">{{ usuario().entidadEducativa }}</p>
+      <p class="text-xs text-[var(--p-primary-entidad-600)] font-semibold mt-0.5">{{ usuario().nombreEntidadEdu ?? usuario().entidadEducativa }}</p>
     </div>
     <div class="ml-auto shrink-0">
       <p-tag

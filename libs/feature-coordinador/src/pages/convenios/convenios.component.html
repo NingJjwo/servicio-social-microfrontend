@@ -209,6 +209,14 @@
 
   <form [formGroup]="form" class="space-y-5 pt-2">
 
+    <!-- Tipo de alianza -->
+    <div class="form-group">
+      <label class="form-label">Tipo de alianza *</label>
+      <p-select [options]="opcionesTipoAlianza" optionLabel="label" optionValue="value" formControlName="tipoAlianza"
+        placeholder="Seleccione el tipo de alianza" styleClass="w-full h-11 rounded-2xl border-slate-200 flex items-center">
+      </p-select>
+    </div>
+
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
       <div class="form-group">
         <label class="form-label">Institución Educativa</label>
@@ -228,9 +236,25 @@
       </div>
     </div>
 
-    <div class="form-group">
+    <!-- Si es CONVENIO -->
+    <div *ngIf="form.get('tipoAlianza')?.value === 'CONVENIO'" class="space-y-4">
+      <div class="form-group">
+        <label class="form-label">Tipo de convenio *</label>
+        <p-select [options]="opcionesTipoConvenio" optionLabel="label" optionValue="value" formControlName="tipoConvenio"
+          placeholder="Seleccione el tipo de convenio" styleClass="w-full h-11 rounded-2xl border-slate-200 flex items-center">
+        </p-select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Justificación del convenio</label>
+        <textarea formControlName="justificacion" rows="3" class="form-input !h-auto py-2.5"
+          placeholder="Escriba la justificación y detalles del convenio..."></textarea>
+      </div>
+    </div>
+
+    <!-- Si es CONTRATO -->
+    <div class="form-group" *ngIf="form.get('tipoAlianza')?.value === 'CONTRATO'">
       <label class="form-label">Número / Código de contrato *</label>
-      <input formControlName="contrato" type="text" class="form-input" placeholder="Ej: CONV-2026-001" />
+      <input formControlName="contrato" type="text" class="form-input" placeholder="Ej: CONTR-2026-001" />
       <span *ngIf="form.get('contrato')?.invalid && form.get('contrato')?.touched" class="form-error">Requerido</span>
     </div>
 
@@ -248,7 +272,8 @@
       </div>
     </div>
 
-    <div class="form-group" *ngIf="!esEdicion()">
+    <!-- Subir PDF solo si es CONTRATO -->
+    <div class="form-group" *ngIf="!esEdicion() && form.get('tipoAlianza')?.value === 'CONTRATO'">
       <label class="form-label">
         <i class="pi pi-file-pdf text-red-400 mr-1"></i>
         Documento PDF firmado *

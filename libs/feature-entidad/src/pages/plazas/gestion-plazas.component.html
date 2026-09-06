@@ -2,17 +2,17 @@
   <!-- HEADER -->
   <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
     <div>
-      <h1 class="text-2xl font-black text-slate-800 tracking-tight">Gestión de Plazas</h1>
+      <h1 class="text-2xl font-black text-slate-800 tracking-tight">Gestión de Convocatorias</h1>
       <p class="text-slate-500 text-sm mt-1">Administra las plazas publicadas por tu entidad.</p>
     </div>
-    <p-button label="Nueva Plaza" icon="pi pi-plus" (onClick)="openNuevaPlaza()" 
+    <p-button label="Nueva Plaza" icon="pi pi-plus" (onClick)="openNuevaPlaza()"
       styleClass="!bg-[var(--p-primary-entidad-600)] !border-[var(--p-primary-entidad-600)] shadow-lg shadow-blue-100 transition-all hover:-translate-y-0.5"
       [rounded]="true"></p-button>
   </div>
 
   <!-- URGENT ANNOUNCEMENT BANNER -->
-  <div *ngIf="unreadUrgentAnuncio() as urgent" 
-       class="bg-gradient-to-r from-red-600 to-orange-500 rounded-2xl p-4 shadow-lg shadow-red-100 flex items-center justify-between animate-pulse">
+  <div *ngIf="unreadUrgentAnuncio() as urgent"
+    class="bg-gradient-to-r from-red-600 to-orange-500 rounded-2xl p-4 shadow-lg shadow-red-100 flex items-center justify-between animate-pulse">
     <div class="flex items-center gap-3">
       <div class="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center border border-white/30">
         <i class="pi pi-exclamation-triangle text-white text-lg"></i>
@@ -22,8 +22,8 @@
         <p class="text-white/90 text-xs font-bold">{{ urgent.titulo }}</p>
       </div>
     </div>
-    <button (click)="marcarAnuncioLeido(urgent)" 
-            class="px-4 py-2 bg-white/20 hover:bg-white/30 border border-white/40 rounded-xl text-white text-[10px] font-black uppercase tracking-widest transition-all">
+    <button (click)="marcarAnuncioLeido(urgent)"
+      class="px-4 py-2 bg-white/20 hover:bg-white/30 border border-white/40 rounded-xl text-white text-[10px] font-black uppercase tracking-widest transition-all">
       Entendido
     </button>
   </div>
@@ -42,7 +42,9 @@
           <div *ngFor="let oferta of ofertas()"
             class="bg-slate-50/50 border border-slate-100 rounded-2xl p-5 hover:border-blue-200 hover:bg-white hover:shadow-md transition-all relative group">
             <div class="flex justify-between items-start mb-3">
-              <h3 class="text-lg font-black text-slate-800 leading-tight pr-8 group-hover:text-[var(--p-primary-entidad-600)] transition-colors">{{ oferta.nombre }}</h3>
+              <h3
+                class="text-lg font-black text-slate-800 leading-tight pr-8 group-hover:text-[var(--p-primary-entidad-600)] transition-colors">
+                {{ oferta.nombre }}</h3>
               <p-tag [value]="oferta.estado === 'SIN_CUPOS' ? 'Sin Cupos' : (oferta.cupos > 0 ? 'Activa' : 'Inactiva')"
                 [severity]="oferta.estado === 'SIN_CUPOS' ? 'danger' : (oferta.cupos > 0 ? 'success' : 'warn')"
                 styleClass="!rounded-lg !text-[10px] !px-2.5">
@@ -63,7 +65,8 @@
                 <div class="w-7 h-7 rounded-lg bg-blue-50 flex items-center justify-center">
                   <i class="pi pi-calendar text-blue-600 text-xs"></i>
                 </div>
-                <span class="font-medium">{{ oferta.fechaInicio | date:'dd/MM/yyyy' }} - {{ oferta.fechaFin | date:'dd/MM/yyyy' }}</span>
+                <span class="font-medium">{{ oferta.fechaInicio | date:'dd/MM/yyyy' }} - {{ oferta.fechaFin |
+                  date:'dd/MM/yyyy' }}</span>
               </div>
             </div>
 
@@ -80,10 +83,12 @@
 
     <!-- SIDEBAR: ANUNCIOS -->
     <div class="xl:col-span-4 flex flex-col gap-6">
-      <div class="bg-gradient-to-br from-slate-900 to-slate-800 rounded-3xl p-6 shadow-xl border border-slate-700 relative overflow-hidden">
+      <div
+        class="bg-gradient-to-br from-slate-900 to-slate-800 rounded-3xl p-6 shadow-xl border border-slate-700 relative overflow-hidden">
         <!-- Decoration -->
-        <div class="absolute -bottom-10 -right-10 w-40 h-40 rounded-full bg-blue-500/10 blur-3xl pointer-events-none"></div>
-        
+        <div class="absolute -bottom-10 -right-10 w-40 h-40 rounded-full bg-blue-500/10 blur-3xl pointer-events-none">
+        </div>
+
         <div class="relative z-10 flex flex-col h-full">
           <div class="flex items-center justify-between mb-6">
             <div class="inline-flex items-center gap-2">
@@ -92,8 +97,8 @@
                 <span class="text-[11px] font-black text-white uppercase tracking-widest">Comunicados</span>
               </div>
             </div>
-            <span *ngIf="anunciosPendientes() > 0" 
-                  class="text-[10px] font-bold text-blue-300 bg-blue-500/20 px-2.5 py-1 rounded-lg border border-blue-500/20 animate-pulse tracking-tight">
+            <span *ngIf="anunciosPendientes() > 0"
+              class="text-[10px] font-bold text-blue-300 bg-blue-500/20 px-2.5 py-1 rounded-lg border border-blue-500/20 animate-pulse tracking-tight">
               {{ anunciosPendientes() }} NUEVOS
             </span>
           </div>
@@ -105,39 +110,119 @@
             </div>
 
             @for (anuncio of anuncios(); track anuncio.id) {
-              <div (click)="marcarAnuncioLeido(anuncio)" 
-                   class="group relative p-4 rounded-2xl border transition-all cursor-pointer"
-                   [ngClass]="anuncio.leido 
+            <div (click)="marcarAnuncioLeido(anuncio)"
+              class="group relative p-4 rounded-2xl border transition-all cursor-pointer" [ngClass]="anuncio.leido 
                       ? 'bg-white/5 border-white/5 opacity-50' 
                       : 'bg-white/10 border-white/10 hover:bg-white/20 shadow-lg hover:-translate-y-0.5'">
-                
-                <div class="flex items-start gap-3">
-                  <div class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 transition-transform group-hover:scale-110"
-                       [ngClass]="anuncio.urgente ? 'bg-red-500/80 text-white' : 'bg-white/10 text-white/80'">
-                    <i [class]="anuncio.urgente ? 'pi pi-exclamation-triangle' : 'pi pi-info-circle'" class="text-xs"></i>
-                  </div>
-                  
-                  <div class="flex-1 min-w-0">
-                    <div class="flex items-center justify-between gap-2">
-                      <h4 class="text-[13px] font-bold text-white truncate tracking-tight">{{ anuncio.titulo }}</h4>
-                      <span class="text-[9px] font-bold text-white/40 uppercase whitespace-nowrap">{{ anuncio.fechaPublicacion | date:'dd MMM' }}</span>
-                    </div>
-                    <p class="text-[11px] text-white/60 leading-relaxed mt-1 line-clamp-2" 
-                       [ngClass]="{'!text-white/90 !font-medium': !anuncio.leido}">
-                      {{ anuncio.contenido }}
-                    </p>
-                  </div>
+
+              <div class="flex items-start gap-3">
+                <div
+                  class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 transition-transform group-hover:scale-110"
+                  [ngClass]="anuncio.urgente ? 'bg-red-500/80 text-white' : 'bg-white/10 text-white/80'">
+                  <i [class]="anuncio.urgente ? 'pi pi-exclamation-triangle' : 'pi pi-info-circle'" class="text-xs"></i>
                 </div>
-                
-                <div *ngIf="!anuncio.leido" 
-                     class="absolute top-2 right-2 w-1.5 h-1.5 bg-blue-400 rounded-full shadow-[0_0_8px_rgba(96,165,250,0.8)]">
+
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center justify-between gap-2">
+                    <h4 class="text-[13px] font-bold text-white truncate tracking-tight">{{ anuncio.titulo }}</h4>
+                    <span class="text-[9px] font-bold text-white/40 uppercase whitespace-nowrap">{{
+                      anuncio.fechaPublicacion | date:'dd MMM' }}</span>
+                  </div>
+                  <p class="text-[11px] text-white/60 leading-relaxed mt-1 line-clamp-2"
+                    [ngClass]="{'!text-white/90 !font-medium': !anuncio.leido}">
+                    {{ anuncio.contenido }}
+                  </p>
                 </div>
               </div>
+
+              <div *ngIf="!anuncio.leido"
+                class="absolute top-2 right-2 w-1.5 h-1.5 bg-blue-400 rounded-full shadow-[0_0_8px_rgba(96,165,250,0.8)]">
+              </div>
+            </div>
             }
           </div>
         </div>
       </div>
-      
+
+      <!-- TARJETA RESUMEN DE ACTIVIDADES Y PROGRESO POR COLEGIO -->
+      <div class="bg-white rounded-3xl p-6 shadow-xl border border-slate-200/80 relative overflow-hidden flex flex-col gap-5">
+        <!-- Header -->
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-2xl bg-indigo-50 border border-indigo-100 flex items-center justify-center text-indigo-600 shadow-sm">
+              <i class="pi pi-chart-bar text-sm"></i>
+            </div>
+            <div>
+              <h3 class="text-sm font-black text-slate-800 uppercase tracking-tight">Seguimiento por Colegio</h3>
+              <p class="text-[11px] text-slate-400 font-medium">Actividades y avance estudiantil</p>
+            </div>
+          </div>
+          <button (click)="cargarResumen()" class="p-2 rounded-xl text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 transition-all" title="Recargar métricas">
+            <i class="pi pi-refresh text-xs" [ngClass]="{'animate-spin': cargandoResumen()}"></i>
+          </button>
+        </div>
+
+        <!-- Metric Badges Row -->
+        <div *ngIf="resumenEntidad() as res" class="grid grid-cols-3 gap-2 text-center">
+          <div class="bg-amber-50/80 border border-amber-200/70 rounded-2xl p-3 flex flex-col items-center justify-center">
+            <span class="text-lg font-black text-amber-600 leading-tight">{{ res.totalActividadesPorAprobar }}</span>
+            <span class="text-[10px] font-bold text-amber-800 uppercase tracking-tight mt-0.5">Por Aprobar</span>
+          </div>
+          <div class="bg-blue-50/80 border border-blue-200/70 rounded-2xl p-3 flex flex-col items-center justify-center">
+            <span class="text-lg font-black text-blue-600 leading-tight">{{ res.totalEstudiantesEnCurso }}</span>
+            <span class="text-[10px] font-bold text-blue-800 uppercase tracking-tight mt-0.5">En Curso</span>
+          </div>
+          <div class="bg-emerald-50/80 border border-emerald-200/70 rounded-2xl p-3 flex flex-col items-center justify-center">
+            <span class="text-lg font-black text-emerald-600 leading-tight">{{ res.totalEstudiantesFinalizados }}</span>
+            <span class="text-[10px] font-bold text-emerald-800 uppercase tracking-tight mt-0.5">Completados</span>
+          </div>
+        </div>
+
+        <!-- Breakdown List per Colegio -->
+        <div class="space-y-3 max-h-[380px] overflow-y-auto pr-1 custom-scrollbar">
+          <div *ngIf="!resumenEntidad() || (resumenEntidad()?.resumenPorColegio?.length === 0)" class="py-8 flex flex-col items-center justify-center text-slate-400">
+            <i class="pi pi-graduation-cap text-3xl mb-2 text-slate-300"></i>
+            <p class="text-xs font-bold text-slate-500">No hay estudiantes activos asignados</p>
+          </div>
+
+          <div *ngFor="let col of resumenEntidad()?.resumenPorColegio"
+            class="p-4 rounded-2xl border border-slate-100 bg-slate-50/60 hover:bg-white hover:border-indigo-100 hover:shadow-md transition-all space-y-2.5">
+            <div class="flex justify-between items-start gap-2">
+              <div class="flex-1 min-w-0">
+                <h4 class="text-xs font-black text-slate-800 truncate" [title]="col.nombreColegio">{{ col.nombreColegio }}</h4>
+                <div class="flex items-center gap-2 mt-1">
+                  <span class="text-[10px] font-bold text-slate-500">
+                    <i class="pi pi-users text-[9px] mr-1 text-slate-400"></i>{{ col.totalEstudiantes }} estudiante(s)
+                  </span>
+                  <span class="text-slate-300">•</span>
+                  <span class="text-[10px] font-bold text-emerald-600">
+                    <i class="pi pi-check-circle text-[9px] mr-1 text-emerald-500"></i>{{ col.estudiantesFinalizados }} graduados
+                  </span>
+                </div>
+              </div>
+
+              <!-- Alert badge if pending activities -->
+              <span *ngIf="col.actividadesPorAprobar > 0"
+                class="px-2 py-1 bg-amber-100 text-amber-800 border border-amber-200/80 rounded-lg text-[10px] font-black tracking-tight shrink-0 flex items-center gap-1 animate-pulse">
+                <i class="pi pi-clock text-[9px]"></i> {{ col.actividadesPorAprobar }} pendientes
+              </span>
+            </div>
+
+            <!-- Progress bar -->
+            <div class="space-y-1">
+              <div class="flex justify-between items-center text-[10px] font-bold text-slate-500">
+                <span>Progreso horas: {{ col.promedioHorasValidadas }}h / 80h</span>
+                <span class="text-indigo-600">{{ col.porcentajeProgreso }}%</span>
+              </div>
+              <div class="w-full bg-slate-200/70 h-2 rounded-full overflow-hidden">
+                <div class="bg-indigo-600 h-full rounded-full transition-all duration-500"
+                  [style.width.%]="col.porcentajeProgreso > 100 ? 100 : col.porcentajeProgreso"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <!-- INFO CARD -->
       <div class="bg-blue-50 border border-blue-100 rounded-2xl p-5">
         <div class="flex gap-3">
@@ -145,11 +230,11 @@
           <div>
             <h4 class="text-xs font-black text-blue-900 uppercase tracking-tight mb-1">Información Importante</h4>
             <p class="text-[11px] text-blue-700 leading-relaxed">
-              Recuerda revisar periódicamente esta sección para estar al tanto de cambios en la normativa, fechas de entrega de informes y nuevas convocatorias institucionales.
+              Recuerda revisar periódicamente las evidencias cargadas por los estudiantes para validar y acreditar sus horas de servicio social oportunamente.
             </p>
           </div>
         </div>
       </div>
     </div>
   </div>
-</div>
+</div>

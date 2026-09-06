@@ -13,7 +13,6 @@ export * from './pages/adelanto-horas/adelanto-horas.component';
 export * from './pages/configuracion/configuracion.component';
 export * from './pages/convenios/convenios.component';
 export * from './pages/dashboard/dashboard-coordinador.component';
-export * from './pages/entidades/entidades.component';
 export * from './pages/estudiantes/estudiantes.component';
 export * from './pages/gestion-anuncios/gestion-anuncios.component';
 export * from './pages/inicio/inicio.component';

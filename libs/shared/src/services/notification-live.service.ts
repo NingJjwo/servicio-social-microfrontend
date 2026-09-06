@@ -1,5 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { merge, Observable } from 'rxjs';
+import { AuthService } from 'shared-auth';
 import { WebsocketService } from './websocket.service';
 
 /**
@@ -17,6 +18,7 @@ import { WebsocketService } from './websocket.service';
 })
 export class NotificationLiveService {
   private readonly ws = inject(WebsocketService);
+  private readonly authService = inject(AuthService);
 
   /**
    * Conecta el socket y devuelve el stream mergeado de los topics
@@ -31,6 +33,13 @@ export class NotificationLiveService {
       topics.push(`/topic/notificaciones/${ssId}`);
     } else if (rol === 'Coordinador' || rol === 'Admin') {
       topics.push('/topic/notificaciones/coordinacion');
+    } else if (rol === 'Entidad') {
+      topics.push('/topic/notificaciones/entidad');
+      const token = this.authService.currentUser();
+      const entidadId = (token as any)?.['id_ent_ss'] || (token as any)?.['ss-id-ent-edu'];
+      if (entidadId) {
+        topics.push(`/topic/notificaciones/entidad/${entidadId}`);
+      }
     }
 
     return merge(topics.map((t) => this.ws.subscribeTopic(t)));

@@ -1,9 +1,11 @@
-import { Component, inject } from '@angular/core';
+import { Component, OnInit, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { RippleModule } from 'primeng/ripple';
 import { TooltipModule } from 'primeng/tooltip';
 import { AuthService, primaryRoleLabel } from 'shared-auth';
+import { UsuarioService } from '@shared/services/usuario.service';
+import { Usuario } from '@shared/models/usuario.model';
 import { NotificationCenterComponent } from '@shared/components/notification-center/notification-center.component';
 
 interface NavItem {
@@ -26,15 +28,40 @@ interface NavItem {
   ],
   templateUrl: './navbar-entidad.component.html'
 })
-export class NavbarEntidadComponent {
+export class NavbarEntidadComponent implements OnInit {
   readonly authService = inject(AuthService);
+  private readonly usuarioService = inject(UsuarioService);
   private readonly router = inject(Router);
 
+  readonly usuario = signal<Usuario | null>(null);
+
+  readonly nombreCompleto = computed(() => {
+    const usr = this.usuario();
+    return usr ? `${usr.nombres} ${usr.apellidos}` : 'Cargando...';
+  });
+
+  readonly iniciales = computed(() => {
+    const usr = this.usuario();
+    if (!usr) return '';
+    return `${usr.nombres?.charAt(0) || ''}${usr.apellidos?.charAt(0) || ''}`.toUpperCase();
+  });
   readonly primaryRole = 'Entidad';
 
   readonly navItems: NavItem[] = [
-    { label: 'Gestión de Plazas', icon: 'pi pi-briefcase', route: '/entidad/plazas' },
+    { label: 'Gestión de Convocatorias', icon: 'pi pi-briefcase', route: '/entidad/plazas' },
   ];
+
+  ngOnInit(): void {
+    const tokenPayload = this.authService.currentUser();
+    const ssId = (tokenPayload as any)?.['ss-id'];
+
+    if (ssId) {
+      this.usuarioService.getUsuario(ssId).subscribe({
+        next: (usr: Usuario) => this.usuario.set(usr),
+        error: (err: any) => console.error('Error fetching usuario in Navbar Entidad:', err)
+      });
+    }
+  }
 
   onLogout() {
     this.authService.logout();

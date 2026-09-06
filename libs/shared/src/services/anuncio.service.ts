@@ -1,8 +1,11 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, tap } from 'rxjs';
+import { Observable, map, tap } from 'rxjs';
 import { environment } from '@env/environment';
 import { AnuncioRequest, AnuncioResponse } from '../models/anuncio.model';
+
+interface ApiListResponse<T> { data: T[]; }
+interface ApiDataResponse<T> { data: T; }
 
 @Injectable({ providedIn: 'root' })
 export class AnuncioService {
@@ -10,15 +13,23 @@ export class AnuncioService {
     private readonly apiUrl = `${environment.apiUrl}/anuncios`;
 
     getAnuncios(): Observable<AnuncioResponse[]> {
-        return this.http.get<AnuncioResponse[]>(this.apiUrl);
+        return this.http.get<ApiListResponse<AnuncioResponse>>(this.apiUrl).pipe(
+            map(resp => resp.data ?? []),
+            tap(list => console.log('[Anuncios] Anuncios activos:', list))
+        );
     }
 
     getAnunciosAdmin(): Observable<AnuncioResponse[]> {
-        return this.http.get<AnuncioResponse[]>(`${this.apiUrl}/admin`);
+        return this.http.get<ApiListResponse<AnuncioResponse>>(`${this.apiUrl}/admin`).pipe(
+            map(resp => resp.data ?? []),
+            tap(list => console.log('[Anuncios] Anuncios Admin:', list))
+        );
     }
 
     crearAnuncio(request: AnuncioRequest): Observable<AnuncioResponse> {
-        return this.http.post<AnuncioResponse>(this.apiUrl, request);
+        return this.http.post<ApiDataResponse<AnuncioResponse>>(this.apiUrl, request).pipe(
+            map(resp => resp.data)
+        );
     }
 
     marcarComoLeido(id: string): Observable<any> {
@@ -34,7 +45,9 @@ export class AnuncioService {
     }
 
     actualizarAnuncio(id: string, request: AnuncioRequest): Observable<AnuncioResponse> {
-        return this.http.put<AnuncioResponse>(`${this.apiUrl}/${id}`, request);
+        return this.http.put<ApiDataResponse<AnuncioResponse>>(`${this.apiUrl}/${id}`, request).pipe(
+            map(resp => resp.data)
+        );
     }
 
     eliminarAnuncio(id: string): Observable<any> {

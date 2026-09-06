@@ -16,16 +16,18 @@
       </div>
 
       <div class="flex items-center gap-2 flex-wrap">
-        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-green-50 border border-green-100 text-xs font-bold text-green-700">
+        <span
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-green-50 border border-green-100 text-xs font-bold text-green-700">
           <i class="pi pi-check-circle text-[11px]"></i>
           {{ totalPresentes() }} presentes
         </span>
-        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-50 border border-red-100 text-xs font-bold text-red-700">
+        <span
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-50 border border-red-100 text-xs font-bold text-red-700">
           <i class="pi pi-times-circle text-[11px]"></i>
           {{ totalAusentes() }} ausentes
         </span>
-        <p-button icon="pi pi-refresh" [text]="true" severity="secondary" size="small"
-          pTooltip="Recargar" tooltipPosition="top" (onClick)="cargar()" [loading]="cargando()">
+        <p-button icon="pi pi-refresh" [text]="true" severity="secondary" size="small" pTooltip="Recargar"
+          tooltipPosition="top" (onClick)="cargar()" [loading]="cargando()">
         </p-button>
       </div>
 
@@ -40,51 +42,31 @@
           {{ seleccionados().size }} seleccionado(s)
         </span>
         <div class="flex items-center gap-1 rounded-lg border border-slate-200 overflow-hidden">
-          <button
-            class="px-3 py-1.5 text-xs font-bold transition-colors"
-            [class.bg-green-500]="modoAsistencia()"
-            [class.text-white]="modoAsistencia()"
-            [class.text-slate-600]="!modoAsistencia()"
-            [class.bg-white]="!modoAsistencia()"
-            (click)="modoAsistencia.set(true)">
+          <button class="px-3 py-1.5 text-xs font-bold transition-colors" [class.bg-green-500]="modoAsistencia()"
+            [class.text-white]="modoAsistencia()" [class.text-slate-600]="!modoAsistencia()"
+            [class.bg-white]="!modoAsistencia()" (click)="modoAsistencia.set(true)">
             Presente
           </button>
-          <button
-            class="px-3 py-1.5 text-xs font-bold transition-colors"
-            [class.bg-red-500]="!modoAsistencia()"
-            [class.text-white]="!modoAsistencia()"
-            [class.text-slate-600]="modoAsistencia()"
-            [class.bg-white]="modoAsistencia()"
-            (click)="modoAsistencia.set(false)">
+          <button class="px-3 py-1.5 text-xs font-bold transition-colors" [class.bg-red-500]="!modoAsistencia()"
+            [class.text-white]="!modoAsistencia()" [class.text-slate-600]="modoAsistencia()"
+            [class.bg-white]="modoAsistencia()" (click)="modoAsistencia.set(false)">
             Ausente
           </button>
         </div>
-        <p-button
-          [label]="modoAsistencia() ? 'Marcar Presente' : 'Marcar Ausente'"
-          [icon]="modoAsistencia() ? 'pi pi-check' : 'pi pi-times'"
-          [severity]="modoAsistencia() ? 'success' : 'danger'"
-          size="small"
-          [loading]="guardando()"
-          [disabled]="seleccionados().size === 0"
-          (onClick)="registrarMasivo()">
+        <p-button [label]="modoAsistencia() ? 'Marcar Presente' : 'Marcar Ausente'"
+          [icon]="modoAsistencia() ? 'pi pi-check' : 'pi pi-times'" [severity]="modoAsistencia() ? 'success' : 'danger'"
+          size="small" [loading]="guardando()" [disabled]="seleccionados().size === 0" (onClick)="registrarMasivo()">
         </p-button>
       </div>
     </div>
 
-    <p-table
-      [value]="estudiantes()"
-      [loading]="cargando()"
-      responsiveLayout="scroll"
-      styleClass="p-datatable-striped"
+    <p-table [value]="estudiantes()" [loading]="cargando()" responsiveLayout="scroll" styleClass="p-datatable-striped"
       [tableStyle]="{'min-width': '700px'}">
 
       <ng-template pTemplate="header">
         <tr>
           <th class="!px-4 !py-3 w-10">
-            <p-checkbox
-              [binary]="true"
-              [ngModel]="todosSeleccionados()"
-              (ngModelChange)="toggleTodos()"
+            <p-checkbox [binary]="true" [ngModel]="todosSeleccionados()" (ngModelChange)="toggleTodos()"
               inputId="select-all">
             </p-checkbox>
           </th>
@@ -99,15 +81,14 @@
       <ng-template pTemplate="body" let-est>
         <tr class="hover:bg-slate-50/50 transition-colors">
           <td class="!px-4 !py-3.5">
-            <p-checkbox
-              [binary]="true"
-              [ngModel]="isSeleccionado(est.idEstudiante)"
+            <p-checkbox [binary]="true" [ngModel]="isSeleccionado(est.idEstudiante)"
               (ngModelChange)="toggleSeleccion(est.idEstudiante)">
             </p-checkbox>
           </td>
           <td class="!px-4 !py-3.5">
             <div class="flex items-center gap-2">
-              <div class="w-7 h-7 rounded-full bg-[var(--p-primary-entidad-100)] flex items-center justify-center shrink-0">
+              <div
+                class="w-7 h-7 rounded-full bg-[var(--p-primary-entidad-100)] flex items-center justify-center shrink-0">
                 <i class="pi pi-user text-[var(--p-primary-entidad-700)] text-xs"></i>
               </div>
               <span class="text-sm font-semibold text-slate-800">{{ est.nombres }} {{ est.apellidos }}</span>
@@ -117,31 +98,20 @@
             <span class="text-sm font-medium text-slate-600">{{ est.identificacion }}</span>
           </td>
           <td class="text-center !px-4 !py-3.5">
-            <p-tag
-              [value]="getLabelAsistencia(est.asistencia)"
-              [severity]="getSeverityAsistencia(est.asistencia)"
+            <p-tag [value]="getLabelAsistencia(est.asistencia)" [severity]="getSeverityAsistencia(est.asistencia)"
               styleClass="!text-[10px] !font-bold">
             </p-tag>
           </td>
           <td class="text-center !px-4 !py-3.5">
-            <p-tag
-              [value]="est.estadoValidation"
-              [severity]="getSeverityEstado(est.estadoValidation)"
+            <p-tag [value]="est.estadoValidation" [severity]="getSeverityEstado(est.estadoValidation)"
               styleClass="!text-[10px] !font-bold">
             </p-tag>
           </td>
           <td class="text-center !px-4 !py-3.5">
-            <p-button
-              *ngIf="est.asistencia && est.estadoValidation === 'PENDIENTE'; else sinValidar"
-              icon="pi pi-verified"
-              [rounded]="true"
-              [text]="true"
-              severity="success"
-              size="small"
-              pTooltip="Validar actividad y sumar horas"
-              tooltipPosition="top"
-              [loading]="validando() === est.idEstudiante"
-              (onClick)="validar(est.idEstudiante)">
+            <p-button *ngIf="est.asistencia && est.estadoValidation === 'PENDIENTE'; else sinValidar"
+              icon="pi pi-verified" [rounded]="true" [text]="true" severity="success" size="small"
+              pTooltip="Validar actividad y sumar horas" tooltipPosition="top"
+              [loading]="validando() === est.idEstudiante" (onClick)="validar(est.idEstudiante)">
             </p-button>
             <ng-template #sinValidar>
               <span class="text-xs text-slate-300">—</span>
