@@ -1,4 +1,3 @@
-/** Formatea fecha ISO a `dd/MM/yyyy`. Función pura. */
 export function formatDate(value: string | Date | null | undefined): string {
   if (!value) return '—';
   const d = value instanceof Date ? value : new Date(value);
@@ -8,7 +7,6 @@ export function formatDate(value: string | Date | null | undefined): string {
   return `${dd}/${mm}/${d.getFullYear()}`;
 }
 
-/** Formatea fecha+hora a `dd/MM/yyyy HH:mm`. */
 export function formatDateTime(value: string | Date | null | undefined): string {
   if (!value) return '—';
   const d = value instanceof Date ? value : new Date(value);
