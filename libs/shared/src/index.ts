@@ -41,4 +41,4 @@ export * from './services/postulaciones/postulacion.service';
 export * from './services/certificados/certificado.service';
 
 export * from './utils/date-formatter.util';
-export * from './utils/excel.helper';
+export * from './utils/file.util';
