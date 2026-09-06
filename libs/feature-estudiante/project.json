@@ -1,0 +1,12 @@
+{
+  "name": "feature-estudiante",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/feature-estudiante/src",
+  "prefix": "lib",
+  "tags": [
+    "scope:feature-estudiante",
+    "scope:feature"
+  ],
+  "projectType": "library",
+  "targets": {}
+}

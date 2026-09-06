@@ -8,7 +8,7 @@ import { PasswordModule } from 'primeng/password';
 import { ButtonModule } from 'primeng/button';
 import { RippleModule } from 'primeng/ripple';
 import { firstValueFrom } from 'rxjs';
-import { AuthService } from '../services/auth.service';
+import { AuthService } from 'shared-auth/services/auth.service';
 import { MessageService } from 'primeng/api';
 import { ToastModule } from 'primeng/toast';
 import {
@@ -17,8 +17,8 @@ import {
   slugForRole,
   holdsContextRole,
   contextRoleOf,
-} from '../role-home';
-import type { RoleName } from '../role-home';
+} from 'shared-auth/role-home';
+import type { RoleName } from 'shared-auth/role-home';
 
 @Component({
   selector: 'app-login-page',

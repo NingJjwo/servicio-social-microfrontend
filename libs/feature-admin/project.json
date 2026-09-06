@@ -1,0 +1,12 @@
+{
+  "name": "feature-admin",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/feature-admin/src",
+  "prefix": "lib",
+  "tags": [
+    "scope:feature-admin",
+    "scope:feature"
+  ],
+  "projectType": "library",
+  "targets": {}
+}

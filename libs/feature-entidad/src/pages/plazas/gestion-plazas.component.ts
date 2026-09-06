@@ -1,0 +1,157 @@
+import { Component, OnInit, inject, signal } from '@angular/core';
+import { Router } from '@angular/router';
+import { CommonModule } from '@angular/common';
+import { ButtonModule } from 'primeng/button';
+import { ToastModule } from 'primeng/toast';
+import { TagModule } from 'primeng/tag';
+import { MessageService } from 'primeng/api';
+import { DialogService, DynamicDialogModule } from 'primeng/dynamicdialog';
+import { OfertaEntidadService } from '@shared/services/oferta-entidad.service';
+import { OfertaEntidad } from '@shared/models/oferta-entidad.model';
+import { AuthService } from 'shared-auth';
+import { UsuarioService } from '@shared/services/usuario.service';
+import { ModalPlazaComponent } from '../../components/modal-plaza/modal-plaza.component';
+import { AnuncioService } from '@shared/services/anuncio.service';
+import { AnuncioResponse } from '@shared/models/anuncio.model';
+import { computed } from '@angular/core';
+
+@Component({
+  selector: 'app-gestion-plazas',
+  standalone: true,
+  imports: [CommonModule, ButtonModule, ToastModule, TagModule, DynamicDialogModule],
+  providers: [DialogService],
+  templateUrl: './gestion-plazas.component.html'
+})
+export class GestionPlazasComponent implements OnInit {
+  private readonly ofertaService = inject(OfertaEntidadService);
+  private readonly authService = inject(AuthService);
+  private readonly usuarioService = inject(UsuarioService);
+  private readonly dialogService = inject(DialogService);
+  private readonly messageService = inject(MessageService);
+  private readonly router = inject(Router);
+  private readonly anuncioService = inject(AnuncioService);
+
+  readonly ofertas = signal<OfertaEntidad[]>([]);
+  readonly anuncios = signal<AnuncioResponse[]>([]);
+  private entidadId: string | null = null;
+
+  ngOnInit() {
+    this.cargarDatos();
+    this.cargarAnuncios();
+  }
+
+  cargarDatos() {
+    const tokenPayload = this.authService.currentUser();
+    let ssId = (tokenPayload as any)?.['ss-id'];
+    if (Array.isArray(ssId)) ssId = ssId[0];
+
+
+    let tokenEntidadId = (tokenPayload as any)?.['ss-id-ent-edu'] || (tokenPayload as any)?.['id_ent_ss'];
+    if (Array.isArray(tokenEntidadId)) tokenEntidadId = tokenEntidadId[0];
+
+    const correo = (tokenPayload as any)?.['email'] || (tokenPayload as any)?.['preferred_username'];
+
+    if (tokenEntidadId) {
+      this.entidadId = tokenEntidadId;
+      this.cargarOfertas(this.entidadId!);
+    } else if (ssId) {
+      this.usuarioService.getUsuario(ssId).subscribe({
+        next: (usr) => this.procesarUsuario(usr),
+        error: (err) => console.error('Error al llamar a getUsuario:', err)
+      });
+    } else if (correo) {
+      this.usuarioService.getUsuarioByCorreo(correo).subscribe({
+        next: (usr) => this.procesarUsuario(usr),
+        error: (err) => console.error('Error al llamar a getUsuarioByCorreo:', err)
+      });
+    } else {
+      this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Sesión inválida (sin correo ni UUID).' });
+    }
+  }
+
+  private procesarUsuario(usr: any) {
+    if (usr.idEntidadSs) {
+      this.entidadId = usr.idEntidadSs;
+      this.cargarOfertas(this.entidadId!);
+    } else {
+      this.messageService.add({ severity: 'error', summary: 'Error', detail: 'El usuario no está asociado a una entidad receptora.' });
+    }
+  }
+
+  openNuevaPlaza() {
+    if (!this.entidadId) {
+      this.messageService.add({ severity: 'error', summary: 'Error', detail: 'No se pudo identificar su entidad' });
+      return;
+    }
+    const ref = this.dialogService.open(ModalPlazaComponent, {
+      header: 'Nueva Plaza',
+      width: '600px',
+      data: {
+        entidadId: this.entidadId
+      }
+    });
+
+    if (ref) {
+      ref.onClose.subscribe(result => {
+        if (result) {
+          this.cargarOfertas(this.entidadId!);
+          this.messageService.add({ severity: 'success', summary: 'Éxito', detail: 'Plaza creada exitosamente' });
+        }
+      });
+    }
+  }
+
+  openEditarPlaza(oferta: OfertaEntidad) {
+    const ref = this.dialogService.open(ModalPlazaComponent, {
+      header: 'Editar Plaza',
+      width: '600px',
+      data: {
+        oferta,
+        entidadId: this.entidadId
+      }
+    });
+
+    if (ref) {
+      ref.onClose.subscribe(result => {
+        if (result) {
+          this.cargarOfertas(this.entidadId!);
+          this.messageService.add({ severity: 'success', summary: 'Éxito', detail: 'Plaza actualizada exitosamente' });
+        }
+      });
+    }
+  }
+
+  cargarOfertas(entidadId: string) {
+    this.ofertaService.getByEntidadSs(entidadId).subscribe(data => {
+      this.ofertas.set(data);
+    });
+  }
+
+  irAPlaza(ofertaId: string) {
+    this.router.navigate(['/entidad/plazas', ofertaId]);
+  }
+
+  private cargarAnuncios(): void {
+    this.anuncioService.getAnuncios().subscribe({
+      next: (resp: AnuncioResponse[]) => this.anuncios.set(resp),
+      error: (err: any) => console.error('Error fetching anuncios:', err)
+    });
+  }
+
+  marcarAnuncioLeido(anuncio: AnuncioResponse): void {
+    if (anuncio.leido) return;
+    this.anuncioService.marcarComoLeido(anuncio.id).subscribe({
+      next: () => {
+        this.anuncios.update((list: AnuncioResponse[]) => list.map((a: AnuncioResponse) => a.id === anuncio.id ? { ...a, leido: true } : a));
+      }
+    });
+  }
+
+  readonly unreadUrgentAnuncio = computed(() =>
+    this.anuncios().find((a: AnuncioResponse) => a.urgente && !a.leido)
+  );
+
+  readonly anunciosPendientes = computed(() =>
+    this.anuncios().filter((a: AnuncioResponse) => !a.leido).length
+  );
+}
