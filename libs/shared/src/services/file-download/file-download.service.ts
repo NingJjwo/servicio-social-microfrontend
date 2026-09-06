@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { downloadBlob } from '../../utils/excel.helper';
+import { downloadBlob } from '../../utils/file.util';
 
 export interface DescargableArchivo {
   descargar(blob: Blob, filename: string): void;
