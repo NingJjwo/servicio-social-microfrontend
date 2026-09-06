@@ -32,7 +32,7 @@
           <i class="pi pi-database text-indigo-400"></i>
           <div>
             <p class="text-[9px] font-bold uppercase tracking-widest text-slate-400">Total eventos</p>
-            <p class="text-sm font-black leading-none text-white">{{ totalElements | number }}</p>
+            <p class="text-sm font-black leading-none text-white">{{ totalElements() | number }}</p>
           </div>
         </div>
 
@@ -41,11 +41,11 @@
           <i class="pi pi-calendar text-purple-400"></i>
           <div>
             <p class="text-[9px] font-bold uppercase tracking-widest text-slate-400">Página</p>
-            <p class="text-sm font-black leading-none text-white">{{ currentPage + 1 }}</p>
+            <p class="text-sm font-black leading-none text-white">{{ currentPage() + 1 }}</p>
           </div>
         </div>
 
-        <button (click)="exportarPdf()" [disabled]="isExporting()" class="flex items-center gap-2 rounded-xl bg-gradient-to-r from-red-600 to-red-500
+        <button (click)="exportar('pdf')" [disabled]="isExporting()" class="flex items-center gap-2 rounded-xl bg-gradient-to-r from-red-600 to-red-500
                  px-4 py-2.5 text-xs font-bold uppercase tracking-wide text-white shadow-lg
                  shadow-red-600/30 transition-all hover:-translate-y-px hover:shadow-red-500/50
                  disabled:opacity-50 disabled:cursor-not-allowed">
@@ -53,7 +53,7 @@
           {{ isExporting() ? 'Exportando…' : 'PDF' }}
         </button>
 
-        <button (click)="exportarExcel()" [disabled]="isExporting()" class="flex items-center gap-2 rounded-xl bg-gradient-to-r from-green-600 to-green-500
+        <button (click)="exportar('excel')" [disabled]="isExporting()" class="flex items-center gap-2 rounded-xl bg-gradient-to-r from-green-600 to-green-500
                  px-4 py-2.5 text-xs font-bold uppercase tracking-wide text-white shadow-lg
                  shadow-green-600/30 transition-all hover:-translate-y-px hover:shadow-green-500/50
                  disabled:opacity-50 disabled:cursor-not-allowed">
@@ -76,7 +76,7 @@
         <label class="text-[10px] font-bold uppercase tracking-widest text-slate-500">
           Tipo de cambio
         </label>
-        <p-select [(ngModel)]="selectedTipo" [options]="tiposCambio" optionLabel="label" optionValue="value"
+        <p-select [(ngModel)]="filtros.tipoCambio" [options]="tiposCambio" optionLabel="label" optionValue="value"
           placeholder="Todos" [showClear]="true" appendTo="body"
           [styleClass]="'w-full rounded-xl border-slate-200 text-sm'" />
       </div>
@@ -85,7 +85,7 @@
         <label class="text-[10px] font-bold uppercase tracking-widest text-slate-500">
           ID Usuario (UUID)
         </label>
-        <input pInputText type="text" [(ngModel)]="idUsuarioFiltro" placeholder="xxxxxxxx-xxxx-xxxx-xxxx" class="p-inputtext-sm w-full rounded-xl border-slate-200
+        <input pInputText type="text" [(ngModel)]="filtros.idUsuario" placeholder="xxxxxxxx-xxxx-xxxx-xxxx" class="p-inputtext-sm w-full rounded-xl border-slate-200
                  bg-slate-50/50 transition-all focus:bg-white" />
       </div>
 
@@ -93,7 +93,7 @@
         <label class="text-[10px] font-bold uppercase tracking-widest text-slate-500">
           Desde
         </label>
-        <p-datepicker [(ngModel)]="fechaDesde" [showTime]="true" hourFormat="24" dateFormat="dd/mm/yy"
+        <p-datepicker [(ngModel)]="filtros.fechaDesde" [showTime]="true" hourFormat="24" dateFormat="dd/mm/yy"
           placeholder="DD/MM/AAAA HH:mm" [showClear]="true" appendTo="body" [styleClass]="'w-full rounded-xl'" />
       </div>
 
@@ -101,7 +101,7 @@
         <label class="text-[10px] font-bold uppercase tracking-widest text-slate-500">
           Hasta
         </label>
-        <p-datepicker [(ngModel)]="fechaHasta" [showTime]="true" hourFormat="24" dateFormat="dd/mm/yy"
+        <p-datepicker [(ngModel)]="filtros.fechaHasta" [showTime]="true" hourFormat="24" dateFormat="dd/mm/yy"
           placeholder="DD/MM/AAAA HH:mm" [showClear]="true" appendTo="body" [styleClass]="'w-full rounded-xl'" />
       </div>
 
@@ -124,7 +124,7 @@
   <div class="overflow-hidden rounded-3xl border border-slate-100
               bg-white shadow-2xl shadow-slate-200/50">
 
-    <p-table [value]="registros()" [rows]="pageSize" [totalRecords]="totalElements" [paginator]="true" [lazy]="true"
+    <p-table [value]="registros()" [rows]="pageSize()" [totalRecords]="totalElements()" [paginator]="true" [lazy]="true"
       (onLazyLoad)="onPageChange($event)" [loading]="isLoading()" styleClass="p-datatable-gridlines p-datatable-sm"
       [responsiveLayout]="'scroll'">
 
@@ -150,26 +150,19 @@
 
           <td class="border-none px-5 py-4">
             <span class="text-[10px] font-black text-slate-300">
-              {{ currentPage * pageSize + i + 1 }}
+              {{ currentPage() * pageSize() + i + 1 }}
             </span>
           </td>
 
           <td class="border-none px-5 py-4">
             <div class="flex items-center gap-3">
 
-              <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-sm" [ngClass]="{
-                  'bg-green-100 text-green-600':  reg.tipoCambio === 'CREACION',
-                  'bg-blue-100  text-blue-600':   reg.tipoCambio === 'EDICION',
-                  'bg-red-100   text-red-600':    reg.tipoCambio === 'ELIMINACION',
-                  'bg-yellow-100 text-yellow-600': reg.tipoCambio === 'CAMBIO_ESTADO',
-                  'bg-purple-100 text-purple-600': reg.tipoCambio === 'CAMBIO_ROL',
-                  'bg-slate-100  text-slate-500':  !reg.tipoCambio
-                }">
-                <i [class]="getIconoTipo(reg.tipoCambio)"></i>
+              <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-sm" [ngClass]="reg.tipoMeta.chipClass">
+<i [class]="reg.tipoMeta.icon"></i>
               </div>
 
               <div class="flex flex-col gap-1">
-                <p-tag [value]="getLabelTipo(reg.tipoCambio)" [severity]="getSeverityTipo(reg.tipoCambio)"
+                <p-tag [value]="reg.tipoMeta.label" [severity]="reg.tipoMeta.severity"
                   styleClass="text-[9px] font-black uppercase" />
                 @if (reg.revertido) {
                 <span class="rounded-full border border-amber-200 bg-amber-50
@@ -186,7 +179,7 @@
               <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl
                           bg-gradient-to-br from-indigo-500 to-indigo-700 text-[11px]
                           font-black text-white shadow-md shadow-indigo-200">
-                {{ getInitials(reg.nombreUsuario) }}
+                {{ reg.iniciales }}
               </div>
               <div>
                 <p class="text-sm font-bold leading-tight text-slate-800">
@@ -306,11 +299,11 @@
                   bg-gradient-to-br from-slate-900 to-indigo-950 p-4">
       <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl
                     bg-indigo-600/80 text-sm text-white">
-        <i [class]="getIconoTipo(reg.tipoCambio)"></i>
+        <i [class]="reg.tipoMeta.icon"></i>
       </div>
       <div>
         <p class="text-base font-black leading-tight text-white">
-          {{ getLabelTipo(reg.tipoCambio) }}
+          {{ reg.tipoMeta.label }}
         </p>
         <p class="mt-0.5 font-mono text-xs text-indigo-300">
           ID Registro: {{ reg.id }}

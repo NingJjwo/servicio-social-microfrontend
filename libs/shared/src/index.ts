@@ -21,6 +21,7 @@ export * from './models/ofertas/oferta-entidad.model';
 export * from './models/postulaciones/postulacion.model';
 export * from './models/certificados/certificado.model';
 export * from './notifications/notification-center.token';
+
 export * from './services/anuncios/anuncio.service';
 export * from './services/catalogo/catalog.service';
 export * from './services/chat/chat.service';
@@ -35,7 +36,9 @@ export * from './services/infra/websocket.service';
 export * from './services/entidades/entidad.service';
 export * from './services/ofertas/oferta-entidad.service';
 export * from './services/estudiantes/estudiante.service';
+export * from './services/file-download/file-download.service';
 export * from './services/postulaciones/postulacion.service';
 export * from './services/certificados/certificado.service';
+
 export * from './utils/date-formatter.util';
 export * from './utils/excel.helper';

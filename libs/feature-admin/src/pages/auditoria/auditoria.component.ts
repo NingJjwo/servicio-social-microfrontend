@@ -1,34 +1,28 @@
-import {
-  Component,
-  inject,
-  OnInit,
-  signal,
-  ChangeDetectorRef,
-} from '@angular/core';
-import { CommonModule }      from '@angular/common';
-import { FormsModule }       from '@angular/forms';
+import { Component, inject, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { DestroyRef } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { TableModule, TableLazyLoadEvent } from 'primeng/table';
-import { ButtonModule }      from 'primeng/button';
-import { InputTextModule }   from 'primeng/inputtext';
-import { TagModule }         from 'primeng/tag';
-import { TooltipModule }     from 'primeng/tooltip';
-import { SelectModule }      from 'primeng/select';
-import { DatePickerModule }  from 'primeng/datepicker';
-import { DialogModule }      from 'primeng/dialog';
-import { MessageService }    from 'primeng/api';
-import { AuditoriaService }  from '../../services/auditoria.service';
-import { UsuarioService }    from '@services/usuarios/usuario.service';
-import { Usuario }           from '@models/usuarios/usuario.model';
-import {
-  AuditoriaResponseDTO,
-  AuditoriaFilterDTO,
-  PageResponse,
-  TIPOS_CAMBIO,
-} from '../../models/auditoria.model';
+import { ButtonModule } from 'primeng/button';
+import { InputTextModule } from 'primeng/inputtext';
+import { TagModule } from 'primeng/tag';
+import { TooltipModule } from 'primeng/tooltip';
+import { SelectModule } from 'primeng/select';
+import { DatePickerModule } from 'primeng/datepicker';
+import { DialogModule } from 'primeng/dialog';
+import { MessageService } from 'primeng/api';
+import { forkJoin } from 'rxjs';
+import { AuditoriaService } from '../../services/auditoria.service';
+import { UsuarioService } from '@services/usuarios/usuario.service';
+import { FileDownloadService } from '@services/file-download/file-download.service';
+import { Usuario } from '@models/usuarios/usuario.model';
+import { AuditoriaResponseDTO, PageResponse, TIPOS_CAMBIO, getTipoMeta, AuditoriaRow, FormatoExport, AuditoriaFilterState } from '../../models/auditoria.model';
 
 @Component({
   selector: 'app-auditoria',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     CommonModule,
     FormsModule,
@@ -45,241 +39,160 @@ import {
 })
 export class AuditoriaComponent implements OnInit {
   private readonly auditoriaService = inject(AuditoriaService);
-  private readonly usuarioService   = inject(UsuarioService);
-  private readonly messageService   = inject(MessageService);
-  private readonly cdr              = inject(ChangeDetectorRef);
+  private readonly usuarioService = inject(UsuarioService);
+  private readonly messageService = inject(MessageService);
+  private readonly fileDownloadService = inject(FileDownloadService);
+  private readonly destroyRef = inject(DestroyRef);
 
-  // ── State ──────────────────────────────────────────────
-  readonly registros    = signal<AuditoriaResponseDTO[]>([]);
-  readonly isLoading    = signal(false);
-  readonly isExporting  = signal(false);
+  readonly registros = signal<AuditoriaRow[]>([]);
+  readonly isLoading = signal(false);
+  readonly isExporting = signal(false);
 
-  // Paginación
-  totalElements = 0;
-  currentPage   = 0;
-  pageSize      = 20;
+  readonly totalElements = signal(0);
+  readonly currentPage = signal(0);
+  readonly pageSize = signal(20);
 
-  // Filtros
-  readonly tiposCambio = [...TIPOS_CAMBIO];  // spread para que sea mutable (p-select requiere any[])
-  filtros: AuditoriaFilterDTO = {};
-  selectedTipo: string | null = null;
-  fechaDesde: Date | null = null;
-  fechaHasta: Date | null = null;
-  idUsuarioFiltro = '';
+  readonly tiposCambio = [...TIPOS_CAMBIO];
+  filtros: AuditoriaFilterState = { tipoCambio: null, idUsuario: null, fechaDesde: null, fechaHasta: null };
 
-  // Detalle dialog
-  detailVisible    = false;
-  selectedRegistro = signal<AuditoriaResponseDTO | null>(null);
-  selectedUsuario  = signal<Usuario | null>(null);
-  isLoadingUser    = signal(false);
+  detailVisible = false;
+  selectedRegistro = signal<AuditoriaRow | null>(null);
+  selectedUsuario = signal<Usuario | null>(null);
+  isLoadingUser = signal(false);
 
-  // ── Lifecycle ──────────────────────────────────────────
   ngOnInit(): void {
     this.cargarRegistros();
   }
 
-  // ── Data Loading ───────────────────────────────────────
   cargarRegistros(): void {
     this.isLoading.set(true);
+    this.auditoriaService
+      .cargar(this.filtros, this.currentPage(), this.pageSize())
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (res) => this.procesarRespuesta(res),
+        error: () => {
+          this.mostrarError('No se pudo cargar el historial de auditoría');
+          this.isLoading.set(false);
+        },
+      });
+  }
 
-    const obs = this.hayFiltrosActivos()
-      ? this.auditoriaService.filtrar(this.buildFiltros(), this.currentPage, this.pageSize)
-      : this.auditoriaService.listar(this.currentPage, this.pageSize);
+  private procesarRespuesta(res: PageResponse<AuditoriaResponseDTO>): void {
+    const content = res.content ?? [];
+    this.registros.set(content.map((row) => this.completarFila(row)));
+    this.totalElements.set(res.totalElements ?? 0);
+    this.isLoading.set(false);
+    this.completarNombresUsuariosFaltantes(content);
+  }
 
-    obs.subscribe({
-      next: (res: PageResponse<AuditoriaResponseDTO>) => {
-        const content = res.content ?? [];
-        this.registros.set(content);
-        this.totalElements = res.totalElements ?? 0;
-        this.isLoading.set(false);
-        this.cdr.detectChanges();
+  private completarFila(row: AuditoriaResponseDTO): AuditoriaRow {
+    return { ...row, tipoMeta: getTipoMeta(row.tipoCambio), iniciales: this.getInitials(row.nombreUsuario ?? '') } as AuditoriaRow;
+  }
 
-        // Cargar nombres de usuario si faltan
-        this.completarNombresUsuarios(content);
-      },
-      error: () => {
-        this.messageService.add({
-          severity: 'error',
-          summary: 'Error',
-          detail: 'No se pudo cargar el historial de auditoría',
-        });
-        this.isLoading.set(false);
-      },
-    });
+  private completarNombresUsuariosFaltantes(content: AuditoriaResponseDTO[]): void {
+    const idsFaltantes = [...new Set(content.map((r) => r.idUsuario).filter((id) => !this.usuarioService.tieneEnCache(id)))];
+    if (idsFaltantes.length > 0) {
+      this.completarNombresUsuarios(idsFaltantes);
+    }
   }
 
   onPageChange(event: TableLazyLoadEvent): void {
+    const rows = event.rows ?? this.pageSize();
     const first = event.first ?? 0;
-    const rows  = event.rows  ?? this.pageSize;
-    this.currentPage = Math.floor(first / rows);
-    this.pageSize    = rows;
+    if (rows !== this.pageSize()) {
+      this.pageSize.set(rows);
+      this.currentPage.set(0);
+    } else {
+      this.currentPage.set(Math.floor(first / rows));
+    }
     this.cargarRegistros();
   }
 
-  private completarNombresUsuarios(registros: AuditoriaResponseDTO[]): void {
-    const idsSinNombre = [...new Set(
-      registros
-        .filter(r => !r.nombreUsuario || r.nombreUsuario === r.idUsuario)
-        .map(r => r.idUsuario)
-    )];
+  completarNombresUsuarios(idsUsuario: string[]): void {
+    const ids = [...new Set(idsUsuario)];
+    if (ids.length === 0) return;
 
-    idsSinNombre.forEach(id => {
-      this.usuarioService.getUsuario(id).subscribe({
-        next: (user) => {
-          const nombreCompleto = `${user.nombres} ${user.apellidos}`;
-          this.registros.update(regs => regs.map(r =>
-            r.idUsuario === id ? { ...r, nombreUsuario: nombreCompleto } : r
-          ));
-        }
+    forkJoin(ids.map((id) => this.usuarioService.getUsuario(id))).pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (users: Usuario[]) => {
+          const nombreMap = new Map(
+            ids.map((id, i) => [id, `${users[i].nombres} ${users[i].apellidos}`])
+          );
+          this.registros.update((regs) =>
+            regs.map((r) => {
+              const nombre = nombreMap.get(r.idUsuario) ?? r.nombreUsuario;
+              return { ...r, nombreUsuario: nombre, iniciales: this.getInitials(nombre) };
+            })
+          );
+        },
+        error: () => { },
       });
-    });
-  }
-
-  // ── Filters ────────────────────────────────────────────
-  private hayFiltrosActivos(): boolean {
-    return !!(
-      this.selectedTipo   ||
-      this.idUsuarioFiltro ||
-      this.fechaDesde     ||
-      this.fechaHasta
-    );
-  }
-
-  private buildFiltros(): AuditoriaFilterDTO {
-    return {
-      tipoCambio: this.selectedTipo  ?? undefined,
-      idUsuario:  this.idUsuarioFiltro || undefined,
-      fechaDesde: this.fechaDesde?.toISOString() ?? undefined,
-      fechaHasta: this.fechaHasta?.toISOString() ?? undefined,
-      sort: 'fecha,desc',
-    };
   }
 
   aplicarFiltros(): void {
-    this.currentPage = 0;
+    this.currentPage.set(0);
     this.cargarRegistros();
   }
 
   limpiarFiltros(): void {
-    this.selectedTipo    = null;
-    this.idUsuarioFiltro = '';
-    this.fechaDesde      = null;
-    this.fechaHasta      = null;
-    this.currentPage     = 0;
+    this.filtros = { tipoCambio: null, idUsuario: null, fechaDesde: null, fechaHasta: null };
+    this.currentPage.set(0);
     this.cargarRegistros();
   }
 
-  // ── Detail Dialog ──────────────────────────────────────
-  verDetalle(registro: AuditoriaResponseDTO): void {
+  verDetalle(registro: AuditoriaRow): void {
     this.selectedRegistro.set(registro);
     this.selectedUsuario.set(null);
     this.detailVisible = true;
 
-    // Cargar info extra del usuario
     this.isLoadingUser.set(true);
-    this.usuarioService.getUsuario(registro.idUsuario).subscribe({
-      next: (user) => {
-        this.selectedUsuario.set(user);
-        this.isLoadingUser.set(false);
-      },
-      error: () => {
-        this.isLoadingUser.set(false);
-        // No mostramos error crítico, solo no aparecerá el detalle extra
-      }
-    });
+    this.usuarioService.getUsuario(registro.idUsuario).pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (user) => {
+          this.selectedUsuario.set(user);
+          this.isLoadingUser.set(false);
+        },
+        error: () => {
+          this.isLoadingUser.set(false);
+        },
+      });
   }
 
-  // ── Revertir ───────────────────────────────────────────
-  revertirCambio(registro: AuditoriaResponseDTO): void {
-    this.auditoriaService.revertir(registro.id).subscribe({
-      next: () => {
-        this.messageService.add({
-          severity: 'success',
-          summary: 'Reversión registrada',
-          detail: `El cambio de ${registro.nombreUsuario} fue marcado para revertir`,
-        });
-        this.cargarRegistros();
-      },
-      error: () =>
-        this.messageService.add({
-          severity: 'error',
-          summary: 'Error',
-          detail: 'No se pudo revertir el cambio',
-        }),
-    });
+  revertirCambio(registro: AuditoriaRow): void {
+    this.auditoriaService.revertir(registro.id).pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.messageService.add({ severity: 'success', summary: 'Reversión registrada', detail: `El cambio de ${registro.nombreUsuario} fue marcado para revertir` });
+          this.cargarRegistros();
+        },
+        error: () => {
+          this.mostrarError('No se pudo revertir el cambio');
+        },
+      });
   }
 
-  // ── Exports ────────────────────────────────────────────
-  exportarPdf(): void {
+  exportar(formato: FormatoExport): void {
     this.isExporting.set(true);
-    this.auditoriaService.exportarPdf(this.buildFiltros()).subscribe({
-      next: (blob) => {
-        this.descargar(blob, 'auditoria.pdf', 'application/pdf');
-        this.isExporting.set(false);
-      },
-      error: () => {
-        this.messageService.add({ severity: 'error', summary: 'Error', detail: 'No se pudo exportar el PDF' });
-        this.isExporting.set(false);
-      },
-    });
+    const filename = formato === 'pdf' ? 'auditoria.pdf' : 'auditoria.xlsx';
+    this.auditoriaService.exportar(formato, this.filtros).pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (blob) => {
+          this.fileDownloadService.descargar(blob, filename);
+          this.isExporting.set(false);
+        },
+        error: () => {
+          this.mostrarError('No se pudo exportar el archivo');
+          this.isExporting.set(false);
+        },
+      });
   }
 
-  exportarExcel(): void {
-    this.isExporting.set(true);
-    this.auditoriaService.exportarExcel(this.buildFiltros()).subscribe({
-      next: (blob) => {
-        this.descargar(blob, 'auditoria.xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-        this.isExporting.set(false);
-      },
-      error: () => {
-        this.messageService.add({ severity: 'error', summary: 'Error', detail: 'No se pudo exportar el Excel' });
-        this.isExporting.set(false);
-      },
-    });
-  }
-
-  private descargar(blob: Blob, filename: string, type: string): void {
-    const url = URL.createObjectURL(new Blob([blob], { type }));
-    const a   = document.createElement('a');
-    a.href    = url;
-    a.download = filename;
-    a.click();
-    URL.revokeObjectURL(url);
-  }
-
-  // ── Helpers UI ─────────────────────────────────────────
-  getSeverityTipo(tipo: string): 'info' | 'success' | 'warn' | 'danger' | 'secondary' | 'contrast' {
-    switch (tipo) {
-      case 'CREACION':      return 'success';
-      case 'EDICION':       return 'info';
-      case 'ELIMINACION':   return 'danger';
-      case 'CAMBIO_ESTADO': return 'warn';
-      case 'CAMBIO_ROL':    return 'contrast';
-      default:              return 'secondary';
-    }
-  }
-
-  getLabelTipo(tipo: string): string {
-    return this.tiposCambio.find((t) => t.value === tipo)?.label ?? tipo;
-  }
-
-  getIconoTipo(tipo: string): string {
-    switch (tipo) {
-      case 'CREACION':      return 'pi pi-plus-circle';
-      case 'EDICION':       return 'pi pi-pen-to-square';
-      case 'ELIMINACION':   return 'pi pi-trash';
-      case 'CAMBIO_ESTADO': return 'pi pi-refresh';
-      case 'CAMBIO_ROL':    return 'pi pi-shield';
-      default:              return 'pi pi-info-circle';
-    }
+  private mostrarError(detail: string): void {
+    this.messageService.add({ severity: 'error', summary: 'Error', detail });
   }
 
   getInitials(nombre: string): string {
-    return (nombre ?? 'U')
-      .split(' ')
-      .slice(0, 2)
-      .map((p) => p.charAt(0))
-      .join('')
-      .toUpperCase();
+    return (nombre ?? 'U').split(' ').slice(0, 2).map((p) => p.charAt(0)).join('').toUpperCase();
   }
 }
