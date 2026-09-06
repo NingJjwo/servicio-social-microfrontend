@@ -1,17 +1,14 @@
 <div class="space-y-6 animate-fade-in">
 
-  <!-- ══ HEADER ══════════════════════════════════════════════════════════ -->
   <div class="relative overflow-hidden rounded-3xl border border-indigo-900/30
               bg-gradient-to-br from-slate-900 via-indigo-950 to-indigo-900
               px-8 py-7 shadow-2xl shadow-indigo-900/20">
 
-    <!-- glow blob (Tailwind only, no custom keyframes) -->
     <div class="pointer-events-none absolute -right-16 -top-16 h-56 w-56
                 rounded-full bg-indigo-500/20 blur-3xl"></div>
 
     <div class="relative flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
 
-      <!-- Title -->
       <div class="flex items-center gap-4">
         <div class="flex h-14 w-14 shrink-0 items-center justify-center
                     rounded-2xl bg-gradient-to-br from-indigo-500 to-indigo-700
@@ -28,10 +25,8 @@
         </div>
       </div>
 
-      <!-- Stats + Exports -->
       <div class="flex flex-wrap items-center gap-3">
 
-        <!-- stat chip: total eventos -->
         <div class="flex items-center gap-2.5 rounded-2xl border border-white/10
                     bg-white/5 px-4 py-2.5 backdrop-blur-sm">
           <i class="pi pi-database text-indigo-400"></i>
@@ -41,7 +36,6 @@
           </div>
         </div>
 
-        <!-- stat chip: página -->
         <div class="flex items-center gap-2.5 rounded-2xl border border-white/10
                     bg-white/5 px-4 py-2.5 backdrop-blur-sm">
           <i class="pi pi-calendar text-purple-400"></i>
@@ -51,9 +45,7 @@
           </div>
         </div>
 
-        <!-- PDF -->
-        <button (click)="exportarPdf()" [disabled]="isExporting()"
-          class="flex items-center gap-2 rounded-xl bg-gradient-to-r from-red-600 to-red-500
+        <button (click)="exportarPdf()" [disabled]="isExporting()" class="flex items-center gap-2 rounded-xl bg-gradient-to-r from-red-600 to-red-500
                  px-4 py-2.5 text-xs font-bold uppercase tracking-wide text-white shadow-lg
                  shadow-red-600/30 transition-all hover:-translate-y-px hover:shadow-red-500/50
                  disabled:opacity-50 disabled:cursor-not-allowed">
@@ -61,9 +53,7 @@
           {{ isExporting() ? 'Exportando…' : 'PDF' }}
         </button>
 
-        <!-- Excel -->
-        <button (click)="exportarExcel()" [disabled]="isExporting()"
-          class="flex items-center gap-2 rounded-xl bg-gradient-to-r from-green-600 to-green-500
+        <button (click)="exportarExcel()" [disabled]="isExporting()" class="flex items-center gap-2 rounded-xl bg-gradient-to-r from-green-600 to-green-500
                  px-4 py-2.5 text-xs font-bold uppercase tracking-wide text-white shadow-lg
                  shadow-green-600/30 transition-all hover:-translate-y-px hover:shadow-green-500/50
                  disabled:opacity-50 disabled:cursor-not-allowed">
@@ -75,7 +65,6 @@
     </div>
   </div>
 
-  <!-- ══ FILTER BAR ════════════════════════════════════════════════════── -->
   <div class="rounded-2xl border border-slate-100 bg-white px-6 py-5 shadow-md shadow-slate-100">
     <p class="mb-4 text-[10px] font-black uppercase tracking-widest text-slate-400">
       <i class="pi pi-filter mr-1.5"></i>Filtros RF-2
@@ -83,78 +72,46 @@
 
     <div class="flex flex-wrap items-end gap-4">
 
-      <!-- Tipo de cambio -->
       <div class="flex min-w-[170px] flex-col gap-1.5">
         <label class="text-[10px] font-bold uppercase tracking-widest text-slate-500">
           Tipo de cambio
         </label>
-        <p-select
-          [(ngModel)]="selectedTipo"
-          [options]="tiposCambio"
-          optionLabel="label"
-          optionValue="value"
-          placeholder="Todos"
-          [showClear]="true"
-          appendTo="body"
+        <p-select [(ngModel)]="selectedTipo" [options]="tiposCambio" optionLabel="label" optionValue="value"
+          placeholder="Todos" [showClear]="true" appendTo="body"
           [styleClass]="'w-full rounded-xl border-slate-200 text-sm'" />
       </div>
 
-      <!-- ID usuario -->
       <div class="flex min-w-[220px] flex-col gap-1.5">
         <label class="text-[10px] font-bold uppercase tracking-widest text-slate-500">
           ID Usuario (UUID)
         </label>
-        <input
-          pInputText
-          type="text"
-          [(ngModel)]="idUsuarioFiltro"
-          placeholder="xxxxxxxx-xxxx-xxxx-xxxx"
-          class="p-inputtext-sm w-full rounded-xl border-slate-200
+        <input pInputText type="text" [(ngModel)]="idUsuarioFiltro" placeholder="xxxxxxxx-xxxx-xxxx-xxxx" class="p-inputtext-sm w-full rounded-xl border-slate-200
                  bg-slate-50/50 transition-all focus:bg-white" />
       </div>
 
-      <!-- Fecha desde -->
       <div class="flex min-w-[190px] flex-col gap-1.5">
         <label class="text-[10px] font-bold uppercase tracking-widest text-slate-500">
           Desde
         </label>
-        <p-datepicker
-          [(ngModel)]="fechaDesde"
-          [showTime]="true"
-          hourFormat="24"
-          dateFormat="dd/mm/yy"
-          placeholder="DD/MM/AAAA HH:mm"
-          [showClear]="true"
-          appendTo="body"
-          [styleClass]="'w-full rounded-xl'" />
+        <p-datepicker [(ngModel)]="fechaDesde" [showTime]="true" hourFormat="24" dateFormat="dd/mm/yy"
+          placeholder="DD/MM/AAAA HH:mm" [showClear]="true" appendTo="body" [styleClass]="'w-full rounded-xl'" />
       </div>
 
-      <!-- Fecha hasta -->
       <div class="flex min-w-[190px] flex-col gap-1.5">
         <label class="text-[10px] font-bold uppercase tracking-widest text-slate-500">
           Hasta
         </label>
-        <p-datepicker
-          [(ngModel)]="fechaHasta"
-          [showTime]="true"
-          hourFormat="24"
-          dateFormat="dd/mm/yy"
-          placeholder="DD/MM/AAAA HH:mm"
-          [showClear]="true"
-          appendTo="body"
-          [styleClass]="'w-full rounded-xl'" />
+        <p-datepicker [(ngModel)]="fechaHasta" [showTime]="true" hourFormat="24" dateFormat="dd/mm/yy"
+          placeholder="DD/MM/AAAA HH:mm" [showClear]="true" appendTo="body" [styleClass]="'w-full rounded-xl'" />
       </div>
 
-      <!-- Botones filtro -->
       <div class="flex gap-2 pb-0.5">
-        <button (click)="aplicarFiltros()"
-          class="flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5
+        <button (click)="aplicarFiltros()" class="flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5
                  text-sm font-bold uppercase tracking-wide text-white shadow-lg
                  shadow-indigo-200 transition-all hover:-translate-y-px hover:bg-indigo-700">
           <i class="pi pi-filter text-xs"></i> Filtrar
         </button>
-        <button (click)="limpiarFiltros()"
-          class="flex items-center gap-2 rounded-xl bg-slate-100 px-5 py-2.5
+        <button (click)="limpiarFiltros()" class="flex items-center gap-2 rounded-xl bg-slate-100 px-5 py-2.5
                  text-sm font-bold uppercase tracking-wide text-slate-600
                  transition-all hover:bg-slate-200">
           <i class="pi pi-times text-xs"></i> Limpiar
@@ -164,52 +121,43 @@
     </div>
   </div>
 
-  <!-- ══ TABLE ══════════════════════════════════════════════════════════ -->
   <div class="overflow-hidden rounded-3xl border border-slate-100
               bg-white shadow-2xl shadow-slate-200/50">
 
-    <p-table
-      [value]="registros()"
-      [rows]="pageSize"
-      [totalRecords]="totalElements"
-      [paginator]="true"
-      [lazy]="true"
-      (onLazyLoad)="onPageChange($event)"
-      [loading]="isLoading()"
-      styleClass="p-datatable-gridlines p-datatable-sm"
+    <p-table [value]="registros()" [rows]="pageSize" [totalRecords]="totalElements" [paginator]="true" [lazy]="true"
+      (onLazyLoad)="onPageChange($event)" [loading]="isLoading()" styleClass="p-datatable-gridlines p-datatable-sm"
       [responsiveLayout]="'scroll'">
 
-      <!-- Header -->
       <ng-template pTemplate="header">
         <tr class="bg-slate-50/80">
           <th class="w-10 border-none px-5 py-5 text-[10px] font-bold uppercase tracking-widest text-slate-600">#</th>
           <th class="border-none px-5 py-5 text-[10px] font-bold uppercase tracking-widest text-slate-600">Evento</th>
           <th class="border-none px-5 py-5 text-[10px] font-bold uppercase tracking-widest text-slate-600">Usuario</th>
-          <th class="border-none px-5 py-5 text-[10px] font-bold uppercase tracking-widest text-slate-600">Entidad / Campo</th>
-          <th class="border-none px-5 py-5 text-[10px] font-bold uppercase tracking-widest text-slate-600">Anterior → Nuevo</th>
-          <th class="border-none px-5 py-5 text-[10px] font-bold uppercase tracking-widest text-slate-600">Fecha y Hora</th>
-          <th class="w-28 border-none px-5 py-5 text-center text-[10px] font-bold uppercase tracking-widest text-slate-600">Acciones</th>
+          <th class="border-none px-5 py-5 text-[10px] font-bold uppercase tracking-widest text-slate-600">Entidad /
+            Campo</th>
+          <th class="border-none px-5 py-5 text-[10px] font-bold uppercase tracking-widest text-slate-600">Anterior →
+            Nuevo</th>
+          <th class="border-none px-5 py-5 text-[10px] font-bold uppercase tracking-widest text-slate-600">Fecha y Hora
+          </th>
+          <th
+            class="w-28 border-none px-5 py-5 text-center text-[10px] font-bold uppercase tracking-widest text-slate-600">
+            Acciones</th>
         </tr>
       </ng-template>
 
-      <!-- Body -->
       <ng-template pTemplate="body" let-reg let-i="rowIndex">
         <tr class="border-b border-slate-50 transition-colors hover:bg-slate-50/40">
 
-          <!-- # índice -->
           <td class="border-none px-5 py-4">
             <span class="text-[10px] font-black text-slate-300">
               {{ currentPage * pageSize + i + 1 }}
             </span>
           </td>
 
-          <!-- Evento (tipo + badge revertido) -->
           <td class="border-none px-5 py-4">
             <div class="flex items-center gap-3">
 
-              <!-- icono tipo -->
-              <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-sm"
-                [ngClass]="{
+              <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-sm" [ngClass]="{
                   'bg-green-100 text-green-600':  reg.tipoCambio === 'CREACION',
                   'bg-blue-100  text-blue-600':   reg.tipoCambio === 'EDICION',
                   'bg-red-100   text-red-600':    reg.tipoCambio === 'ELIMINACION',
@@ -221,24 +169,20 @@
               </div>
 
               <div class="flex flex-col gap-1">
-                <p-tag
-                  [value]="getLabelTipo(reg.tipoCambio)"
-                  [severity]="getSeverityTipo(reg.tipoCambio)"
+                <p-tag [value]="getLabelTipo(reg.tipoCambio)" [severity]="getSeverityTipo(reg.tipoCambio)"
                   styleClass="text-[9px] font-black uppercase" />
                 @if (reg.revertido) {
-                  <span class="rounded-full border border-amber-200 bg-amber-50
+                <span class="rounded-full border border-amber-200 bg-amber-50
                                px-2 py-0.5 text-[9px] font-bold text-amber-600">
-                    ✦ Revertido
-                  </span>
+                  ✦ Revertido
+                </span>
                 }
               </div>
             </div>
           </td>
 
-          <!-- Usuario -->
           <td class="border-none px-5 py-4">
             <div class="flex items-center gap-2.5">
-              <!-- avatar -->
               <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl
                           bg-gradient-to-br from-indigo-500 to-indigo-700 text-[11px]
                           font-black text-white shadow-md shadow-indigo-200">
@@ -255,44 +199,41 @@
             </div>
           </td>
 
-          <!-- Entidad / Campo -->
           <td class="border-none px-5 py-4">
             <div class="flex flex-col gap-0.5">
               <span class="text-sm font-semibold text-slate-700">
                 {{ reg.entidadAfectada || '—' }}
               </span>
               @if (reg.campoModificado) {
-                <span class="font-mono text-[10px] text-slate-400">{{ reg.campoModificado }}</span>
+              <span class="font-mono text-[10px] text-slate-400">{{ reg.campoModificado }}</span>
               }
             </div>
           </td>
 
-          <!-- Valores diff -->
           <td class="border-none px-5 py-4">
             @if (reg.valorAnterior || reg.valorNuevo) {
-              <div class="flex flex-wrap items-center gap-1.5">
-                @if (reg.valorAnterior) {
-                  <span class="rounded-md bg-red-50 px-2 py-0.5 font-mono
+            <div class="flex flex-wrap items-center gap-1.5">
+              @if (reg.valorAnterior) {
+              <span class="rounded-md bg-red-50 px-2 py-0.5 font-mono
                                text-[11px] font-semibold text-red-600 ring-1 ring-red-100">
-                    {{ reg.valorAnterior }}
-                  </span>
-                }
-                @if (reg.valorAnterior && reg.valorNuevo) {
-                  <i class="pi pi-arrow-right text-xs text-slate-300"></i>
-                }
-                @if (reg.valorNuevo) {
-                  <span class="rounded-md bg-green-50 px-2 py-0.5 font-mono
+                {{ reg.valorAnterior }}
+              </span>
+              }
+              @if (reg.valorAnterior && reg.valorNuevo) {
+              <i class="pi pi-arrow-right text-xs text-slate-300"></i>
+              }
+              @if (reg.valorNuevo) {
+              <span class="rounded-md bg-green-50 px-2 py-0.5 font-mono
                                text-[11px] font-semibold text-green-600 ring-1 ring-green-100">
-                    {{ reg.valorNuevo }}
-                  </span>
-                }
-              </div>
+                {{ reg.valorNuevo }}
+              </span>
+              }
+            </div>
             } @else {
-              <span class="text-sm text-slate-300">—</span>
+            <span class="text-sm text-slate-300">—</span>
             }
           </td>
 
-          <!-- Fecha -->
           <td class="border-none px-5 py-4">
             <div class="flex flex-col gap-0.5">
               <span class="text-sm font-semibold text-slate-700">
@@ -304,29 +245,18 @@
             </div>
           </td>
 
-          <!-- Acciones -->
           <td class="border-none px-5 py-4">
             <div class="flex items-center justify-center gap-1.5">
-              <p-button
-                icon="pi pi-eye"
-                [rounded]="true"
-                [text]="true"
-                severity="info"
-                pTooltip="Ver detalle"
-                tooltipPosition="left"
-                (onClick)="verDetalle(reg)"
-                styleClass="hover:scale-110 transition-transform" />
+              <p-button icon="pi pi-eye" [rounded]="true" [text]="true" severity="info" pTooltip="Ver detalle"
+                tooltipPosition="left" (onClick)="verDetalle(reg)" styleClass="hover:scale-110 transition-transform" />
 
               @if (!reg.revertido) {
-                <button (click)="revertirCambio(reg)"
-                  pTooltip="Solicitar reversión"
-                  tooltipPosition="left"
-                  class="flex h-8 w-8 items-center justify-center rounded-lg
+              <button (click)="revertirCambio(reg)" pTooltip="Solicitar reversión" tooltipPosition="left" class="flex h-8 w-8 items-center justify-center rounded-lg
                          border border-amber-200 bg-amber-50 text-amber-600 text-sm
                          transition-all hover:scale-110 hover:border-amber-500
                          hover:bg-amber-500 hover:text-white">
-                  <i class="pi pi-undo"></i>
-                </button>
+                <i class="pi pi-undo"></i>
+              </button>
               }
             </div>
           </td>
@@ -334,7 +264,6 @@
         </tr>
       </ng-template>
 
-      <!-- Empty state -->
       <ng-template pTemplate="emptymessage">
         <tr>
           <td colspan="7" class="border-none bg-slate-50/20 py-24 text-center">
@@ -351,8 +280,7 @@
                   Ajusta los parámetros de búsqueda.
                 </p>
               </div>
-              <button (click)="limpiarFiltros()"
-                class="rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-bold
+              <button (click)="limpiarFiltros()" class="rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-bold
                        text-white shadow-lg shadow-indigo-200 transition-colors
                        hover:bg-indigo-700">
                 <i class="pi pi-refresh mr-2"></i> Reiniciar filtros
@@ -367,152 +295,139 @@
 
 </div>
 
-<!-- ══ DETAIL DIALOG ════════════════════════════════════════════════════ -->
-<p-dialog
-  [(visible)]="detailVisible"
-  [modal]="true"
-  [draggable]="false"
-  [resizable]="false"
-  [style]="{ width: '580px' }"
-  header="Detalle del Registro de Auditoría"
+<p-dialog [(visible)]="detailVisible" [modal]="true" [draggable]="false" [resizable]="false"
+  [style]="{ width: '580px' }" header="Detalle del Registro de Auditoría"
   styleClass="rounded-2xl overflow-hidden shadow-2xl">
 
   @if (selectedRegistro(); as reg) {
-    <div class="space-y-4 py-1">
+  <div class="space-y-4 py-1">
 
-      <!-- Hero chip del tipo -->
-      <div class="flex items-center gap-3 rounded-2xl border border-indigo-900/20
+    <div class="flex items-center gap-3 rounded-2xl border border-indigo-900/20
                   bg-gradient-to-br from-slate-900 to-indigo-950 p-4">
-        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl
+      <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl
                     bg-indigo-600/80 text-sm text-white">
-          <i [class]="getIconoTipo(reg.tipoCambio)"></i>
-        </div>
-        <div>
-          <p class="text-base font-black leading-tight text-white">
-            {{ getLabelTipo(reg.tipoCambio) }}
-          </p>
-          <p class="mt-0.5 font-mono text-xs text-indigo-300">
-            ID Registro: {{ reg.id }}
-          </p>
-        </div>
-        @if (reg.revertido) {
-          <span class="ml-auto rounded-full border border-amber-500/30
+        <i [class]="getIconoTipo(reg.tipoCambio)"></i>
+      </div>
+      <div>
+        <p class="text-base font-black leading-tight text-white">
+          {{ getLabelTipo(reg.tipoCambio) }}
+        </p>
+        <p class="mt-0.5 font-mono text-xs text-indigo-300">
+          ID Registro: {{ reg.id }}
+        </p>
+      </div>
+      @if (reg.revertido) {
+      <span class="ml-auto rounded-full border border-amber-500/30
                        bg-amber-900/30 px-2.5 py-1 text-[10px] font-bold text-amber-400">
-            ✦ Revertido
-          </span>
-        }
-      </div>
-
-      <!-- Grid de campos -->
-      <div class="grid grid-cols-2 gap-3">
-
-        <!-- Usuario (Info Extendida) -->
-        <div class="col-span-2 flex flex-col gap-1 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
-          <span class="text-[10px] font-bold uppercase tracking-widest text-slate-400">Usuario</span>
-          <div class="flex items-center gap-2">
-            @if (isLoadingUser()) {
-              <i class="pi pi-spin pi-spinner text-indigo-500"></i>
-              <span class="text-xs text-slate-400 italic">Cargando información...</span>
-            } @else if (selectedUsuario(); as user) {
-              <div class="flex flex-col">
-                <span class="text-sm font-bold text-slate-800">{{ user.nombres }} {{ user.apellidos }}</span>
-                <span class="text-[11px] font-semibold text-indigo-500">CC: {{ user.identificacion }}</span>
-              </div>
-            } @else {
-              <span class="text-sm font-semibold text-slate-800">{{ reg.nombreUsuario }}</span>
-            }
-          </div>
-        </div>
-
-        <div class="flex flex-col gap-1 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
-          <span class="text-[10px] font-bold uppercase tracking-widest text-slate-400">ID Usuario</span>
-          <span class="break-all font-mono text-[10px] font-semibold text-slate-600">
-            {{ reg.idUsuario }}
-          </span>
-        </div>
-
-        <div class="flex flex-col gap-1 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
-          <span class="text-[10px] font-bold uppercase tracking-widest text-slate-400">Fecha y Hora</span>
-          <div class="flex flex-col">
-            <span class="text-sm font-semibold text-slate-800">
-              {{ reg.fecha | date:'dd/MM/yyyy' }}
-            </span>
-            <span class="font-mono text-xs text-slate-500">
-              {{ reg.fecha | date:'HH:mm:ss' }}
-            </span>
-          </div>
-        </div>
-
-        <div class="flex flex-col gap-1 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
-          <span class="text-[10px] font-bold uppercase tracking-widest text-slate-400">Entidad afectada</span>
-          <span class="text-sm font-semibold text-slate-800">
-            {{ reg.entidadAfectada || '—' }}
-          </span>
-        </div>
-
-        <div class="flex flex-col gap-1 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
-          <span class="text-[10px] font-bold uppercase tracking-widest text-slate-400">Campo modificado (Tipo)</span>
-          <span class="font-mono text-xs font-semibold text-slate-700">
-            {{ reg.campoModificado || reg.tipoCambio }}
-          </span>
-        </div>
-
-      </div>
-
-      <!-- Diff valores -->
-      @if (reg.valorAnterior || reg.valorNuevo) {
-        <div class="flex flex-col gap-2 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
-          <span class="text-[10px] font-bold uppercase tracking-widest text-slate-400">Cambio de valor</span>
-          <div class="flex flex-wrap items-center gap-2 pt-1">
-            @if (reg.valorAnterior) {
-              <span class="rounded-md bg-red-50 px-2.5 py-1 font-mono text-[11px]
-                           font-semibold text-red-600 ring-1 ring-red-100">
-                {{ reg.valorAnterior }}
-              </span>
-            } @else {
-              <span class="text-[11px] italic text-slate-400">sin valor previo</span>
-            }
-            <i class="pi pi-arrow-right text-xs text-slate-400"></i>
-            @if (reg.valorNuevo) {
-              <span class="rounded-md bg-green-50 px-2.5 py-1 font-mono text-[11px]
-                           font-semibold text-green-600 ring-1 ring-green-100">
-                {{ reg.valorNuevo }}
-              </span>
-            } @else {
-              <span class="text-[11px] italic text-slate-400">eliminado</span>
-            }
-          </div>
-        </div>
+        ✦ Revertido
+      </span>
       }
+    </div>
 
-      <!-- Atributo Cambio (Grande) -->
-      <div class="flex flex-col gap-1 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
-        <span class="text-[10px] font-bold uppercase tracking-widest text-slate-400">Detalle del Cambio</span>
-        <div class="mt-1 max-h-48 overflow-y-auto rounded-lg bg-slate-900 p-3">
-          <pre class="font-mono text-[11px] leading-relaxed text-indigo-300 whitespace-pre-wrap">{{ reg.cambio || reg.descripcion || 'Sin detalles adicionales del cambio' }}</pre>
+    <div class="grid grid-cols-2 gap-3">
+
+      <div class="col-span-2 flex flex-col gap-1 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
+        <span class="text-[10px] font-bold uppercase tracking-widest text-slate-400">Usuario</span>
+        <div class="flex items-center gap-2">
+          @if (isLoadingUser()) {
+          <i class="pi pi-spin pi-spinner text-indigo-500"></i>
+          <span class="text-xs text-slate-400 italic">Cargando información...</span>
+          } @else if (selectedUsuario(); as user) {
+          <div class="flex flex-col">
+            <span class="text-sm font-bold text-slate-800">{{ user.nombres }} {{ user.apellidos }}</span>
+            <span class="text-[11px] font-semibold text-indigo-500">CC: {{ user.identificacion }}</span>
+          </div>
+          } @else {
+          <span class="text-sm font-semibold text-slate-800">{{ reg.nombreUsuario }}</span>
+          }
         </div>
+      </div>
+
+      <div class="flex flex-col gap-1 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
+        <span class="text-[10px] font-bold uppercase tracking-widest text-slate-400">ID Usuario</span>
+        <span class="break-all font-mono text-[10px] font-semibold text-slate-600">
+          {{ reg.idUsuario }}
+        </span>
+      </div>
+
+      <div class="flex flex-col gap-1 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
+        <span class="text-[10px] font-bold uppercase tracking-widest text-slate-400">Fecha y Hora</span>
+        <div class="flex flex-col">
+          <span class="text-sm font-semibold text-slate-800">
+            {{ reg.fecha | date:'dd/MM/yyyy' }}
+          </span>
+          <span class="font-mono text-xs text-slate-500">
+            {{ reg.fecha | date:'HH:mm:ss' }}
+          </span>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-1 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
+        <span class="text-[10px] font-bold uppercase tracking-widest text-slate-400">Entidad afectada</span>
+        <span class="text-sm font-semibold text-slate-800">
+          {{ reg.entidadAfectada || '—' }}
+        </span>
+      </div>
+
+      <div class="flex flex-col gap-1 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
+        <span class="text-[10px] font-bold uppercase tracking-widest text-slate-400">Campo modificado (Tipo)</span>
+        <span class="font-mono text-xs font-semibold text-slate-700">
+          {{ reg.campoModificado || reg.tipoCambio }}
+        </span>
       </div>
 
     </div>
+
+    @if (reg.valorAnterior || reg.valorNuevo) {
+    <div class="flex flex-col gap-2 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
+      <span class="text-[10px] font-bold uppercase tracking-widest text-slate-400">Cambio de valor</span>
+      <div class="flex flex-wrap items-center gap-2 pt-1">
+        @if (reg.valorAnterior) {
+        <span class="rounded-md bg-red-50 px-2.5 py-1 font-mono text-[11px]
+                           font-semibold text-red-600 ring-1 ring-red-100">
+          {{ reg.valorAnterior }}
+        </span>
+        } @else {
+        <span class="text-[11px] italic text-slate-400">sin valor previo</span>
+        }
+        <i class="pi pi-arrow-right text-xs text-slate-400"></i>
+        @if (reg.valorNuevo) {
+        <span class="rounded-md bg-green-50 px-2.5 py-1 font-mono text-[11px]
+                           font-semibold text-green-600 ring-1 ring-green-100">
+          {{ reg.valorNuevo }}
+        </span>
+        } @else {
+        <span class="text-[11px] italic text-slate-400">eliminado</span>
+        }
+      </div>
+    </div>
+    }
+
+    <div class="flex flex-col gap-1 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
+      <span class="text-[10px] font-bold uppercase tracking-widest text-slate-400">Detalle del Cambio</span>
+      <div class="mt-1 max-h-48 overflow-y-auto rounded-lg bg-slate-900 p-3">
+        <pre
+          class="font-mono text-[11px] leading-relaxed text-indigo-300 whitespace-pre-wrap">{{ reg.cambio || reg.descripcion || 'Sin detalles adicionales del cambio' }}</pre>
+      </div>
+    </div>
+
+  </div>
   }
 
-  <!-- Footer del dialog -->
   <ng-template pTemplate="footer">
     <div class="flex items-center justify-between">
       @if (selectedRegistro(); as reg) {
-        @if (!reg.revertido) {
-          <button (click)="revertirCambio(reg); detailVisible = false"
-            class="flex items-center gap-2 rounded-xl border border-amber-200
+      @if (!reg.revertido) {
+      <button (click)="revertirCambio(reg); detailVisible = false" class="flex items-center gap-2 rounded-xl border border-amber-200
                    bg-amber-50 px-4 py-2 text-sm font-bold text-amber-700
                    transition-colors hover:bg-amber-100">
-            <i class="pi pi-undo"></i> Solicitar Reversión
-          </button>
-        } @else {
-          <div></div>
-        }
+        <i class="pi pi-undo"></i> Solicitar Reversión
+      </button>
+      } @else {
+      <div></div>
       }
-      <button (click)="detailVisible = false"
-        class="rounded-xl bg-slate-100 px-5 py-2 text-sm font-bold
+      }
+      <button (click)="detailVisible = false" class="rounded-xl bg-slate-100 px-5 py-2 text-sm font-bold
                text-slate-600 transition-colors hover:bg-slate-200">
         Cerrar
       </button>
