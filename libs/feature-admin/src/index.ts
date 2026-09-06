@@ -1,6 +1,7 @@
 export * from './components/modal-rol-usuario/modal-rol-usuario.component';
 export * from './components/navbar-admin/navbar-admin.component';
 export * from './models/auditoria.model';
+export * from './utils/auditoria.utils';
 export * from './pages/auditoria/auditoria.component';
 export * from './pages/config/config-admin.component';
 export * from './pages/dashboard/dashboard-admin.component';
