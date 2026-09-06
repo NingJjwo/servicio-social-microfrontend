@@ -18,18 +18,15 @@ import { UsuarioService } from '@services/usuarios/usuario.service';
 import { FileDownloadService } from '@services/file-download/file-download.service';
 import { stampedFilename } from '@shared';
 import { Usuario } from '@models/usuarios/usuario.model';
+import { AuditoriaResponseDTO, PageResponse, AuditoriaRow, FormatoExport, AuditoriaFilterState } from '../../models/auditoria.model';
 import {
-  AuditoriaResponseDTO,
-  PageResponse,
   TIPOS_CAMBIO,
   getTipoMeta,
-  AuditoriaRow,
-  FormatoExport,
-  AuditoriaFilterState,
   hayFiltrosActivos,
   toFilterDTO,
   extractInitials,
-} from '../../models/auditoria.model';
+  EXPORT_EXTENSIONS,
+} from '../../utils/auditoria.utils';
 
 @Component({
   selector: 'app-auditoria',
@@ -139,8 +136,7 @@ export class AuditoriaComponent implements OnInit {
 
   exportar(formato: FormatoExport): void {
     this.isExporting.set(true);
-    const ext = formato === 'pdf' ? 'pdf' : 'xlsx';
-    const filename = stampedFilename('auditoria', ext);
+    const filename = stampedFilename('auditoria', EXPORT_EXTENSIONS[formato]);
 
     this.auditoriaService.exportar(formato, toFilterDTO(this.filtros)).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (blob) => {
@@ -204,7 +200,6 @@ export class AuditoriaComponent implements OnInit {
       },
     });
   }
-
 
   private mostrarError(detail: string): void {
     this.messageService.add({ severity: 'error', summary: 'Error', detail });
