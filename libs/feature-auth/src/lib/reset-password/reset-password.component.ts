@@ -1,6 +1,6 @@
 import { Component, signal, inject, DestroyRef } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import { InputTextModule } from 'primeng/inputtext';
 import { PasswordModule } from 'primeng/password';
 import { ButtonModule } from 'primeng/button';
@@ -22,7 +22,6 @@ import { AUTH_SUCCESS_DELAY_MS, AUTH_TOAST_LIFE } from '../utils/auth.constants'
     PasswordModule,
     ButtonModule,
     RippleModule,
-    RouterLink,
     ToastModule,
     AuthShellComponent
   ],
