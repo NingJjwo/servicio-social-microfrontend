@@ -1,4 +1,5 @@
-import { Component, inject, OnInit, signal, ChangeDetectorRef } from '@angular/core';
+import { Component, inject, computed, DestroyRef, ChangeDetectionStrategy } from '@angular/core';
+import { takeUntilDestroyed, rxResource } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { TableModule } from 'primeng/table';
 import { ButtonModule } from 'primeng/button';
@@ -9,10 +10,12 @@ import { DialogService, DynamicDialogRef } from 'primeng/dynamicdialog';
 import { TooltipModule } from 'primeng/tooltip';
 import { AdminService, UsuarioRole } from '../../services/admin.service';
 import { ModalRolUsuarioComponent } from '../../components/modal-rol-usuario/modal-rol-usuario.component';
+import { getRoleSeverity } from '../../utils/usuarios.utils';
 
 @Component({
   selector: 'app-gestion-usuarios',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     CommonModule,
     TableModule,
@@ -22,37 +25,23 @@ import { ModalRolUsuarioComponent } from '../../components/modal-rol-usuario/mod
     TooltipModule
   ],
   providers: [DialogService],
-  templateUrl: './gestion-usuarios.component.html'
+  templateUrl: './gestion-usuarios.component.html',
 })
-export class GestionUsuariosComponent implements OnInit {
+export class GestionUsuariosComponent {
   private readonly adminService = inject(AdminService);
   private readonly messageService = inject(MessageService);
   private readonly dialogService = inject(DialogService);
-  private readonly cdr = inject(ChangeDetectorRef);
+  private readonly destroyRef = inject(DestroyRef);
   private ref: DynamicDialogRef | undefined | null;
 
-  readonly usuarios = signal<UsuarioRole[]>([]);
-  readonly isLoading = signal(false);
+  readonly usersResource = rxResource({
+    stream: () => this.adminService.getAllUsersWithRoles(),
+  });
 
-  ngOnInit() {
-    this.loadUsers();
-  }
+  readonly usuarios = computed(() => this.usersResource.value() ?? []);
+  readonly isLoading = this.usersResource.isLoading;
 
-  loadUsers() {
-    this.isLoading.set(true);
-    this.adminService.getAllUsersWithRoles().subscribe({
-      next: (res: any) => {
-        const data = Array.isArray(res) ? res : (res?.data || []);
-        this.usuarios.set(data);
-        this.isLoading.set(false);
-        this.cdr.detectChanges();
-      },
-      error: () => {
-        this.messageService.add({ severity: 'error', summary: 'Error', detail: 'No se pudieron cargar los usuarios' });
-        this.isLoading.set(false);
-      }
-    });
-  }
+  readonly getRoleSeverity = getRoleSeverity;
 
   editUserRoles(usuario: UsuarioRole) {
     this.ref = this.dialogService.open(ModalRolUsuarioComponent, {
@@ -65,24 +54,16 @@ export class GestionUsuariosComponent implements OnInit {
     });
 
     this.ref?.onClose.subscribe((refresh: boolean) => {
-      if (refresh) this.loadUsers();
+      if (refresh) this.usersResource.reload();
     });
   }
 
   confirmRevoke(usuario: UsuarioRole) {
-    this.adminService.revokeAccess(usuario.id).subscribe({
-      next: () => this.messageService.add({ severity: 'success', summary: 'Acceso Revocado', detail: 'El usuario ha sido desactivado' }),
-      error: () => this.messageService.add({ severity: 'error', summary: 'Error', detail: 'No se pudo revocar el acceso' })
-    });
-  }
-
-  getRoleSeverity(role: string): "info" | "success" | "warn" | "danger" | "secondary" | "contrast" {
-    switch (role.toLowerCase()) {
-      case 'admin': return 'danger';
-      case 'coordinador': return 'info';
-      case 'estudiante': return 'success';
-      case 'entidad': return 'warn';
-      default: return 'secondary';
-    }
+    this.adminService.revokeAccess(usuario.id)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => this.messageService.add({ severity: 'success', summary: 'Acceso Revocado', detail: 'El usuario ha sido desactivado' }),
+        error: () => this.messageService.add({ severity: 'error', summary: 'Error', detail: 'No se pudo revocar el acceso' }),
+      });
   }
 }
