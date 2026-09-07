@@ -1,103 +1,55 @@
 <p-toast></p-toast>
 
-<section class="min-h-screen w-full flex flex-col items-center justify-center px-4 py-12 relative overflow-x-hidden"
-  style="background: linear-gradient(160deg, #0d1b4b 0%, #0f4c8a 55%, #1a7fbf 100%)">
+<app-auth-shell title="Inicio de sesión" [iconClass]="iconClass()" [accent]="accent()">
 
-  <div
-    class="absolute top-[-5%] left-[-5%] w-[45%] h-[45%] rounded-full blur-[140px] opacity-20 pointer-events-none transition-all duration-700"
-    [style.background]="'var(--p-' + (roleContext() === 'coordinador' ? 'purple' : roleContext() === 'entidad' ? 'teal' : 'blue') + '-400)'">
-  </div>
-  <div
-    class="absolute bottom-[-5%] right-[-5%] w-[40%] h-[40%] rounded-full blur-[140px] opacity-10 pointer-events-none transition-all duration-700"
-    [style.background]="'var(--p-' + (roleContext() === 'coordinador' ? 'purple' : roleContext() === 'entidad' ? 'teal' : 'blue') + '-600)'">
+  <p authShellExtra class="text-white/60 font-light text-base md:text-lg tracking-wide uppercase">
+    Accediendo como <span class="font-medium text-white transition-all duration-300">{{ roleContext() }}</span>
+  </p>
+
+  <div class="flex flex-col gap-2">
+    <label for="username" class="text-white/80 text-sm font-medium pl-1">Usuario</label>
+    <input id="username" type="text" pInputText [ngModel]="email()" (ngModelChange)="email.set($event)"
+      class="!bg-white/10 !border !border-white/25 !rounded-full !text-white !px-6 !h-14 hover:!bg-white/20 focus:!bg-white/20 focus:!border-white/40 transition-all outline-none w-full shadow-none" />
   </div>
 
-  <div class="absolute top-6 left-6 z-50 flex items-center gap-3">
-    <a routerLink="/"
-      class="flex items-center justify-center w-12 h-12 bg-white/10 backdrop-blur-md border border-white/20 rounded-full text-white hover:bg-white/20 transition-all shadow-lg group">
-      <i class="pi pi-home text-xl group-hover:scale-110 transition-transform"></i>
+  <div class="flex flex-col gap-2">
+    <label for="password" class="text-white/80 text-sm font-medium pl-1">Contraseña</label>
+    <p-password inputId="password" [feedback]="false" [toggleMask]="true" [ngModel]="password()"
+      (ngModelChange)="password.set($event)" [class]="'w-full block'"
+      [inputStyleClass]="'!bg-white/10 !border !border-white/25 !rounded-full !text-white !pl-6 !pr-[3.5rem] !h-14 hover:!bg-white/20 focus:!bg-white/20 focus:!border-white/40 transition-all outline-none w-full block shadow-none'" />
+  </div>
+
+  <div class="flex justify-end -mt-4 px-1">
+    <a routerLink="/forgot-password" class="text-white/60 text-sm hover:text-white transition-all duration-300">
+      ¿Olvidaste tu contraseña?
     </a>
-    <button (click)="goBack()"
-      class="flex items-center justify-center w-12 h-12 bg-white/10 backdrop-blur-md border border-white/20 rounded-full text-white hover:bg-white/20 transition-all shadow-lg group">
-      <i class="pi pi-arrow-left text-xl group-hover:-translate-x-1 transition-transform"></i>
-    </button>
   </div>
 
-  <header class="flex flex-col items-center gap-4 mb-16 text-center z-10 w-full px-4">
-    <div class="flex flex-row items-center justify-center gap-4">
-      <img [src]="logoUrl()" [alt]="appName()" class="h-32 md:h-40 drop-shadow-[0_10px_30px_rgba(0,0,0,0.5)]" />
+  <button
+    class="w-full mt-4 py-4 border border-white/25 rounded-full text-white text-lg font-semibold flex items-center justify-center gap-3 transition-all duration-300 shadow-[0_8px_32px_rgba(0,0,0,0.3)] hover:-translate-y-1 hover:brightness-110 disabled:opacity-50 disabled:cursor-not-allowed"
+    [style.background]="'var(--p-' + accent() + '-500)'"
+    pRipple [disabled]="loading() || !email() || !password()" (click)="onSubmit()">
+    {{ loading() ? 'Verificando...' : 'Ingresar' }}
+    <i class="pi font-bold text-lg" [class.pi-sign-in]="!loading()" [class.pi-spinner]="loading()"
+      [class.pi-spin]="loading()"></i>
+  </button>
+
+  @if (errorMessage()) {
+    <div class="p-4 bg-red-400/20 border border-red-400/40 rounded-3xl text-red-100 text-sm text-center">
+      <i class="pi pi-exclamation-circle mr-2"></i> {{ errorMessage() }}
     </div>
-    <h1 class="text-3xl md:text-4xl font-light text-white font-medium tracking-tight drop-shadow-lg -mt-4">
-      Inicio de sesión
-    </h1>
-    <p class="text-white/60 font-light text-base md:text-lg tracking-wide uppercase">
-      Accediendo como <span class="font-medium text-white transition-all duration-300">{{ roleContext() }}</span>
-    </p>
-  </header>
+  }
 
-  <div class="relative w-full max-w-lg z-10 mx-auto px-2">
+  <ng-container authShellFooter>
+    @if (roleContext() === 'admin') {
+      <p class="text-white/60 text-base font-light tracking-wide">
+        El acceso de administradores es gestionado por el sistema.
+      </p>
+    } @else {
+      <p class="text-white/60 text-base font-light tracking-wide">
+        Si aún no tienes cuenta, contacta a tu coordinador.
+      </p>
+    }
+  </ng-container>
 
-    <div
-      class="absolute -top-[2.5rem] left-1/2 -translate-x-1/2 w-[5rem] h-[5rem] backdrop-blur-md border border-white/30 rounded-2xl flex items-center justify-center shadow-[0_8px_32px_rgba(0,0,0,0.4)] z-20 transition-all duration-500 hover:scale-110"
-      [style.background]="'var(--p-' + (roleContext() === 'coordinador' ? 'purple' : roleContext() === 'entidad' ? 'teal' : 'blue') + '-400)'">
-      <i class="pi text-[2.5rem] text-white drop-shadow-sm" [class.pi-user]="roleContext() === 'estudiante'"
-        [class.pi-id-card]="roleContext() === 'coordinador'" [class.pi-building]="roleContext() === 'entidad'"></i>
-    </div>
-
-    <div
-      class="bg-white/10 backdrop-blur-[32px] border border-white/20 rounded-[2.5rem] pt-16 px-8 md:px-12 pb-12 shadow-[0_20px_50px_rgba(0,0,0,0.3)] w-full block">
-
-      <div class="flex flex-col gap-8 w-full">
-
-
-        <div class="flex flex-col gap-2">
-          <label for="username" class="text-white/80 text-sm font-medium pl-1">Usuario</label>
-          <input id="username" type="text" pInputText [ngModel]="email()" (ngModelChange)="email.set($event)"
-            class="!bg-white/10 !border !border-white/25 !rounded-full !text-white !px-6 !h-14 hover:!bg-white/20 focus:!bg-white/20 focus:!border-white/40 transition-all outline-none w-full shadow-none" />
-        </div>
-
-        <div class="flex flex-col gap-2">
-          <label for="password" class="text-white/80 text-sm font-medium pl-1">Contraseña</label>
-          <p-password inputId="password" [feedback]="false" [toggleMask]="true" [ngModel]="password()"
-            (ngModelChange)="password.set($event)" [class]="'w-full block'"
-            [inputStyleClass]="'!bg-white/10 !border !border-white/25 !rounded-full !text-white !pl-6 !pr-[3.5rem] !h-14 hover:!bg-white/20 focus:!bg-white/20 focus:!border-white/40 transition-all outline-none w-full block shadow-none'" />
-        </div>
-
-        <div class="flex justify-end -mt-4 px-1">
-          <a routerLink="/forgot-password" class="text-white/60 text-sm hover:text-white transition-all duration-300">
-            ¿Olvidaste tu contraseña?
-          </a>
-        </div>
-
-        <button
-          class="w-full mt-4 py-4 border border-white/25 rounded-full text-white text-lg font-semibold flex items-center justify-center gap-3 transition-all duration-300 shadow-[0_8px_32px_rgba(0,0,0,0.3)] hover:-translate-y-1 hover:brightness-110 disabled:opacity-50 disabled:cursor-not-allowed"
-          [style.background]="'var(--p-' + (roleContext() === 'coordinador' ? 'purple' : roleContext() === 'entidad' ? 'teal' : 'blue') + '-500)'"
-          pRipple [disabled]="loading() || !email() || !password()" (click)="onSubmit()">
-          {{ loading() ? 'Verificando...' : 'Ingresar' }}
-          <i class="pi font-bold text-lg" [class.pi-sign-in]="!loading()" [class.pi-spinner]="loading()"
-            [class.pi-spin]="loading()"></i>
-        </button>
-
-        @if (errorMessage()) {
-        <div class="p-4 bg-red-400/20 border border-red-400/40 rounded-3xl text-red-100 text-sm text-center">
-          <i class="pi pi-exclamation-circle mr-2"></i> {{ errorMessage() }}
-        </div>
-        }
-
-      </div>
-    </div>
-
-    <footer class="mt-10 text-center">
-      @if (roleContext() === 'admin') {
-        <p class="text-white/60 text-base font-light tracking-wide">
-          El acceso de administradores es gestionado por el sistema.
-        </p>
-      } @else {
-        <p class="text-white/60 text-base font-light tracking-wide">
-          Si aún no tienes cuenta, contacta a tu coordinador.
-        </p>
-      }
-    </footer>
-
-  </div>
-</section>
+</app-auth-shell>
