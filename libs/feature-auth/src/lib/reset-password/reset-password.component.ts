@@ -1,5 +1,4 @@
-import { Component, signal, inject } from '@angular/core';
-import { CommonModule, Location } from '@angular/common';
+import { Component, signal, inject, DestroyRef } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { InputTextModule } from 'primeng/inputtext';
@@ -7,22 +6,25 @@ import { PasswordModule } from 'primeng/password';
 import { ButtonModule } from 'primeng/button';
 import { RippleModule } from 'primeng/ripple';
 import { firstValueFrom } from 'rxjs';
+import { HttpErrorResponse } from '@angular/common/http';
 import { AuthService } from 'shared-auth/services/auth.service';
 import { MessageService } from 'primeng/api';
 import { ToastModule } from 'primeng/toast';
+import { AuthShellComponent } from '../components/auth-shell/auth-shell.component';
+import { AUTH_SUCCESS_DELAY_MS, AUTH_TOAST_LIFE } from '../utils/auth.constants';
 
 @Component({
   selector: 'app-reset-password',
   standalone: true,
   imports: [
-    CommonModule,
     FormsModule,
     InputTextModule,
     PasswordModule,
     ButtonModule,
     RippleModule,
     RouterLink,
-    ToastModule
+    ToastModule,
+    AuthShellComponent
   ],
   providers: [MessageService],
   templateUrl: './reset-password.component.html',
@@ -30,8 +32,9 @@ import { ToastModule } from 'primeng/toast';
 export class ResetPasswordComponent {
   private readonly router = inject(Router);
   private readonly authService = inject(AuthService);
-  private readonly location = inject(Location);
   private readonly messageService = inject(MessageService);
+
+  private readonly destroyRef = inject(DestroyRef);
 
   protected readonly loading = signal(false);
   protected readonly token = signal('');
@@ -39,8 +42,15 @@ export class ResetPasswordComponent {
   protected readonly confirmPassword = signal('');
   protected readonly errorMessage = signal<string | null>(null);
 
-  protected readonly logoUrl = signal('full-logo.png');
-  protected readonly appName = signal('ServiSocial');
+  private timerId?: ReturnType<typeof setTimeout>;
+
+  constructor() {
+    this.destroyRef.onDestroy(() => {
+      if (this.timerId) {
+        clearTimeout(this.timerId);
+      }
+    });
+  }
 
   async onSubmit(): Promise<void> {
     if (!this.token() || !this.newPassword() || !this.confirmPassword()) return;
@@ -65,23 +75,20 @@ export class ResetPasswordComponent {
         severity: 'success',
         summary: 'Éxito',
         detail: 'Contraseña restablecida exitosamente.',
-        life: 3000
+        life: AUTH_TOAST_LIFE,
       });
 
       this.loading.set(false);
 
-      setTimeout(() => {
+      this.timerId = setTimeout(() => {
         this.router.navigate(['/login']);
-      }, 2000);
+      }, AUTH_SUCCESS_DELAY_MS);
 
-    } catch (err: any) {
+    } catch (err: unknown) {
       this.loading.set(false);
-      this.errorMessage.set(err.error?.message || 'Código inválido o error al restablecer contraseña.');
+      const detail = err instanceof HttpErrorResponse ? err.error?.message : undefined;
+      this.errorMessage.set(detail || 'Código inválido o error al restablecer contraseña.');
       console.error('Reset password error', err);
     }
-  }
-
-  goBack() {
-    this.location.back();
   }
 }
