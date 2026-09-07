@@ -10,6 +10,7 @@ export interface UsuarioRole {
   nombres: string;
   apellidos: string;
   roles: string[];
+  activo: boolean;
 }
 
 @Injectable({
