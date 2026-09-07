@@ -2,21 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '@env/environment';
 import { Observable } from 'rxjs';
-import { Ticket } from '../../models/tickets/ticket.model';
-
-export interface CreateTicketRequest {
-  problemType: string;
-  description: string;
-  evidence?: string;
-  priority: string;
-}
-
-export interface RespondTicketRequest {
-  message?: string;
-  state?: string;
-  assigneeId?: string;
-  satisfaction?: string;
-}
+import { Ticket, CreateTicketRequest, RespondTicketRequest } from '../../models/tickets/ticket.model';
 
 @Injectable({
   providedIn: 'root'
