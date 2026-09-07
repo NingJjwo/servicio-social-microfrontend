@@ -1,4 +1,4 @@
-import { Component, inject, computed, signal, DestroyRef, ChangeDetectionStrategy } from '@angular/core';
+import { Component, inject, computed, DestroyRef, ChangeDetectionStrategy } from '@angular/core';
 import { takeUntilDestroyed, rxResource } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { TableModule } from 'primeng/table';
@@ -43,12 +43,11 @@ export class GestionUsuariosComponent {
 
   readonly usuarios = computed(() => this.usersResource.value() ?? []);
   readonly isLoading = this.usersResource.isLoading;
-  readonly desactivados = signal<Set<string>>(new Set());
 
   readonly getRoleSeverity = getRoleSeverity;
 
   esDesactivado(usuario: UsuarioRole): boolean {
-    return this.desactivados().has(usuario.id);
+    return usuario.activo === false;
   }
 
   editUserRoles(usuario: UsuarioRole) {
@@ -78,7 +77,6 @@ export class GestionUsuariosComponent {
       .subscribe({
         next: () => {
           this.messageService.add({ severity: 'success', summary: 'Acceso Revocado', detail: 'El usuario ha sido desactivado' });
-          this.desactivados.update((prev) => new Set(prev).add(usuario.id));
           this.usersResource.reload();
         },
         error: () => this.messageService.add({ severity: 'error', summary: 'Error', detail: 'No se pudo revocar el acceso' }),
