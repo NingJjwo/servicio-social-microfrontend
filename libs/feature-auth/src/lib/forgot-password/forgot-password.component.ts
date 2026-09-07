@@ -28,20 +28,14 @@ import { AUTH_SUCCESS_DELAY_MS, AUTH_TOAST_LIFE } from '../utils/auth.constants'
 })
 export class ForgotPasswordComponent {
   private readonly router = inject(Router);
-  private readonly destroyRef = inject(DestroyRef);
   private readonly authService = inject(AuthService);
   private readonly messageService = inject(MessageService);
-
-<<<<<<< HEAD
   private readonly destroyRef = inject(DestroyRef);
 
-=======
->>>>>>> 174e922 (feat code cleanup)
   protected readonly loading = signal(false);
   protected readonly email = signal('');
   protected readonly errorMessage = signal<string | null>(null);
 
-<<<<<<< HEAD
   private timerId?: ReturnType<typeof setTimeout>;
 
   constructor() {
@@ -52,8 +46,6 @@ export class ForgotPasswordComponent {
     });
   }
 
-=======
->>>>>>> 174e922 (feat code cleanup)
   async onSubmit(): Promise<void> {
     if (!this.email()) return;
     this.loading.set(true);
@@ -71,17 +63,11 @@ export class ForgotPasswordComponent {
 
       this.loading.set(false);
 
-      const timer = setTimeout(() => {
+      this.timerId = setTimeout(() => {
         this.router.navigate(['/reset-password']);
       }, AUTH_SUCCESS_DELAY_MS);
 
-<<<<<<< HEAD
     } catch (err: unknown) {
-=======
-      this.destroyRef.onDestroy(() => clearTimeout(timer));
-
-    } catch (err: any) {
->>>>>>> 174e922 (feat code cleanup)
       this.loading.set(false);
       this.errorMessage.set('Hubo un error al procesar tu solicitud. Intenta de nuevo.');
       console.error('Forgot password error', err);
