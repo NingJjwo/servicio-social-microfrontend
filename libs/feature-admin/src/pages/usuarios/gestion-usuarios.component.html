@@ -27,6 +27,8 @@
             Institucional</th>
           <th class="px-6 py-5 text-slate-600 font-bold uppercase text-[10px] tracking-widest border-none">Atribuciones
           </th>
+          <th class="px-6 py-5 text-slate-600 font-bold uppercase text-[10px] tracking-widest border-none">Estado
+          </th>
           <th
             class="px-6 py-5 text-slate-600 font-bold uppercase text-[10px] tracking-widest border-none text-center w-40">
             Acciones</th>
@@ -66,6 +68,12 @@
                 class="font-black text-[9px] uppercase border-none shadow-sm" />
               }
             </div>
+          </td>
+          <td class="px-6 py-4 border-none">
+            <p-tag [value]="esDesactivado(usuario) ? 'Desactivado' : 'Activo'"
+              [severity]="esDesactivado(usuario) ? 'danger' : 'success'"
+              [icon]="esDesactivado(usuario) ? 'pi pi-lock' : 'pi pi-check-circle'"
+              class="font-black text-[9px] uppercase border-none shadow-sm" />
           </td>
           <td class="px-6 py-4 border-none">
             <div class="flex justify-center gap-1">
