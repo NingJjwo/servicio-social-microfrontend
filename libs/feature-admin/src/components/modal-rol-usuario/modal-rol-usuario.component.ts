@@ -1,12 +1,12 @@
 import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { DynamicDialogConfig, DynamicDialogRef } from 'primeng/dynamicdialog';
+import { DynamicDialogConfig, DynamicDialogRef, DialogService } from 'primeng/dynamicdialog';
 import { ButtonModule } from 'primeng/button';
 import { CheckboxModule } from 'primeng/checkbox';
 import { MessageService } from 'primeng/api';
 import { firstValueFrom } from 'rxjs';
-import { AdminService } from '../../services/admin.service';
+import { AdminService, UsuarioRole } from '../../services/admin.service';
 import { ROLES_CONFIG } from '../../utils/usuarios.utils';
 
 @Component({
@@ -98,4 +98,15 @@ export function calcularNuevaSeleccion(nuevoRol: string, rolesActuales: string[]
     return [ROL_ESTUDIANTE];
   }
   return [...rolesActuales.filter(role => role !== ROL_ESTUDIANTE), nuevoRol];
+}
+
+export function abrirModalRolUsuario(dialogService: DialogService, usuario: UsuarioRole): DynamicDialogRef<ModalRolUsuarioComponent> | null {
+  return dialogService.open(ModalRolUsuarioComponent, {
+    header: 'Configuración de Atribuciones',
+    width: '600px',
+    data: { usuario },
+    modal: true,
+    breakpoints: { '960px': '75vw', '640px': '90vw' },
+    styleClass: 'premium-dialog',
+  });
 }
