@@ -26,7 +26,7 @@ import { getRoleSeverity } from '../../utils/usuarios.utils';
     TooltipModule,
     ConfirmDialogModule
   ],
-  providers: [DialogService],
+  providers: [DialogService, ConfirmationService],
   templateUrl: './gestion-usuarios.component.html',
 })
 export class GestionUsuariosComponent {
