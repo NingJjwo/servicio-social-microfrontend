@@ -1,0 +1,60 @@
+<section class="min-h-screen w-full flex flex-col items-center justify-center px-4 py-12 relative overflow-x-hidden"
+  style="background: linear-gradient(160deg, #0d1b4b 0%, #0f4c8a 55%, #1a7fbf 100%)">
+
+  <div
+    class="absolute top-[-5%] left-[-5%] w-[45%] h-[45%] rounded-full blur-[140px] opacity-20 pointer-events-none transition-all duration-700"
+    [style.background]="'var(--p-' + accent() + '-400)'">
+  </div>
+  <div
+    class="absolute bottom-[-5%] right-[-5%] w-[40%] h-[40%] rounded-full blur-[140px] opacity-10 pointer-events-none transition-all duration-700"
+    [style.background]="'var(--p-' + accent() + '-600)'">
+  </div>
+
+  <div class="absolute top-6 left-6 z-50 flex items-center gap-3">
+    <a routerLink="/"
+      class="flex items-center justify-center w-12 h-12 bg-white/10 backdrop-blur-md border border-white/20 rounded-full text-white hover:bg-white/20 transition-all shadow-lg group">
+      <i class="pi pi-home text-xl group-hover:scale-110 transition-transform"></i>
+    </a>
+    <button (click)="goBack()"
+      class="flex items-center justify-center w-12 h-12 bg-white/10 backdrop-blur-md border border-white/20 rounded-full text-white hover:bg-white/20 transition-all shadow-lg group">
+      <i class="pi pi-arrow-left text-xl group-hover:-translate-x-1 transition-transform"></i>
+    </button>
+  </div>
+
+  <header class="flex flex-col items-center gap-4 mb-16 text-center z-10 w-full px-4">
+    <div class="flex flex-row items-center justify-center gap-4">
+      <img [src]="logoUrl" [alt]="appName" class="h-32 md:h-40 drop-shadow-[0_10px_30px_rgba(0,0,0,0.5)]" />
+    </div>
+    <h1 class="text-3xl md:text-4xl font-light text-white font-medium tracking-tight drop-shadow-lg -mt-4">
+      {{ title() }}
+    </h1>
+    @if (subtitle()) {
+      <p class="text-white/60 font-light text-base md:text-lg tracking-wide">
+        {{ subtitle() }}
+      </p>
+    }
+    <ng-content select="[authShellExtra]"></ng-content>
+  </header>
+
+  <div class="relative w-full max-w-lg z-10 mx-auto px-2">
+
+    <div
+      class="absolute -top-[2.5rem] left-1/2 -translate-x-1/2 w-[5rem] h-[5rem] backdrop-blur-md border border-white/30 rounded-2xl flex items-center justify-center shadow-[0_8px_32px_rgba(0,0,0,0.4)] z-20 transition-all duration-500 hover:scale-110"
+      [style.background]="'var(--p-' + accent() + '-400)'">
+      <i class="pi text-[2.5rem] text-white drop-shadow-sm" [class]="iconClass()"></i>
+    </div>
+
+    <div
+      class="bg-white/10 backdrop-blur-[32px] border border-white/20 rounded-[2.5rem] pt-16 px-8 md:px-12 pb-12 shadow-[0_20px_50px_rgba(0,0,0,0.3)] w-full block">
+
+      <div class="flex flex-col gap-8 w-full">
+        <ng-content></ng-content>
+      </div>
+    </div>
+
+    <footer class="mt-10 text-center">
+      <ng-content select="[authShellFooter]"></ng-content>
+    </footer>
+
+  </div>
+</section>
