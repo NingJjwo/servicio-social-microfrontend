@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router } from '@angular/router';
 import { BehaviorSubject, of, throwError } from 'rxjs';
 import { MessageService } from 'primeng/api';
-import { LoginPageComponent } from 'shared-auth';
+import { LoginPageComponent } from './login-page.component';
 import { AuthService } from 'shared-auth';
 
 describe('LoginPageComponent (multi-role redirect)', () => {
