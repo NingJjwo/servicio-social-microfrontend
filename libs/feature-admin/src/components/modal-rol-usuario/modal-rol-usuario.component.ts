@@ -7,6 +7,7 @@ import { CheckboxModule } from 'primeng/checkbox';
 import { MessageService } from 'primeng/api';
 import { firstValueFrom } from 'rxjs';
 import { AdminService } from '../../services/admin.service';
+import { ROLES_CONFIG } from '../../utils/usuarios.utils';
 
 @Component({
   selector: 'app-modal-rol-usuario',
@@ -25,36 +26,7 @@ export class ModalRolUsuarioComponent {
   readonly selectedRoles = signal<string[]>([...this.user.roles]);
   readonly saving = signal<boolean>(false);
 
-  readonly rolesConfig = [
-    {
-      label: 'Administrador',
-      value: 'Admin',
-      icon: 'pi pi-shield',
-      desc: 'Acceso total al sistema y gestión de usuarios.',
-      color: 'bg-rose-500'
-    },
-    {
-      label: 'Coordinador',
-      value: 'Coordinador',
-      icon: 'pi pi-verified',
-      desc: 'Gestión de convenios, proyectos y seguimiento.',
-      color: 'bg-indigo-500'
-    },
-    {
-      label: 'Entidad',
-      value: 'Entidad',
-      icon: 'pi pi-building',
-      desc: 'Publicación de plazas y validación de horas.',
-      color: 'bg-amber-500'
-    },
-    {
-      label: 'Estudiante',
-      value: 'Estudiante',
-      icon: 'pi pi-user',
-      desc: 'Postulaciones y registro de actividades.',
-      color: 'bg-emerald-500'
-    }
-  ];
+  readonly rolesConfig = ROLES_CONFIG;
 
   toggleRole(roleValue: string) {
     const current = this.selectedRoles();
