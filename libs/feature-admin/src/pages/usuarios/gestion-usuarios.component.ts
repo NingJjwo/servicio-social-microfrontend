@@ -54,26 +54,28 @@ export class GestionUsuariosComponent {
     });
   }
 
-  confirmRevoke(usuario: UsuarioRole) {
+  confirmRevoke(usuario: UsuarioRole): void {
     this.confirmationService.confirm({
-      message: `¿Confirma que desea revocar el acceso de <b>${usuario.nombres} ${usuario.apellidos}</b>? Esta acción no se puede deshacer.`,
+      message: `¿Confirma que desea revocar el acceso de ${usuario.nombres} ${usuario.apellidos}? Esta acción no se puede deshacer.`,
       header: 'Confirmar revocación',
       icon: 'pi pi-exclamation-triangle',
       acceptLabel: 'Sí, revocar',
       rejectLabel: 'Cancelar',
       acceptButtonStyleClass: 'p-button-danger p-button-text',
       rejectButtonStyleClass: 'p-button-text p-button-secondary',
-      accept: () => {
-        this.adminService.revokeAccess(usuario.id)
-          .pipe(takeUntilDestroyed(this.destroyRef))
-          .subscribe({
-            next: () => {
-              this.messageService.add({ severity: 'success', summary: 'Acceso Revocado', detail: 'El usuario ha sido desactivado' });
-              this.usersResource.reload();
-            },
-            error: () => this.messageService.add({ severity: 'error', summary: 'Error', detail: 'No se pudo revocar el acceso' }),
-          });
-      },
+      accept: () => this.ejecutarRevocacion(usuario),
     });
+  }
+
+  private ejecutarRevocacion(usuario: UsuarioRole): void {
+    this.adminService.revokeAccess(usuario.id)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.messageService.add({ severity: 'success', summary: 'Acceso Revocado', detail: 'El usuario ha sido desactivado' });
+          this.usersResource.reload();
+        },
+        error: () => this.messageService.add({ severity: 'error', summary: 'Error', detail: 'No se pudo revocar el acceso' }),
+      });
   }
 }
