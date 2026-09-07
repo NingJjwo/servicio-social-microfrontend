@@ -39,6 +39,10 @@ export default [
               onlyDependOnLibsWithTags: [...LIBS, 'scope:shared', 'scope:env'],
             },
             {
+              sourceTag: 'scope:feature-auth',
+              onlyDependOnLibsWithTags: [...LIBS, 'scope:shared', 'scope:env'],
+            },
+            {
               sourceTag: 'scope:feature-coordinador',
               onlyDependOnLibsWithTags: [...LIBS, 'scope:shared', 'scope:env'],
             },
