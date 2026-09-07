@@ -33,3 +33,17 @@ export interface Ticket {
   escalatedToAdmin: boolean;
   interactions: TicketInteraction[];
 }
+
+export interface CreateTicketRequest {
+  problemType: string;
+  description: string;
+  evidence?: string;
+  priority: TicketPriority;
+}
+
+export interface RespondTicketRequest {
+  message?: string;
+  state?: TicketState;
+  assigneeId?: string;
+  satisfaction?: TicketSatisfaction;
+}
