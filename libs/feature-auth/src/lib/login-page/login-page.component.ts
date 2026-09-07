@@ -1,6 +1,5 @@
 import { Component, signal, inject, computed } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { CommonModule, Location } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { InputTextModule } from 'primeng/inputtext';
@@ -8,6 +7,7 @@ import { PasswordModule } from 'primeng/password';
 import { ButtonModule } from 'primeng/button';
 import { RippleModule } from 'primeng/ripple';
 import { firstValueFrom } from 'rxjs';
+import { HttpErrorResponse } from '@angular/common/http';
 import { AuthService } from 'shared-auth/services/auth.service';
 import { MessageService } from 'primeng/api';
 import { ToastModule } from 'primeng/toast';
@@ -19,19 +19,20 @@ import {
   contextRoleOf,
 } from 'shared-auth/role-home';
 import type { RoleName } from 'shared-auth/role-home';
+import { AuthShellComponent, type AuthShellAccent } from '../components/auth-shell/auth-shell.component';
 
 @Component({
   selector: 'app-login-page',
   standalone: true,
   imports: [
-    CommonModule,
     FormsModule,
     InputTextModule,
     PasswordModule,
     ButtonModule,
     RippleModule,
     RouterLink,
-    ToastModule
+    ToastModule,
+    AuthShellComponent
   ],
   providers: [MessageService],
   templateUrl: './login-page.component.html',
@@ -40,7 +41,6 @@ export class LoginPageComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly authService = inject(AuthService);
-  private readonly location = inject(Location);
   private readonly messageService = inject(MessageService);
 
   protected readonly loading = signal(false);
@@ -50,10 +50,19 @@ export class LoginPageComponent {
 
   private readonly params = toSignal(this.route.queryParams);
 
-  protected readonly roleContext = computed(() => (this.params()?.['role'] as any) || 'estudiante');
+  protected readonly roleContext = computed(() => (this.params()?.['role'] as string | undefined) || 'estudiante');
 
-  protected readonly logoUrl = signal('full-logo.png');
-  protected readonly appName = signal('ServiSocial');
+  protected readonly accent = computed<AuthShellAccent>(() =>
+    this.roleContext() === 'coordinador' ? 'purple' : this.roleContext() === 'entidad' ? 'teal' : 'blue'
+  );
+
+  protected readonly iconClass = computed(() => {
+    const context = this.roleContext();
+    if (context === 'estudiante') return 'pi-user';
+    if (context === 'coordinador') return 'pi-id-card';
+    if (context === 'entidad') return 'pi-building';
+    return '';
+  });
 
 
   async onSubmit(): Promise<void> {
@@ -82,7 +91,7 @@ export class LoginPageComponent {
 
       const path = this.resolveHomePath(roles);
       this.router.navigateByUrl(path);
-    } catch (err: any) {
+    } catch (err: unknown) {
       this.loading.set(false);
       this.errorMessage.set(this.resolveLoginError(err));
       console.error('Login error', err);
@@ -102,13 +111,12 @@ export class LoginPageComponent {
     return 'Este usuario no tiene el rol de este acceso. Accede desde tu rol correcto.';
   }
 
-  private resolveLoginError(err: any): string {
-    return err?.status === 401
+  private resolveLoginError(err: unknown): string {
+    if (!(err instanceof HttpErrorResponse)) {
+      return 'Error al iniciar sesión. Inténtalo de nuevo.';
+    }
+    return err.status === 401
       ? 'Credenciales incorrectas.'
-      : err?.error?.mensaje || err?.error?.message || 'Error al iniciar sesión. Inténtalo de nuevo.';
-  }
-
-  goBack() {
-    this.location.back();
+      : err.error?.mensaje || err.error?.message || 'Error al iniciar sesión. Inténtalo de nuevo.';
   }
 }
