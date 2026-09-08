@@ -13,6 +13,7 @@ import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ToastModule } from 'primeng/toast';
 import { MessageService, ConfirmationService } from 'primeng/api';
 import { catchError, of } from 'rxjs';
+import { downloadCsv } from '@shared';
 
 import { ModalRegistroEstudianteComponent } from '../modal-registro-estudiante/modal-registro-estudiante.component';
 import { ModalImportacionEstudiantesComponent } from '../modal-importacion-estudiantes/modal-importacion-estudiantes.component';
@@ -132,33 +133,19 @@ export class GestionEstudiantesComponent implements OnInit {
   }
 
   exportToCSV() {
-    const separator = ',';
-    const escapeCell = (cell: string | number) => `"${String(cell).replace(/"/g, '""')}"`;
     const headers = ['N°', 'Estudiante', 'Entidad Asignada', 'Curso / Grado', 'Horas', 'Progreso', 'Estado'];
-    const lines = [
-      headers.join(separator),
-      ...this.students().map((est, index) => [
-        index + 1,
-        est.nombre,
-        est.entidadNombre || 'Sin asignar',
-        est.grado || 'Por asignar',
-        `${est.horasValidadas}/${est.horasTotales}`,
-        `${est.porcentajeProgreso}%`,
-        est.estado
-      ].map(escapeCell).join(separator))
-    ];
+    const rows = this.students().map((est, index) => [
+      index + 1,
+      est.nombre,
+      est.entidadNombre || 'Sin asignar',
+      est.grado || 'Por asignar',
+      `${est.horasValidadas}/${est.horasTotales}`,
+      `${est.porcentajeProgreso}%`,
+      est.estado
+    ]);
 
-    this.downloadCSV(lines.join('\n'));
-  }
-
-  private downloadCSV(csv: string) {
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `seguimiento_estudiantes_${new Date().toLocaleDateString('es-CO')}.csv`;
-    link.click();
-    URL.revokeObjectURL(url);
+    const filename = `seguimiento_estudiantes_${new Date().toLocaleDateString('es-CO')}.csv`;
+    downloadCsv(filename, headers, rows);
   }
 
   onFilter(dt: Table, value: string | null, field: string) {
