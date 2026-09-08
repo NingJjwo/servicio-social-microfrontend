@@ -36,7 +36,8 @@ type StatCardConfig = Omit<StatsCard, 'value'>;
 const STAT_CARD_CONFIG: StatCardConfig[] = [
   { label: 'Estudiantes', icon: 'pi pi-users', color: 'purple' },
   { label: 'Horas Totales', icon: 'pi pi-clock', color: 'emerald' },
-  { label: 'Completados', icon: 'pi pi-check-circle', color: 'indigo' }
+  { label: 'Inscripciones', icon: 'pi pi-file-edit', color: 'indigo' },
+  { label: 'Pendientes', icon: 'pi pi-exclamation-circle', color: 'rose' }
 ];
 
 @Component({
@@ -89,7 +90,8 @@ export class GestionEstudiantesComponent implements OnInit {
     const values = [
       data.length,
       data.reduce((acc, curr) => acc + curr.horasValidadas, 0),
-      data.filter(est => est.estado === 'Finalizado').length
+      data.filter(est => est.estado === 'Iniciado').length,
+      data.filter(est => est.estado !== 'Finalizado').length
     ];
 
     return STAT_CARD_CONFIG.map((config, index) => ({
