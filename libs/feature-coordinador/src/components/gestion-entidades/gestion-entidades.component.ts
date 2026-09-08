@@ -1,18 +1,37 @@
-import { Component, inject, signal, OnInit } from '@angular/core';
+import { Component, DestroyRef, inject, signal, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Button } from 'primeng/button';
 import { TableModule } from 'primeng/table';
 import { Tag } from 'primeng/tag';
 import { Tooltip } from 'primeng/tooltip';
 import { MessageService } from 'primeng/api';
 import { Toast } from 'primeng/toast';
-
+import { Observable } from 'rxjs';
 import { catchError, of } from 'rxjs';
 
 import { RechazoModalComponent } from '@shared/components/rechazo-modal/rechazo-modal.component';
 import { EntidadService } from '@services/entidades/entidad.service';
 import { Entidad, EstadoEntidad } from '@models/entidades/entidad.model';
+import {
+  ENTIDAD_ESTADO_LABEL,
+  ENTIDAD_ESTADO_SEVERITY,
+  EstadoEntidadSeverity
+} from '@models/entidades/entidad-estado.util';
+
+type StatCardConfig = {
+  label: string;
+  icon: string;
+  color: string;
+  estado: EstadoEntidad;
+};
+
+const STAT_CARD_CONFIG: StatCardConfig[] = [
+  { label: 'Pendientes', icon: 'pi pi-clock', color: 'rose', estado: EstadoEntidad.PENDIENTE_VALIDACION },
+  { label: 'Activas', icon: 'pi pi-check-circle', color: 'emerald', estado: EstadoEntidad.ACTIVA },
+  { label: 'Rechazadas', icon: 'pi pi-times-circle', color: 'slate', estado: EstadoEntidad.RECHAZADA }
+];
 
 @Component({
   selector: 'app-gestion-entidades',
@@ -31,17 +50,28 @@ import { Entidad, EstadoEntidad } from '@models/entidades/entidad.model';
   templateUrl: './gestion-entidades.component.html'
 })
 export class GestionEntidadesComponent implements OnInit {
+  private readonly destroyRef = inject(DestroyRef);
   private readonly entidadService = inject(EntidadService);
   private readonly messageService = inject(MessageService);
 
+  readonly estadoSeverity = ENTIDAD_ESTADO_SEVERITY;
+  readonly estadoLabel = ENTIDAD_ESTADO_LABEL;
+
+  estadoSeverityOf(estado: EstadoEntidad): EstadoEntidadSeverity {
+    return ENTIDAD_ESTADO_SEVERITY[estado] ?? 'secondary';
+  }
+
+  estadoLabelOf(estado: EstadoEntidad): string {
+    return ENTIDAD_ESTADO_LABEL[estado] ?? estado;
+  }
+
   readonly isLoading = signal(false);
   readonly entities = signal<Entidad[]>([]);
+  readonly stats = signal(STAT_CARD_CONFIG.map(({ label, icon, color }) => ({ label, value: 0, icon, color })));
 
-  readonly stats = signal([
-    { label: 'Pendientes', value: 0, icon: 'pi pi-clock', color: 'rose' },
-    { label: 'Activas', value: 0, icon: 'pi pi-check-circle', color: 'emerald' },
-    { label: 'Rechazadas', value: 0, icon: 'pi pi-times-circle', color: 'slate' },
-  ]);
+  readonly isRejectModalVisible = signal(false);
+  readonly isSuspensionMode = signal(false);
+  private selectedEntityId = '';
 
   ngOnInit() {
     this.loadEntities();
@@ -50,134 +80,87 @@ export class GestionEntidadesComponent implements OnInit {
   loadEntities() {
     this.isLoading.set(true);
     this.entidadService.getAll().pipe(
+      takeUntilDestroyed(this.destroyRef),
       catchError(() => {
         this.messageService.add({ severity: 'error', summary: 'Error', detail: 'No se pudo cargar el listado' });
-        return of({ data: [] });
+        return of([]);
       })
-    ).subscribe((response: any) => {
-      const data = Array.isArray(response) ? response : (response?.data || []);
-      
-      data.unshift({
-        id: '00000000-0000-0000-0000-000000000000',
-        nombre: 'FUNDACIÓN PENDIENTE (MOCK)',
-        nit: '900.123.456-7',
-        representanteLegal: 'CARLOS PRUEBAS',
-        estado: 'PENDIENTE_VALIDACION',
-        urlConvenio: 'mock-url',
-        urlCertificados: 'mock-url',
-        municipio: { nombre: 'BOGOTÁ' }
-      });
-      data.unshift({
-        id: '11111111-1111-1111-1111-111111111111',
-        nombre: 'ENTIDAD ACTIVA (MOCK)',
-        nit: '800.555.444-2',
-        representanteLegal: 'ANA ACTIVA',
-        estado: 'ACTIVA',
-        urlConvenio: 'mock-url',
-        urlCertificados: 'mock-url',
-        municipio: { nombre: 'MEDELLÍN' }
-      });
-
-      this.entities.set(data);
-      this.updateStats(data);
+    ).subscribe((entities: Entidad[]) => {
+      this.entities.set(entities);
+      this.updateStats(entities);
       this.isLoading.set(false);
     });
   }
 
-  private updateStats(data: Entidad[]) {
-    if (!data) return;
-    const p = data.filter(e => e?.estado === EstadoEntidad.PENDIENTE_VALIDACION).length;
-    const a = data.filter(e => e?.estado === EstadoEntidad.ACTIVA).length;
-    const r = data.filter(e => e?.estado === EstadoEntidad.RECHAZADA).length;
-
-    this.stats.set([
-      { label: 'Pendientes', value: p, icon: 'pi pi-clock', color: 'rose' },
-      { label: 'Activas', value: a, icon: 'pi pi-check-circle', color: 'emerald' },
-      { label: 'Rechazadas', value: r, icon: 'pi pi-times-circle', color: 'slate' },
-    ]);
+  private updateStats(entities: Entidad[]) {
+    const counts = new Map<EstadoEntidad, number>();
+    for (const entity of entities) {
+      counts.set(entity.estado, (counts.get(entity.estado) ?? 0) + 1);
+    }
+    this.stats.update(current => current.map((card, index) => ({
+      ...card,
+      value: counts.get(STAT_CARD_CONFIG[index].estado) ?? 0
+    })));
   }
 
-  aprobar(id: string) {
-    if (id === '00000000-0000-0000-0000-000000000000') {
-      this.messageService.add({ severity: 'success', summary: 'Simulación', detail: 'Entidad mock aprobada correctamente' });
-      this.entities.update(list => list.map(e => e.id === id ? { ...e, estado: EstadoEntidad.ACTIVA } : e));
-      return;
-    }
-    this.entidadService.aprobar(id).subscribe(() => {
-      this.messageService.add({ severity: 'success', summary: 'Aprobada', detail: 'Entidad activada correctamente' });
-      this.loadEntities();
+  private runAction(
+    action$: Observable<unknown>,
+    severity: EstadoEntidadSeverity,
+    summary: string,
+    detail: string,
+    onSuccess?: () => void
+  ) {
+    action$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: () => {
+        this.messageService.add({ severity, summary, detail });
+        onSuccess?.();
+        this.loadEntities();
+      },
+      error: () => {
+        this.messageService.add({ severity: 'error', summary: 'Error', detail: 'No se pudo procesar la solicitud' });
+      }
     });
   }
 
-  isRejectModalVisible = false;
-  isSuspensionMode = false;
-  private selectedEntityId = '';
+  aprobar(id: string) {
+    this.runAction(this.entidadService.aprobar(id), 'success', 'Aprobada', 'Entidad activada correctamente');
+  }
 
   rechazar(id: string) {
     this.selectedEntityId = id;
-    this.isRejectModalVisible = true;
+    this.isSuspensionMode.set(false);
+    this.isRejectModalVisible.set(true);
   }
 
   suspender(id: string) {
     this.selectedEntityId = id;
-    this.isSuspensionMode = true;
-    this.isRejectModalVisible = true;
+    this.isSuspensionMode.set(true);
+    this.isRejectModalVisible.set(true);
   }
 
   reactivar(id: string) {
-    if (id === '11111111-1111-1111-1111-111111111111') {
-      this.messageService.add({ severity: 'success', summary: 'Simulación', detail: 'Entidad mock reactivada' });
-      this.entities.update(list => list.map(e => e.id === id ? { ...e, estado: EstadoEntidad.ACTIVA } : e));
-      return;
-    }
-    this.entidadService.reactivar(id).subscribe(() => {
-      this.messageService.add({ severity: 'success', summary: 'Reactivada', detail: 'Acceso restablecido' });
-      this.loadEntities();
-    });
+    this.runAction(this.entidadService.reactivar(id), 'success', 'Reactivada', 'Acceso restablecido');
   }
 
   confirmRejection(motivo: string) {
-    const isMock = this.selectedEntityId.startsWith('00000000') || this.selectedEntityId.startsWith('11111111');
-    if (isMock) {
-      const msg = this.isSuspensionMode ? 'Suspensión mock: ' : 'Rechazo mock: ';
-      this.messageService.add({ severity: 'warn', summary: 'Simulación', detail: msg + motivo });
-      
-      this.entities.update(list => list.map(e => {
-        if (e.id === this.selectedEntityId) {
-          return { ...e, estado: this.isSuspensionMode ? EstadoEntidad.SUSPENDIDA : EstadoEntidad.RECHAZADA };
-        }
-        return e;
-      }));
-
-      this.isRejectModalVisible = false;
-      this.isSuspensionMode = false;
-      return;
-    }
-
-    const action$ = this.isSuspensionMode 
+    const suspensionMode = this.isSuspensionMode();
+    const action$ = suspensionMode
       ? this.entidadService.suspender(this.selectedEntityId, motivo)
       : this.entidadService.rechazar(this.selectedEntityId, motivo);
 
-    action$.subscribe(() => {
-      const detail = this.isSuspensionMode ? 'Entidad suspendida' : 'Entidad rechazada';
-      this.messageService.add({ severity: 'warn', summary: 'Estado Actualizado', detail });
-      this.isRejectModalVisible = false;
-      this.isSuspensionMode = false;
-      this.loadEntities();
-    });
+    this.runAction(
+      action$,
+      'warn',
+      'Estado Actualizado',
+      suspensionMode ? 'Entidad suspendida' : 'Entidad rechazada',
+      () => {
+        this.isRejectModalVisible.set(false);
+        this.isSuspensionMode.set(false);
+      }
+    );
   }
 
   viewDocument(url: string) {
     if (url) window.open(url, '_blank');
-  }
-
-  getStatusColor(estado: EstadoEntidad): 'success' | 'info' | 'warn' | 'danger' | 'secondary' | 'contrast' {
-    switch (estado) {
-      case EstadoEntidad.ACTIVA: return 'success';
-      case EstadoEntidad.PENDIENTE_VALIDACION: return 'warn';
-      case EstadoEntidad.RECHAZADA: return 'danger';
-      case EstadoEntidad.SUSPENDIDA: return 'secondary';
-      default: return 'info';
-    }
   }
 }

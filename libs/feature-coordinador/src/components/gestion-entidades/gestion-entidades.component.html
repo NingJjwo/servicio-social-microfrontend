@@ -52,7 +52,7 @@
             </div>
           </td>
           <td class="px-6 py-5">
-            <p-tag [value]="entidad.estado.replace('_', ' ')" [severity]="getStatusColor(entidad.estado)"
+            <p-tag [value]="estadoLabelOf(entidad.estado)" [severity]="estadoSeverityOf(entidad.estado)"
               [rounded]="true" styleClass="px-3 font-bold uppercase text-[9px]" />
           </td>
           <td class="px-6 py-5 text-right">
@@ -80,13 +80,13 @@
 
 <app-rechazo-modal 
     [(isVisible)]="isRejectModalVisible"
-    [title]="isSuspensionMode ? 'Suspender Entidad' : 'Rechazar Entidad'"
-    [description]="isSuspensionMode 
+    [title]="isSuspensionMode() ? 'Suspender Entidad' : 'Rechazar Entidad'"
+    [description]="isSuspensionMode() 
       ? 'Indique el motivo por el cual se suspende temporalmente el acceso de esta entidad al sistema.' 
       : 'Por favor, indique el motivo por el cual se rechaza el registro de esta entidad.'"
-    [placeholder]="isSuspensionMode ? 'Ej: Incumplimiento de normas de seguridad...' : 'Ej: Documentación incompleta...'"
-    [confirmLabel]="isSuspensionMode ? 'Confirmar Suspensión' : 'Confirmar Rechazo'"
+    [placeholder]="isSuspensionMode() ? 'Ej: Incumplimiento de normas de seguridad...' : 'Ej: Documentación incompleta...'"
+    [confirmLabel]="isSuspensionMode() ? 'Confirmar Suspensión' : 'Confirmar Rechazo'"
     [loading]="isLoading()"
     (onConfirm)="confirmRejection($event)"
-    (onCancel)="isRejectModalVisible = false; isSuspensionMode = false"
+    (onCancel)="isRejectModalVisible.set(false); isSuspensionMode.set(false)"
 />
