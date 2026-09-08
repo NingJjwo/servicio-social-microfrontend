@@ -1,4 +1,5 @@
-import { Component, OnInit, Type, computed, inject, signal, viewChild } from '@angular/core';
+import { Component, DestroyRef, OnInit, Type, computed, inject, signal, viewChild } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
@@ -54,6 +55,7 @@ const STAT_CARD_CONFIG: StatCardConfig[] = [
 })
 export class GestionEstudiantesComponent implements OnInit {
   private readonly dialogService = inject(DialogService);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly coordinadorService = inject(CoordinadorService);
   private readonly gradoService = inject(GradoService);
   private readonly certificadoService = inject(CertificadoService);
@@ -162,7 +164,7 @@ export class GestionEstudiantesComponent implements OnInit {
       styleClass: 'custom-dialog-glass'
     });
 
-    ref?.onClose.subscribe((refresh: boolean) => {
+    ref?.onClose.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((refresh: boolean) => {
       if (refresh) {
         this.loadEstudiantes();
       }
