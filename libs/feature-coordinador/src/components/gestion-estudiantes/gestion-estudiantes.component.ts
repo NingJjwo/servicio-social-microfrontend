@@ -55,7 +55,7 @@ const STAT_CARD_CONFIG: StatCardConfig[] = [
     ToastModule,
     DetalleEstudianteComponent
   ],
-  providers: [DialogService, ConfirmationService],
+  providers: [DialogService, ConfirmationService, MessageService],
   templateUrl: './gestion-estudiantes.component.html'
 })
 export class GestionEstudiantesComponent implements OnInit {
