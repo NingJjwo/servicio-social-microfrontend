@@ -104,9 +104,11 @@ export class ModalRegistroEstudianteComponent {
 
   private generateTempPassword(): string {
     const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789';
+    const randomValues = new Uint32Array(8);
+    crypto.getRandomValues(randomValues);
     let pass = '';
     for (let i = 0; i < 8; i++) {
-      pass += chars.charAt(Math.floor(Math.random() * chars.length));
+      pass += chars[randomValues[i] % chars.length];
     }
     return pass + '!';
   }
