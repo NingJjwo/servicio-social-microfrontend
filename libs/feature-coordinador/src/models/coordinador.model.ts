@@ -18,6 +18,7 @@ export interface SeguimientoEstudiante {
   porcentajeProgreso: number;
   estado: SeguimientoEstado;
   alertaCritica: boolean;
+  validado?: boolean;
   ultimaActividad?: string;
 }
 
