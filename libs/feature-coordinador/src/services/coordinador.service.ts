@@ -41,10 +41,6 @@ export class CoordinadorService {
     return this.http.get(`${this.baseUrl}/reporte/excel`, { responseType: 'blob' });
   }
 
-  getReportePdf(): Observable<Blob> {
-    return this.http.get(`${this.baseUrl}/reporte/pdf`, { responseType: 'blob' });
-  }
-
   importarEstudiantes(archivo: File): Observable<EstudianteImportResultado> {
     const formData = new FormData();
     formData.append('archivo', archivo);
