@@ -96,7 +96,9 @@ export class GestionEstudiantesComponent implements OnInit {
   }
 
   loadGrados() {
-    this.gradoService.getGrados().subscribe({
+    this.gradoService.getGrados().pipe(
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe({
       next: (data) => {
         this.gradosRaw.set(data.map(g => ({ label: g.nombre, value: g.nombre })));
       }
@@ -107,7 +109,10 @@ export class GestionEstudiantesComponent implements OnInit {
     this.isLoading.set(true);
 
     this.coordinadorService.getSeguimiento(this.gradoSeleccionado() || undefined, this.busqueda())
-      .pipe(catchError(() => of([] as SeguimientoEstudiante[])))
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        catchError(() => of([] as SeguimientoEstudiante[]))
+      )
       .subscribe({
         next: (data) => {
           this.students.set(data);
