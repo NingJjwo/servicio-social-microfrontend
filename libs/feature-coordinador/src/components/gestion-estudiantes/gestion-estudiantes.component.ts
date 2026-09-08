@@ -144,7 +144,7 @@ export class GestionEstudiantesComponent implements OnInit {
         est.grado || 'Por asignar',
         `${est.horasValidadas}/${est.horasTotales}`,
         `${est.porcentajeProgreso}%`,
-        est.alertaCritica ? 'Alerta Crítica' : est.estado
+        est.estado
       ].map(escapeCell).join(separator))
     ];
 

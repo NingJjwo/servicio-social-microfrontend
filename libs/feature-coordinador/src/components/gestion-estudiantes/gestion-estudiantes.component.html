@@ -136,16 +136,16 @@
           <td class="!py-6">
             <div class="flex justify-center">
               <div [ngClass]="{
-                'bg-emerald-50 text-emerald-700 border-emerald-100': trackingSeverity(est.estado, est.alertaCritica) === 'emerald',
-                'bg-amber-50 text-amber-700 border-amber-100': trackingSeverity(est.estado, est.alertaCritica) === 'amber',
-                'bg-rose-50 text-rose-700 border-rose-100': trackingSeverity(est.estado, est.alertaCritica) === 'rose'
+                'bg-emerald-50 text-emerald-700 border-emerald-100': trackingSeverity(est.estado) === 'emerald',
+                'bg-amber-50 text-amber-700 border-amber-100': trackingSeverity(est.estado) === 'amber',
+                'bg-sky-50 text-sky-700 border-sky-100': trackingSeverity(est.estado) === 'sky'
               }" class="px-4 py-1.5 rounded-full text-[11px] font-bold border flex items-center gap-2 w-max shadow-sm">
                 <i class="pi pi-circle-fill text-[8px]" [ngClass]="{
-                  'text-emerald-500': trackingSeverity(est.estado, est.alertaCritica) === 'emerald',
-                  'text-amber-500': trackingSeverity(est.estado, est.alertaCritica) === 'amber',
-                  'text-rose-500': trackingSeverity(est.estado, est.alertaCritica) === 'rose'
+                  'text-emerald-500': trackingSeverity(est.estado) === 'emerald',
+                  'text-amber-500': trackingSeverity(est.estado) === 'amber',
+                  'text-sky-500': trackingSeverity(est.estado) === 'sky'
                 }"></i>
-                {{ est.alertaCritica ? 'Alerta Crítica' : est.estado }}
+                {{ est.estado }}
               </div>
             </div>
           </td>
