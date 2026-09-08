@@ -11,6 +11,7 @@ import { TooltipModule } from 'primeng/tooltip';
 import { TagModule } from 'primeng/tag';
 import { MessageService, ConfirmationService } from 'primeng/api';
 import { ConvenioService } from '../../services/convenio.service';
+import { calcularStats } from '../../utils/convenio-stats.utils';
 
 import { UsuarioService } from '@services/usuarios/usuario.service';
 
@@ -152,7 +153,7 @@ export class ConveniosComponent implements OnInit {
     this.convenioService.getResumen().subscribe({
       next: (data) => {
         this.convenios.set(data ?? []);
-        this.stats.set(this.convenioService.calcularStats(data ?? []));
+        this.stats.set(calcularStats(data ?? []));
         this.loading.set(false);
       },
       error: (err) => {
