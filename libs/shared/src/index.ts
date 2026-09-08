@@ -17,6 +17,7 @@ export * from './models/tickets/ticket.model';
 export * from './models/ubicacion/ubicacion.model';
 export * from './models/usuarios/usuario.model';
 export * from './models/entidades/entidad.model';
+export * from './models/entidades/entidad-estado.util';
 export * from './models/ofertas/oferta-entidad.model';
 export * from './models/postulaciones/postulacion.model';
 export * from './models/certificados/certificado.model';
