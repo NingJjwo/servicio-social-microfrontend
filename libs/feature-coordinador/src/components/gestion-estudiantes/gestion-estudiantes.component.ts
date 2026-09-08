@@ -5,7 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { SelectModule } from 'primeng/select';
-import { TableModule } from 'primeng/table';
+import { Table, TableModule } from 'primeng/table';
 import { ProgressBarModule } from 'primeng/progressbar';
 import { TooltipModule } from 'primeng/tooltip';
 import { DialogService } from 'primeng/dynamicdialog';
@@ -116,15 +116,15 @@ export class GestionEstudiantesComponent implements OnInit {
       });
   }
 
-  exportToCSV(dt: any) {
+  exportToCSV(dt: Table) {
     dt.exportCSV();
   }
 
-  onFilter(dt: any, value: any, field: string) {
+  onFilter(dt: Table, value: string | null, field: string) {
     dt.filter(value, field, 'equals');
   }
 
-  resetFilters(dt: any) {
+  resetFilters(dt: Table) {
     dt.reset();
     this.gradoSeleccionado.set(null);
     this.busqueda.set('');
