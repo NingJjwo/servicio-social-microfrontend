@@ -231,7 +231,8 @@ export class ConveniosComponent implements OnInit {
     let contrato = formVal.contrato;
 
     if (tipoAlianza === 'CONVENIO' && (!contrato || !contrato.trim())) {
-      contrato = `CONV-${formVal.tipoConvenio || 'ESCRITO'}-${Math.floor(1000 + Math.random() * 9000)}`;
+      const token = crypto.getRandomValues(new Uint32Array(1))[0] % 1000000;
+      contrato = `CONV-${formVal.tipoConvenio || 'ESCRITO'}-${String(token).padStart(6, '0')}`;
     }
 
     const dto: ConvenioRequest = {
