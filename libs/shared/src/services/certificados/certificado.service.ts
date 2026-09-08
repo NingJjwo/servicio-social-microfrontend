@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '@env/environment';
-import { CertificadoEstado, TrazabilidadCertificado } from '../../models/certificados/certificado.model';
+import { CertificadoEstado } from '../../models/certificados/certificado.model';
 
 @Injectable({
   providedIn: 'root'
@@ -17,10 +17,6 @@ export class CertificadoService {
 
   descargarCertificado(): Observable<Blob> {
     return this.http.get(`${this.apiUrl}/descargar`, { responseType: 'blob' });
-  }
-
-  getTrazabilidad(): Observable<TrazabilidadCertificado[]> {
-    return this.http.get<TrazabilidadCertificado[]>(`${this.apiUrl}/trazabilidad`);
   }
 
   validarCertificado(estudianteId: string): Observable<void> {
