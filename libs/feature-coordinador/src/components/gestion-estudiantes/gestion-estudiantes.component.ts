@@ -9,6 +9,9 @@ import { Table, TableModule } from 'primeng/table';
 import { ProgressBarModule } from 'primeng/progressbar';
 import { TooltipModule } from 'primeng/tooltip';
 import { DialogService } from 'primeng/dynamicdialog';
+import { ConfirmDialogModule } from 'primeng/confirmdialog';
+import { ToastModule } from 'primeng/toast';
+import { MessageService, ConfirmationService } from 'primeng/api';
 import { catchError, of } from 'rxjs';
 
 import { ModalRegistroEstudianteComponent } from '../modal-registro-estudiante/modal-registro-estudiante.component';
@@ -48,14 +51,18 @@ const STAT_CARD_CONFIG: StatCardConfig[] = [
     TableModule,
     ProgressBarModule,
     TooltipModule,
+    ConfirmDialogModule,
+    ToastModule,
     DetalleEstudianteComponent
   ],
-  providers: [DialogService],
+  providers: [DialogService, ConfirmationService],
   templateUrl: './gestion-estudiantes.component.html'
 })
 export class GestionEstudiantesComponent implements OnInit {
   private readonly dialogService = inject(DialogService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly confirmationService = inject(ConfirmationService);
+  private readonly messageService = inject(MessageService);
   private readonly coordinadorService = inject(CoordinadorService);
   private readonly gradoService = inject(GradoService);
   private readonly certificadoService = inject(CertificadoService);
@@ -141,12 +148,28 @@ export class GestionEstudiantesComponent implements OnInit {
   }
 
   validarCertificado(id: string) {
-    if (confirm('¿Está seguro de que desea validar el certificado y finalizar el servicio social de este estudiante?')) {
-      this.certificadoService.validarCertificado(id).subscribe({
-        next: () => this.loadEstudiantes(),
-        error: (err) => console.error('Error validando certificado:', err)
-      });
-    }
+    this.confirmationService.confirm({
+      message: '¿Confirma que desea validar el certificado y finalizar el servicio social de este estudiante? Esta acción no se puede deshacer.',
+      header: 'Confirmar validación',
+      icon: 'pi pi-exclamation-triangle',
+      acceptLabel: 'Sí, validar',
+      rejectLabel: 'Cancelar',
+      acceptButtonStyleClass: 'p-button-danger p-button-text',
+      rejectButtonStyleClass: 'p-button-text p-button-secondary',
+      accept: () => this.ejecutarValidacion(id)
+    });
+  }
+
+  private ejecutarValidacion(id: string) {
+    this.certificadoService.validarCertificado(id).pipe(
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe({
+      next: () => {
+        this.messageService.add({ severity: 'success', summary: 'Certificado Validado', detail: 'El certificado fue validado y el servicio social finalizado' });
+        this.loadEstudiantes();
+      },
+      error: () => this.messageService.add({ severity: 'error', summary: 'Error', detail: 'No se pudo validar el certificado' })
+    });
   }
 
   openRegistroModal() {
