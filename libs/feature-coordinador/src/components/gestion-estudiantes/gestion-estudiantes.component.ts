@@ -22,7 +22,7 @@ import { CoordinadorService } from '../../services/coordinador.service';
 import { GradoService } from '../../services/grado.service';
 import { SeguimientoEstudiante } from '../../models/coordinador.model';
 import { CertificadoService } from '@services/certificados/certificado.service';
-import { TRACKING_STATUS_OPTIONS, trackingSeverity } from '../../utils/estado-seguimiento.utils';
+import { TRACKING_STATUS_OPTIONS, trackingSeverity, barSeverity } from '../../utils/estado-seguimiento.utils';
 
 interface StatsCard {
   label: string;
@@ -76,6 +76,7 @@ export class GestionEstudiantesComponent implements OnInit {
   readonly gradosRaw = signal<{ label: string; value: string | null }[]>([]);
   readonly statusOptions = TRACKING_STATUS_OPTIONS;
   readonly trackingSeverity = trackingSeverity;
+  readonly barSeverity = barSeverity;
 
   readonly grados = computed(() => {
     const raw = this.gradosRaw();

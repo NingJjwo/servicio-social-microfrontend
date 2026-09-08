@@ -125,11 +125,11 @@
               <div class="flex flex-col gap-2 w-full max-w-[140px]">
                 <div class="flex justify-between items-center text-[10px] font-black uppercase tracking-tighter text-slate-400">
                   <span>Completado</span>
-                  <span [ngClass]="'text-' + trackingSeverity(est.estado, est.alertaCritica) + '-600'">{{ est.porcentajeProgreso }}%</span>
+                  <span [ngClass]="'text-' + barSeverity(est.estado) + '-600'">{{ est.porcentajeProgreso }}%</span>
                 </div>
                 <p-progressBar [value]="est.porcentajeProgreso" [showValue]="false"
                   [style]="{'height': '6px', 'border-radius': '10px', 'background': '#f1f5f9'}"
-                  [color]="'var(--p-' + trackingSeverity(est.estado, est.alertaCritica) + '-500)'"></p-progressBar>
+                  [color]="'var(--p-' + barSeverity(est.estado) + '-500)'"></p-progressBar>
               </div>
             </div>
           </td>
@@ -138,13 +138,11 @@
               <div [ngClass]="{
                 'bg-emerald-50 text-emerald-700 border-emerald-100': trackingSeverity(est.estado, est.alertaCritica) === 'emerald',
                 'bg-amber-50 text-amber-700 border-amber-100': trackingSeverity(est.estado, est.alertaCritica) === 'amber',
-                'bg-sky-50 text-sky-700 border-sky-100': trackingSeverity(est.estado, est.alertaCritica) === 'sky',
                 'bg-rose-50 text-rose-700 border-rose-100': trackingSeverity(est.estado, est.alertaCritica) === 'rose'
               }" class="px-4 py-1.5 rounded-full text-[11px] font-bold border flex items-center gap-2 w-max shadow-sm">
                 <i class="pi pi-circle-fill text-[8px]" [ngClass]="{
                   'text-emerald-500': trackingSeverity(est.estado, est.alertaCritica) === 'emerald',
                   'text-amber-500': trackingSeverity(est.estado, est.alertaCritica) === 'amber',
-                  'text-sky-500': trackingSeverity(est.estado, est.alertaCritica) === 'sky',
                   'text-rose-500': trackingSeverity(est.estado, est.alertaCritica) === 'rose'
                 }"></i>
                 {{ est.alertaCritica ? 'Alerta Crítica' : est.estado }}
