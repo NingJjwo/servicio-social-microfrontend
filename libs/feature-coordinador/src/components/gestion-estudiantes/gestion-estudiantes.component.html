@@ -19,10 +19,10 @@
     </div>
   </header>
 
-  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
     <div *ngFor="let stat of stats()"
       class="relative bg-white rounded-[2.5rem] p-8 border border-slate-100 shadow-sm flex flex-col gap-4 group hover:shadow-xl hover:-translate-y-1 transition-all duration-300 overflow-hidden">
-      
+
       <div class="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br opacity-[0.03] rounded-bl-full transition-opacity group-hover:opacity-[0.07]"
            [ngClass]="'from-' + stat.color + '-600 to-transparent'"></div>
 
@@ -47,39 +47,40 @@
   <div class="bg-white/60 backdrop-blur-xl rounded-[2.5rem] p-4 border border-white shadow-xl shadow-slate-200/50 flex flex-col lg:flex-row items-center gap-4">
     <div class="flex-grow relative w-full">
       <i class="pi pi-search absolute left-5 top-1/2 -translate-y-1/2 text-slate-400"></i>
-      <input pInputText placeholder="Buscar estudiante por nombre o documento..." 
-        (input)="dt.filterGlobal($any($event.target).value, 'contains')"
+      <input pInputText placeholder="Buscar estudiante por nombre o documento..."
+        [(ngModel)]="busqueda" (input)="loadEstudiantes()"
         class="w-full !bg-white/80 !border-slate-100 !rounded-2xl !h-14 !pl-14 !text-slate-600 focus:!ring-4 focus:!ring-purple-50/50 !shadow-inner transition-all" />
     </div>
 
     <div class="flex items-center gap-3 w-full lg:w-auto">
       <p-select [options]="statusOptions" placeholder="Estado" (onChange)="onFilter(dt, $event.value, 'estado')"
         styleClass="!bg-white !border-slate-100 !rounded-2xl !h-14 !min-w-[180px] !shadow-sm !font-bold !text-slate-600"></p-select>
-      <p-select [options]="gradeOptions" placeholder="Grado" (onChange)="onFilter(dt, $event.value, 'curso')"
+      <p-select *ngIf="grados().length > 0" [options]="grados()" optionLabel="label" optionValue="value"
+        [(ngModel)]="gradoSeleccionado" placeholder="Grado" (onChange)="loadEstudiantes()"
         styleClass="!bg-white !border-slate-100 !rounded-2xl !h-14 !min-w-[180px] !shadow-sm !font-bold !text-slate-600"></p-select>
-      <button pButton icon="pi pi-filter-slash" (click)="dt.reset()"
-        class="!bg-white !shadow-sm !border-slate-100 !text-slate-400 !rounded-2xl !h-14 !w-14 hover:!text-rose-500 transition-colors" 
+      <button pButton icon="pi pi-filter-slash" (click)="resetFilters(dt)"
+        class="!bg-white !shadow-sm !border-slate-100 !text-slate-400 !rounded-2xl !h-14 !w-14 hover:!text-rose-500 transition-colors"
         pTooltip="Limpiar filtros"></button>
     </div>
   </div>
 
   <div class="bg-white rounded-[3rem] border border-slate-100 shadow-2xl shadow-slate-200/30 overflow-hidden mb-12">
-    <p-table #dt [value]="students()" [rows]="8" [paginator]="true" [responsiveLayout]="'scroll'"
-      [globalFilterFields]="['nombres', 'identificacion', 'curso', 'estado']"
+    <p-table #dt [value]="students()" [loading]="isLoading()" [rows]="8" [paginator]="true" [responsiveLayout]="'scroll'"
       styleClass="p-datatable-lg custom-table">
       <ng-template pTemplate="header">
         <tr class="!bg-slate-50/80">
           <th class="!bg-transparent !text-slate-400 !text-[10px] uppercase font-black tracking-[0.2em] !py-6 text-center" style="width: 5%">N°</th>
-          <th class="!bg-transparent !text-slate-400 !text-[10px] uppercase font-black tracking-[0.2em] !py-6 text-left" style="width: 26%">Estudiante</th>
-          <th class="!bg-transparent !text-slate-400 !text-[10px] uppercase font-black tracking-[0.2em] !py-6 text-left" style="width: 25%">Entidad Asignada</th>
-          <th class="!bg-transparent !text-slate-400 !text-[10px] uppercase font-black tracking-[0.2em] !py-6 text-center" style="width: 12%">Curso / Grado</th>
-          <th class="!bg-transparent !text-slate-400 !text-[10px] uppercase font-black tracking-[0.2em] !py-6 text-center" style="width: 10%">Horas</th>
+          <th class="!bg-transparent !text-slate-400 !text-[10px] uppercase font-black tracking-[0.2em] !py-6 text-left" style="width: 23%">Estudiante</th>
+          <th class="!bg-transparent !text-slate-400 !text-[10px] uppercase font-black tracking-[0.2em] !py-6 text-left" style="width: 22%">Entidad Asignada</th>
+          <th class="!bg-transparent !text-slate-400 !text-[10px] uppercase font-black tracking-[0.2em] !py-6 text-center" style="width: 11%">Curso / Grado</th>
+          <th class="!bg-transparent !text-slate-400 !text-[10px] uppercase font-black tracking-[0.2em] !py-6 text-center" style="width: 9%">Horas</th>
           <th class="!bg-transparent !text-slate-400 !text-[10px] uppercase font-black tracking-[0.2em] !py-6 text-center" style="width: 12%">Progreso</th>
           <th class="!bg-transparent !text-slate-400 !text-[10px] uppercase font-black tracking-[0.2em] !py-6 text-center" style="width: 10%">Estado</th>
+          <th class="!bg-transparent !text-slate-400 !text-[10px] uppercase font-black tracking-[0.2em] !py-6 text-center" style="width: 8%">Acciones</th>
         </tr>
       </ng-template>
 
-      <ng-template pTemplate="body" let-student let-rowIndex="rowIndex">
+      <ng-template pTemplate="body" let-est let-rowIndex="rowIndex">
         <tr class="group hover:bg-slate-50/50 transition-all duration-200">
           <td class="!py-6 text-center">
             <span class="text-slate-400 font-bold text-xs">{{ rowIndex + 1 }}</span>
@@ -87,11 +88,11 @@
           <td class="!py-6 text-left">
             <div class="flex items-center gap-4">
               <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-slate-100 to-slate-200 flex items-center justify-center text-slate-500 font-bold border border-slate-200/50 group-hover:scale-105 transition-transform">
-                {{ student.nombres.charAt(0) }}
+                {{ est.nombre.charAt(0) }}
               </div>
               <div class="flex flex-col">
-                <span class="font-bold text-slate-800 text-lg leading-tight">{{ student.nombres }}</span>
-                <span class="text-xs text-slate-400 font-medium lowercase">id: {{ student.identificacion }}</span>
+                <span class="font-bold text-slate-800 text-lg leading-tight">{{ est.nombre }}</span>
+                <span class="text-xs text-slate-400 font-medium lowercase">id: {{ est.estudianteId.split('-')[0] }}</span>
               </div>
             </div>
           </td>
@@ -99,21 +100,21 @@
             <div class="flex items-center gap-2">
               <div class="w-2 h-2 rounded-full bg-slate-300"></div>
               <span class="text-slate-600 font-bold hover:text-purple-600 transition-colors cursor-default">
-                {{ student.entidad }}
+                {{ est.entidadNombre || 'Sin asignar' }}
               </span>
             </div>
           </td>
           <td class="!py-6">
             <div class="flex justify-center">
               <span class="px-3 py-1 bg-slate-100 text-slate-600 rounded-lg text-xs font-black uppercase tracking-wider">
-                {{ student.curso }}
+                {{ est.grado || 'Por asignar' }}
               </span>
             </div>
           </td>
           <td class="!py-6">
             <div class="flex items-center justify-center gap-1.5">
               <i class="pi pi-clock text-slate-300 text-xs"></i>
-              <span class="font-black text-slate-700">{{ student.horas }}</span>
+              <span class="font-black text-slate-700">{{ est.horasValidadas }}/{{ est.horasTotales }}</span>
             </div>
           </td>
           <td class="!py-6">
@@ -121,30 +122,45 @@
               <div class="flex flex-col gap-2 w-full max-w-[140px]">
                 <div class="flex justify-between items-center text-[10px] font-black uppercase tracking-tighter text-slate-400">
                   <span>Completado</span>
-                  <span [ngClass]="'text-' + student.color + '-600'">{{ student.progreso }}%</span>
+                  <span [ngClass]="'text-' + trackingSeverity(est.estado, est.alertaCritica) + '-600'">{{ est.porcentajeProgreso }}%</span>
                 </div>
-                <p-progressBar [value]="student.progreso" [showValue]="false"
+                <p-progressBar [value]="est.porcentajeProgreso" [showValue]="false"
                   [style]="{'height': '6px', 'border-radius': '10px', 'background': '#f1f5f9'}"
-                  [color]="'var(--p-' + student.color + '-500)'"></p-progressBar>
+                  [color]="'var(--p-' + trackingSeverity(est.estado, est.alertaCritica) + '-500)'"></p-progressBar>
               </div>
             </div>
           </td>
           <td class="!py-6">
             <div class="flex justify-center">
               <div [ngClass]="{
-                'bg-amber-50 text-amber-700 border-amber-100': student.estado === 'En proceso',
-                'bg-rose-50 text-rose-700 border-rose-100': student.estado === 'Sin iniciar',
-                'bg-emerald-50 text-emerald-700 border-emerald-100': student.estado === 'Completado',
-                'bg-sky-50 text-sky-700 border-sky-100': student.estado === 'Asignado'
+                'bg-emerald-50 text-emerald-700 border-emerald-100': trackingSeverity(est.estado, est.alertaCritica) === 'emerald',
+                'bg-amber-50 text-amber-700 border-amber-100': trackingSeverity(est.estado, est.alertaCritica) === 'amber',
+                'bg-sky-50 text-sky-700 border-sky-100': trackingSeverity(est.estado, est.alertaCritica) === 'sky',
+                'bg-rose-50 text-rose-700 border-rose-100': trackingSeverity(est.estado, est.alertaCritica) === 'rose'
               }" class="px-4 py-1.5 rounded-full text-[11px] font-bold border flex items-center gap-2 w-max shadow-sm">
                 <i class="pi pi-circle-fill text-[8px]" [ngClass]="{
-                  'text-amber-500': student.estado === 'En progreso',
-                  'text-rose-500': student.estado === 'Sin iniciar',
-                  'text-emerald-500': student.estado === 'Completado',
-                  'text-sky-500': student.estado === 'Asignado'
+                  'text-emerald-500': trackingSeverity(est.estado, est.alertaCritica) === 'emerald',
+                  'text-amber-500': trackingSeverity(est.estado, est.alertaCritica) === 'amber',
+                  'text-sky-500': trackingSeverity(est.estado, est.alertaCritica) === 'sky',
+                  'text-rose-500': trackingSeverity(est.estado, est.alertaCritica) === 'rose'
                 }"></i>
-                {{ student.estado }}
+                {{ est.alertaCritica ? 'Alerta Crítica' : est.estado }}
               </div>
+            </div>
+          </td>
+          <td class="!py-6">
+            <div class="flex justify-center items-center gap-2">
+              <button
+                *ngIf="est.porcentajeProgreso >= 100 && est.estado !== 'Finalizado'"
+                class="w-9 h-9 rounded-xl text-emerald-500 hover:text-emerald-700 hover:bg-emerald-50 transition-all inline-flex items-center justify-center border border-emerald-100"
+                pTooltip="Validar Cumplimiento" tooltipPosition="left" (click)="validarCertificado(est.estudianteId)">
+                <i class="pi pi-verified text-sm"></i>
+              </button>
+              <button
+                class="w-9 h-9 rounded-xl text-slate-400 hover:text-purple-600 hover:bg-purple-50 transition-all inline-flex items-center justify-center"
+                pTooltip="Ver Detalle" tooltipPosition="left" (click)="verBitacora(est.estudianteId)">
+                <i class="pi pi-arrow-up-right text-sm"></i>
+              </button>
             </div>
           </td>
         </tr>
@@ -152,7 +168,7 @@
 
       <ng-template pTemplate="emptymessage">
         <tr>
-          <td colspan="6" class="!py-20 text-center">
+          <td colspan="8" class="!py-20 text-center">
             <div class="flex flex-col items-center gap-4 text-slate-300">
               <i class="pi pi-search text-6xl"></i>
               <p class="text-xl font-bold">No se encontraron estudiantes con esos criterios</p>
@@ -161,5 +177,7 @@
         </tr>
       </ng-template>
     </p-table>
+
+    <app-detalle-estudiante #detalleModal></app-detalle-estudiante>
   </div>
 </div>

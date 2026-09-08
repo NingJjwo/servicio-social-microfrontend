@@ -1,23 +1,31 @@
-import { Component, inject, signal, OnInit } from '@angular/core';
+import { Component, OnInit, Type, computed, inject, signal, viewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { SelectModule } from 'primeng/select';
 import { TableModule } from 'primeng/table';
-import { TagModule } from 'primeng/tag';
 import { ProgressBarModule } from 'primeng/progressbar';
 import { TooltipModule } from 'primeng/tooltip';
-import { DialogService, DynamicDialogRef } from 'primeng/dynamicdialog';
+import { DialogService } from 'primeng/dynamicdialog';
+import { catchError, of } from 'rxjs';
+
 import { ModalRegistroEstudianteComponent } from '../modal-registro-estudiante/modal-registro-estudiante.component';
 import { ModalImportacionEstudiantesComponent } from '../modal-importacion-estudiantes/modal-importacion-estudiantes.component';
+import { DetalleEstudianteComponent } from '../detalle-estudiante/detalle-estudiante.component';
 
 import { CoordinadorService } from '../../services/coordinador.service';
+import { GradoService } from '../../services/grado.service';
 import { SeguimientoEstudiante } from '../../models/coordinador.model';
-import { UsuarioService } from '@services/usuarios/usuario.service';
-import { AuthService } from 'shared-auth';
-import { catchError, of, map } from 'rxjs';
-import { EstudianteService, EstudianteRow } from '@services/estudiantes/estudiante.service';
+import { CertificadoService } from '@services/certificados/certificado.service';
+import { TRACKING_STATUS_OPTIONS, trackingSeverity } from '../../utils/estado-seguimiento.utils';
+
+interface StatsCard {
+  label: string;
+  value: number;
+  icon: string;
+  color: string;
+}
 
 @Component({
   selector: 'app-gestion-estudiantes',
@@ -29,117 +37,71 @@ import { EstudianteService, EstudianteRow } from '@services/estudiantes/estudian
     InputTextModule,
     SelectModule,
     TableModule,
-    TagModule,
     ProgressBarModule,
-    TooltipModule
+    TooltipModule,
+    DetalleEstudianteComponent
   ],
   providers: [DialogService],
   templateUrl: './gestion-estudiantes.component.html'
 })
 export class GestionEstudiantesComponent implements OnInit {
   private readonly dialogService = inject(DialogService);
-  private readonly estudianteService = inject(EstudianteService);
   private readonly coordinadorService = inject(CoordinadorService);
-  private readonly usuarioService = inject(UsuarioService);
-  private readonly authService = inject(AuthService);
-  private ref: DynamicDialogRef<ModalRegistroEstudianteComponent> | undefined | null;
+  private readonly gradoService = inject(GradoService);
+  private readonly certificadoService = inject(CertificadoService);
+  private readonly detalleModal = viewChild.required<DetalleEstudianteComponent>('detalleModal');
 
+  readonly students = signal<SeguimientoEstudiante[]>([]);
   readonly isLoading = signal(false);
-  readonly students = signal<EstudianteRow[]>([]);
 
-  readonly stats = signal([
-    { label: 'Estudiantes', value: 0, icon: 'pi pi-users', color: 'purple' },
-    { label: 'Horas Totales', value: 0, icon: 'pi pi-clock', color: 'emerald' },
-    { label: 'Inscripciones', value: 3, icon: 'pi pi-file-edit', color: 'indigo' },
-    { label: 'Pendientes', value: 12, icon: 'pi pi-exclamation-circle', color: 'rose' },
-  ]);
+  readonly gradoSeleccionado = signal<string | null>(null);
+  readonly busqueda = signal<string>('');
+  readonly gradosRaw = signal<{ label: string; value: string | null }[]>([]);
+  readonly statusOptions = TRACKING_STATUS_OPTIONS;
+  readonly trackingSeverity = trackingSeverity;
 
-  readonly periods = [
-    { label: 'Periodo 2026-1', value: '2026-1' },
-    { label: 'Periodo 2025-2', value: '2025-2' }
-  ];
+  readonly grados = computed(() => {
+    const raw = this.gradosRaw();
+    if (raw.length === 0) return [];
+    return [{ label: 'Todos los grados', value: null }, ...raw];
+  });
 
-  readonly statusOptions = [
-    { label: 'Todos los estados', value: null },
-    { label: 'Registrado', value: 'Registrado' },
-    { label: 'En proceso', value: 'En proceso' },
-    { label: 'Completado', value: 'Completado' },
-    { label: 'Inactivo', value: 'Inactivo' }
-  ];
+  readonly stats = computed<StatsCard[]>(() => {
+    const data = this.students();
+    const totalHours = data.reduce((acc, curr) => acc + curr.horasValidadas, 0);
+    const completados = data.filter(est => est.estado === 'Finalizado').length;
 
-  readonly gradeOptions = [
-    { label: 'Todos los grados', value: null },
-    { label: '10º Grado', value: '10º Grado' },
-    { label: '11º Grado', value: '11º Grado' }
-  ];
+    return [
+      { label: 'Estudiantes', value: data.length, icon: 'pi pi-users', color: 'purple' },
+      { label: 'Horas Totales', value: totalHours, icon: 'pi pi-clock', color: 'emerald' },
+      { label: 'Completados', value: completados, icon: 'pi pi-check-circle', color: 'indigo' },
+    ];
+  });
 
   ngOnInit() {
+    this.loadGrados();
     this.loadEstudiantes();
+  }
+
+  loadGrados() {
+    this.gradoService.getGrados().subscribe({
+      next: (data) => {
+        this.gradosRaw.set(data.map(g => ({ label: g.nombre, value: g.nombre })));
+      }
+    });
   }
 
   loadEstudiantes() {
     this.isLoading.set(true);
 
-    this.coordinadorService.getSeguimiento().pipe(
-      map(data => data.map(est => this.mapToEstudianteRow(est))),
-      catchError(err => {
-        console.error('[GestionEstudiantes] Error fetching tracking data:', err);
-        return of([] as EstudianteRow[]);
-      })
-    ).subscribe({
-      next: (data) => {
-        this.students.set(data);
-        this.updateStats(data);
-        this.isLoading.set(false);
-      }
-    });
-  }
-
-  private mapToEstudianteRow(est: SeguimientoEstudiante): EstudianteRow {
-    return {
-      id: est.estudianteId,
-      identificacion: '',
-      tipoIdentificacion: '',
-      nombres: est.nombre,
-      apellidos: '',
-      correo: '',
-      telefono: '',
-      direccion: '',
-      activo: true,
-      curso: est.grado || 'Por asignar',
-      entidad: est.entidadNombre || 'Sin asignar',
-      horas: `${est.horasValidadas}/${est.horasTotales}`,
-      progreso: est.porcentajeProgreso,
-      estado: est.estado,
-      color: this.getColorByEstado(est.estado)
-    };
-  }
-
-  private getColorByEstado(estado: string): string {
-    switch (estado) {
-      case 'Completado': return 'emerald';
-      case 'En proceso': return 'amber';
-      case 'Sin iniciar': return 'rose';
-      case 'Asignado': return 'sky';
-      default: return 'slate';
-    }
-  }
-
-  private updateStats(data: EstudianteRow[]) {
-    const totalHours = data.reduce((acc, curr) => {
-      const hours = parseInt(curr.horas.split('/')[0]) || 0;
-      return acc + hours;
-    }, 0);
-
-    const updatedStats = this.stats().map((stat, index) => {
-      if (index === 0) return { ...stat, value: data.length };
-      if (index === 1) return { ...stat, value: totalHours };
-      if (index === 2) return { ...stat, value: 4 }; 
-      if (index === 3) return { ...stat, value: 8 }; 
-      return stat;
-    });
-
-    this.stats.set(updatedStats);
+    this.coordinadorService.getSeguimiento(this.gradoSeleccionado() || undefined, this.busqueda())
+      .pipe(catchError(() => of([] as SeguimientoEstudiante[])))
+      .subscribe({
+        next: (data) => {
+          this.students.set(data);
+          this.isLoading.set(false);
+        }
+      });
   }
 
   exportToCSV(dt: any) {
@@ -150,10 +112,38 @@ export class GestionEstudiantesComponent implements OnInit {
     dt.filter(value, field, 'equals');
   }
 
+  resetFilters(dt: any) {
+    dt.reset();
+    this.gradoSeleccionado.set(null);
+    this.busqueda.set('');
+    this.loadEstudiantes();
+  }
+
+  verBitacora(id: string) {
+    this.detalleModal().open(id);
+  }
+
+  validarCertificado(id: string) {
+    if (confirm('¿Está seguro de que desea validar el certificado y finalizar el servicio social de este estudiante?')) {
+      this.certificadoService.validarCertificado(id).subscribe({
+        next: () => this.loadEstudiantes(),
+        error: (err) => console.error('Error validando certificado:', err)
+      });
+    }
+  }
+
   openRegistroModal() {
-    this.ref = this.dialogService.open(ModalRegistroEstudianteComponent, {
-      header: 'Registrar Nuevo Estudiante',
-      width: '70%',
+    this.openDialog(ModalRegistroEstudianteComponent, 'Registrar Nuevo Estudiante', '70%');
+  }
+
+  openImportarModal() {
+    this.openDialog(ModalImportacionEstudiantesComponent, 'Cargar Estudiantes', '640px');
+  }
+
+  private openDialog<T>(content: Type<T>, header: string, width: string) {
+    const ref = this.dialogService.open(content, {
+      header,
+      width,
       contentStyle: { overflow: 'auto' },
       baseZIndex: 10000,
       draggable: false,
@@ -162,25 +152,7 @@ export class GestionEstudiantesComponent implements OnInit {
       styleClass: 'custom-dialog-glass'
     });
 
-    this.ref?.onClose.subscribe((refresh: boolean) => {
-      if (refresh) {
-        this.loadEstudiantes();
-      }
-    });
-  }
-
-  openImportarModal() {
-    const importRef = this.dialogService.open(ModalImportacionEstudiantesComponent, {
-      header: 'Cargar Estudiantes',
-      width: '640px',
-      contentStyle: { overflow: 'auto' },
-      baseZIndex: 10000,
-      draggable: false,
-      resizable: false,
-      styleClass: 'custom-dialog-glass'
-    });
-
-    importRef?.onClose.subscribe((refresh: boolean) => {
+    ref?.onClose.subscribe((refresh: boolean) => {
       if (refresh) {
         this.loadEstudiantes();
       }
