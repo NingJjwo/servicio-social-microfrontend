@@ -27,6 +27,14 @@ interface StatsCard {
   color: string;
 }
 
+type StatCardConfig = Omit<StatsCard, 'value'>;
+
+const STAT_CARD_CONFIG: StatCardConfig[] = [
+  { label: 'Estudiantes', icon: 'pi pi-users', color: 'purple' },
+  { label: 'Horas Totales', icon: 'pi pi-clock', color: 'emerald' },
+  { label: 'Completados', icon: 'pi pi-check-circle', color: 'indigo' }
+];
+
 @Component({
   selector: 'app-gestion-estudiantes',
   standalone: true,
@@ -68,14 +76,16 @@ export class GestionEstudiantesComponent implements OnInit {
 
   readonly stats = computed<StatsCard[]>(() => {
     const data = this.students();
-    const totalHours = data.reduce((acc, curr) => acc + curr.horasValidadas, 0);
-    const completados = data.filter(est => est.estado === 'Finalizado').length;
-
-    return [
-      { label: 'Estudiantes', value: data.length, icon: 'pi pi-users', color: 'purple' },
-      { label: 'Horas Totales', value: totalHours, icon: 'pi pi-clock', color: 'emerald' },
-      { label: 'Completados', value: completados, icon: 'pi pi-check-circle', color: 'indigo' },
+    const values = [
+      data.length,
+      data.reduce((acc, curr) => acc + curr.horasValidadas, 0),
+      data.filter(est => est.estado === 'Finalizado').length
     ];
+
+    return STAT_CARD_CONFIG.map((config, index) => ({
+      ...config,
+      value: values[index]
+    }));
   });
 
   ngOnInit() {
