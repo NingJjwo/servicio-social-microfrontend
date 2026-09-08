@@ -1,7 +1,9 @@
-import { Component, Input, inject, signal } from '@angular/core';
+import { Component, computed, inject, resource, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { lastValueFrom } from 'rxjs';
 import { CoordinadorService } from '../../services/coordinador.service';
 import { DetalleEstudiante } from '../../models/coordinador.model';
+import { getSeverity } from '../../utils/estado-actividad.utils';
 import { DialogModule } from 'primeng/dialog';
 import { TableModule } from 'primeng/table';
 import { TagModule } from 'primeng/tag';
@@ -25,27 +27,31 @@ export class DetalleEstudianteComponent {
   private readonly coordinadorService = inject(CoordinadorService);
 
   readonly visible = signal(false);
-  readonly loading = signal(false);
-  readonly detalle = signal<DetalleEstudiante | null>(null);
+  readonly selectedId = signal<string | null>(null);
+  readonly getSeverity = getSeverity;
 
-  open(estudianteId: string) {
+  readonly detalleResource = resource({
+    params: () => this.selectedId(),
+    loader: ({ params }) => {
+      if (!params) return Promise.resolve(undefined);
+      return lastValueFrom(this.coordinadorService.getDetalleEstudiante(params));
+    }
+  });
+
+  readonly loading = this.detalleResource.isLoading;
+  readonly detalle = computed<DetalleEstudiante | undefined>(() => this.detalleResource.value());
+
+  readonly errorMessage = computed<string | null>(() =>
+    this.detalleResource.status() === 'error' ? 'No se pudo cargar el detalle del estudiante.' : null
+  );
+
+  open(estudianteId: string): void {
+    this.selectedId.set(estudianteId);
     this.visible.set(true);
-    this.loading.set(true);
-    this.coordinadorService.getDetalleEstudiante(estudianteId).subscribe({
-      next: (data) => {
-        this.detalle.set(data);
-        this.loading.set(false);
-      },
-      error: () => this.loading.set(false)
-    });
   }
 
-  getSeverity(estado: string): 'success' | 'warn' | 'danger' | 'info' | 'secondary' | 'contrast' {
-    switch (estado.toLowerCase()) {
-      case 'validado': return 'success';
-      case 'pendiente': return 'warn';
-      case 'rechazado': return 'danger';
-      default: return 'secondary';
-    }
+  onHide(): void {
+    this.visible.set(false);
+    this.selectedId.set(null);
   }
 }

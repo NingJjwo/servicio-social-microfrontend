@@ -6,6 +6,8 @@ export interface DashboardResumen {
   porcentajeCumplimientoGlobal: number;
 }
 
+export type SeguimientoEstado = 'Finalizado' | 'En proceso' | 'Iniciado';
+
 export interface SeguimientoEstudiante {
   estudianteId: string;
   nombre: string;
@@ -14,7 +16,7 @@ export interface SeguimientoEstudiante {
   horasValidadas: number;
   horasTotales: number;
   porcentajeProgreso: number;
-  estado: string;
+  estado: SeguimientoEstado;
   alertaCritica: boolean;
   ultimaActividad?: string;
 }
@@ -45,8 +47,10 @@ export interface BitacoraActividad {
   fecha: string;
   actividad: string;
   horas: number;
-  estado: string;
+  estado: EstadoActividad;
 }
+
+export type EstadoActividad = 'Validado' | 'Inasistencia';
 
 export interface DetalleEstudiante {
   perfil: {
@@ -56,7 +60,7 @@ export interface DetalleEstudiante {
   };
   entidad: {
     nombre: string;
-    tutor: string;
-  };
+    estado: string;
+  } | null;
   bitacoraReciente: BitacoraActividad[];
 }
