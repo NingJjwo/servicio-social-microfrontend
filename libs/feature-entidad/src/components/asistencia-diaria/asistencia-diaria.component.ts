@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, inject, signal, computed, Input } from '@angular/core';
+import { Component, OnInit, DestroyRef, inject, signal, computed, Input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
@@ -9,8 +9,7 @@ import { ToastModule } from 'primeng/toast';
 import { CheckboxModule } from 'primeng/checkbox';
 import { SkeletonModule } from 'primeng/skeleton';
 import { MessageService } from 'primeng/api';
-import { Subject, takeUntil } from 'rxjs';
-import { HttpErrorResponse } from '@angular/common/http';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 import { AsistenciaService } from '../../services/asistencia.service';
 import { AsistenciaEstudiante, EstadoValidacion } from '../../models/asistencia.model';
@@ -33,12 +32,12 @@ import { Actividad } from '@models/actividades/actividad.model';
   providers: [MessageService],
   templateUrl: './asistencia-diaria.component.html'
 })
-export class AsistenciaDiariaComponent implements OnInit, OnDestroy {
+export class AsistenciaDiariaComponent implements OnInit {
   @Input({ required: true }) actividad!: Actividad;
 
   private readonly asistenciaService = inject(AsistenciaService);
   private readonly messageService = inject(MessageService);
-  private readonly destroy$ = new Subject<void>();
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly estudiantes = signal<AsistenciaEstudiante[]>([]);
   readonly cargando = signal(true);
@@ -64,16 +63,11 @@ export class AsistenciaDiariaComponent implements OnInit, OnDestroy {
     this.cargar();
   }
 
-  ngOnDestroy(): void {
-    this.destroy$.next();
-    this.destroy$.complete();
-  }
-
   cargar(): void {
     this.cargando.set(true);
     this.seleccionados.set(new Set());
     this.asistenciaService.getEstudiantesByActividad(this.actividad.id)
-      .pipe(takeUntil(this.destroy$))
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (res) => {
           this.estudiantes.set(res);
@@ -120,14 +114,14 @@ export class AsistenciaDiariaComponent implements OnInit, OnDestroy {
       idActividad: this.actividad.id,
       idEstudiantes: ids,
       asistencia: this.modoAsistencia()
-    }).pipe(takeUntil(this.destroy$))
+    }).pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (res) => {
           this.messageService.add({ severity: 'success', summary: 'Registrado', detail: res.mensaje ?? 'Asistencia registrada correctamente.' });
           this.guardando.set(false);
           this.cargar();
         },
-        error: (err: HttpErrorResponse) => {
+        error: (err) => {
           const detail = err.status === 400
             ? (err.error?.mensaje ?? 'No se puede registrar asistencia fuera del rango horario de la actividad.')
             : 'Error al registrar asistencia.';
@@ -140,7 +134,7 @@ export class AsistenciaDiariaComponent implements OnInit, OnDestroy {
   validar(idActividadEstudiante: string): void {
     this.validando.set(idActividadEstudiante);
     this.asistenciaService.validarActividad(idActividadEstudiante)
-      .pipe(takeUntil(this.destroy$))
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (res) => {
           this.messageService.add({ severity: 'success', summary: 'Validado', detail: res.mensaje ?? 'Actividad validada. Horas acumuladas.' });
