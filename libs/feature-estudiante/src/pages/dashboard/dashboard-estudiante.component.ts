@@ -1,4 +1,5 @@
-import { Component, signal, computed, OnInit, inject } from '@angular/core';
+import { Component, signal, computed, OnInit, inject, DestroyRef } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule, DecimalPipe } from '@angular/common';
 import { NavbarEstudianteComponent } from '../../components/navbar-estudiante/navbar-estudiante.component';
 import { AuthService, JwtPayload } from 'shared-auth';
@@ -32,8 +33,9 @@ import { TooltipModule } from 'primeng/tooltip';
 import { AvatarModule } from 'primeng/avatar';
 import { DividerModule } from 'primeng/divider';
 import { DialogService, DynamicDialogModule } from 'primeng/dynamicdialog';
-import { MessageService } from 'primeng/api';
+import { MessageService, ConfirmationService } from 'primeng/api';
 import { ToastModule } from 'primeng/toast';
+import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
 
@@ -81,11 +83,12 @@ export interface StatProgreso {
     DividerModule,
     ToastModule,
     DynamicDialogModule,
+    ConfirmDialogModule,
     PrivacyModalComponent,
     NavbarEstudianteComponent,
     ChatWidgetComponent
   ],
-  providers: [DialogService, MessageService],
+  providers: [DialogService, MessageService, ConfirmationService],
   templateUrl: './dashboard-estudiante.component.html',
   styleUrl: './dashboard-estudiante.component.scss',
 })
@@ -101,6 +104,8 @@ export class DashboardEstudianteComponent implements OnInit {
   private readonly privacyService = inject(PrivacyService);
   private readonly evaluacionService = inject(EvaluacionService);
   private readonly anuncioService = inject(AnuncioService);
+  private readonly confirmationService = inject(ConfirmationService);
+  private readonly destroyRef = inject(DestroyRef);
 
 
   readonly usuario = signal<Usuario | null>(null);
@@ -209,7 +214,7 @@ export class DashboardEstudianteComponent implements OnInit {
     const ssId = (tokenPayload as any)?.['ss-id'];
 
     if (ssId) {
-      this.usuarioService.getUsuario(ssId).subscribe({
+      this.usuarioService.getUsuario(ssId).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
         next: (usr: Usuario) => {
           this.usuario.set(usr);
           this.cargarPostulaciones(ssId);
@@ -224,14 +229,14 @@ export class DashboardEstudianteComponent implements OnInit {
   }
 
   private cargarEstadoCertificado(): void {
-    this.certificadoService.getEstado().subscribe({
+    this.certificadoService.getEstado().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (estado) => this.certificadoEstado.set(estado),
       error: (err) => console.error('Error fetching certificado estado:', err)
     });
   }
 
   descargarCertificado(): void {
-    this.certificadoService.descargarCertificado().subscribe({
+    this.certificadoService.descargarCertificado().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (blob) => {
         const url = window.URL.createObjectURL(blob);
         const link = document.createElement('a');
@@ -245,14 +250,13 @@ export class DashboardEstudianteComponent implements OnInit {
   }
 
   private cargarPostulaciones(idEstudiante: string): void {
-    this.postulacionService.getByEstudiante(idEstudiante).subscribe({
+    this.postulacionService.getByEstudiante(idEstudiante).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (postulaciones: Postulacion[]) => {
         this.postulaciones.set(postulaciones);
         
-        // Verificar si ya evaluó en alguna postulación válida
         const postulacionParaEvaluar = postulaciones.find((p) => (p.estado === false || String(p.estado) === 'false') && !p.rechazado && p.fechaAceptado);
         if (postulacionParaEvaluar) {
-          this.evaluacionService.getEvaluaciones(postulacionParaEvaluar.id).subscribe({
+          this.evaluacionService.getEvaluaciones(postulacionParaEvaluar.id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
             next: (resp) => {
               const miEval = resp.data.find(e => e.tipoEvaluador === 'ESTUDIANTE');
               this.yaEvaluado.set(!!miEval);
@@ -265,6 +269,7 @@ export class DashboardEstudianteComponent implements OnInit {
         if (aceptada?.idOfertaEntSs) {
           this.actividadService
             .getByIdOferta(aceptada.idOfertaEntSs)
+            .pipe(takeUntilDestroyed(this.destroyRef))
             .subscribe((acts) => {
               this.actividadesOferta.set(acts);
             });
@@ -275,7 +280,7 @@ export class DashboardEstudianteComponent implements OnInit {
   }
 
   private verificarPrivacidad(): void {
-    this.privacyService.necesitaReaceptacion().subscribe({
+    this.privacyService.necesitaReaceptacion().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (necesita) => this.necesitaAceptarPrivacidad.set(necesita),
       error: (err) => console.error('Error verificando privacidad:', err)
     });
@@ -289,7 +294,7 @@ export class DashboardEstudianteComponent implements OnInit {
     }
 
     
-    this.privacyService.getPoliticaActual().subscribe({
+    this.privacyService.getPoliticaActual().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (politica) => {
         const doc = new jsPDF();
         const pageWidth = doc.internal.pageSize.width;
@@ -402,20 +407,30 @@ export class DashboardEstudianteComponent implements OnInit {
       summary: 'Solicitud enviada', 
       detail: 'Tu solicitud de rectificación ha sido enviada al DPO.' 
     });
-    this.privacyService.solicitarAccion('RECTIFICACION', 'El usuario solicita revisar sus datos para rectificación.').subscribe();
+    this.privacyService.solicitarAccion('RECTIFICACION', 'El usuario solicita revisar sus datos para rectificación.').pipe(takeUntilDestroyed(this.destroyRef)).subscribe();
   }
 
   solicitarBaja(): void {
-    this.messageService.add({ 
-      severity: 'warn', 
-      summary: 'Solicitud recibida', 
-      detail: 'Se ha notificado al responsable de datos sobre tu solicitud de baja.' 
+    this.confirmationService.confirm({
+      message: '¿Estás seguro de que deseas solicitar la eliminación de tu cuenta? Esta acción no se puede deshacer.',
+      header: 'Confirmar Eliminación',
+      icon: 'pi pi-exclamation-triangle',
+      acceptLabel: 'Sí, eliminar',
+      rejectLabel: 'Cancelar',
+      acceptButtonStyleClass: 'p-button-danger',
+      accept: () => {
+        this.messageService.add({ 
+          severity: 'warn', 
+          summary: 'Solicitud recibida', 
+          detail: 'Se ha notificado al responsable de datos sobre tu solicitud de baja.' 
+        });
+        this.privacyService.solicitarAccion('ELIMINACION', 'El usuario solicita la eliminación de su cuenta y datos.').pipe(takeUntilDestroyed(this.destroyRef)).subscribe();
+      }
     });
-    this.privacyService.solicitarAccion('ELIMINACION', 'El usuario solicita la eliminación de su cuenta y datos.').subscribe();
   }
 
   private cargarMisActividades(idEstudiante: string): void {
-    this.actividadEstudianteService.getByIdEstudiante(idEstudiante).subscribe({
+    this.actividadEstudianteService.getByIdEstudiante(idEstudiante).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (actividades) => this.misActividades.set(actividades),
       error: (err) => console.error('Error fetching mis actividades:', err)
     });
@@ -423,7 +438,7 @@ export class DashboardEstudianteComponent implements OnInit {
 
   abrirEvidencia(fileName: string): void {
     if (!fileName) return;
-    this.actividadEstudianteService.getArchivo(fileName).subscribe({
+    this.actividadEstudianteService.getArchivo(fileName).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (blob) => {
         const url = window.URL.createObjectURL(blob);
         window.open(url);
@@ -465,7 +480,7 @@ export class DashboardEstudianteComponent implements OnInit {
       }
     });
 
-    ref?.onClose.subscribe((result) => {
+    ref?.onClose.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((result) => {
       if (result) {
         const tokenPayload = this.authService.currentUser();
         const ssId = (tokenPayload as any)?.['ss-id'];
@@ -490,7 +505,7 @@ export class DashboardEstudianteComponent implements OnInit {
       }
     });
 
-    ref?.onClose.subscribe((enviado: boolean) => {
+    ref?.onClose.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((enviado: boolean) => {
       if (enviado) {
         this.yaEvaluado.set(true);
       }
@@ -625,7 +640,7 @@ export class DashboardEstudianteComponent implements OnInit {
   });
 
   private cargarAnuncios(): void {
-    this.anuncioService.getAnuncios().subscribe({
+    this.anuncioService.getAnuncios().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (resp) => this.anuncios.set(resp),
       error: (err) => console.error('Error fetching anuncios:', err)
     });
@@ -633,7 +648,7 @@ export class DashboardEstudianteComponent implements OnInit {
 
   marcarAnuncioLeido(anuncio: AnuncioResponse): void {
     if (anuncio.leido) return;
-    this.anuncioService.marcarComoLeido(anuncio.id).subscribe({
+    this.anuncioService.marcarComoLeido(anuncio.id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: () => {
         this.anuncios.update(list => list.map(a => a.id === anuncio.id ? { ...a, leido: true } : a));
       }
