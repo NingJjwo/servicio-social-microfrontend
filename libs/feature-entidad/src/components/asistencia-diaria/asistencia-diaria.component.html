@@ -98,12 +98,12 @@
             <span class="text-sm font-medium text-slate-600">{{ est.identificacion }}</span>
           </td>
           <td class="text-center !px-4 !py-3.5">
-            <p-tag [value]="getLabelAsistencia(est.asistencia)" [severity]="getSeverityAsistencia(est.asistencia)"
+            <p-tag [value]="est.asistencia ? 'Presente' : 'Ausente'" [severity]="est.asistencia ? 'success' : 'danger'"
               styleClass="!text-[10px] !font-bold">
             </p-tag>
           </td>
           <td class="text-center !px-4 !py-3.5">
-            <p-tag [value]="est.estadoValidation" [severity]="getSeverityEstado(est.estadoValidation)"
+            <p-tag [value]="est.estadoValidation" [severity]="estadoSeverityMap[est.estadoValidation] ?? 'secondary'"
               styleClass="!text-[10px] !font-bold">
             </p-tag>
           </td>

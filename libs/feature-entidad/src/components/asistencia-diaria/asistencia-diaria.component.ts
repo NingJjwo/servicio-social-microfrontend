@@ -148,20 +148,8 @@ export class AsistenciaDiariaComponent implements OnInit {
       });
   }
 
-  getSeverityEstado(estado: EstadoValidacion): 'success' | 'warn' | 'danger' | 'secondary' {
-    switch (estado) {
-      case 'VALIDADO': return 'success';
-      case 'PENDIENTE': return 'warn';
-      case 'RECHAZADO': return 'danger';
-      default: return 'secondary';
-    }
-  }
-
-  getLabelAsistencia(asistencia: boolean): string {
-    return asistencia ? 'Presente' : 'Ausente';
-  }
-
-  getSeverityAsistencia(asistencia: boolean): 'success' | 'danger' {
-    return asistencia ? 'success' : 'danger';
-  }
+  readonly estadoSeverityMap: Record<string, 'success' | 'warn' | 'danger' | 'secondary'> = {
+    PENDIENTE: 'warn',
+    REGISTRADA: 'success'
+  };
 }
