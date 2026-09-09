@@ -1,10 +1,13 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { EvaluacionService } from '@services/evaluaciones/evaluacion.service';
 import { ReporteAnonimo } from '@models/evaluaciones/evaluacion.model';
 import { ProgressBarModule } from 'primeng/progressbar';
 import { SkeletonModule } from 'primeng/skeleton';
 import { TooltipModule } from 'primeng/tooltip';
+
+const EVALUACION_MAX = 5;
 
 @Component({
   selector: 'app-retroalimentacion',
@@ -20,7 +23,9 @@ import { TooltipModule } from 'primeng/tooltip';
 })
 export class RetroalimentacionComponent implements OnInit {
   private readonly evaluacionService = inject(EvaluacionService);
+  private readonly destroyRef = inject(DestroyRef);
 
+  readonly evaluacionMax = EVALUACION_MAX;
   readonly reporte = signal<ReporteAnonimo | null>(null);
   readonly loading = signal(true);
 
@@ -30,7 +35,9 @@ export class RetroalimentacionComponent implements OnInit {
 
   cargarReporte(): void {
     this.loading.set(true);
-    this.evaluacionService.getReporteAnonimo().subscribe({
+    this.evaluacionService.getReporteAnonimo().pipe(
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe({
       next: (resp) => {
         this.reporte.set(resp.data);
         this.loading.set(false);
@@ -40,6 +47,6 @@ export class RetroalimentacionComponent implements OnInit {
   }
 
   getPercentage(value: number): number {
-    return (value / 5) * 100;
+    return (value / EVALUACION_MAX) * 100;
   }
 }
