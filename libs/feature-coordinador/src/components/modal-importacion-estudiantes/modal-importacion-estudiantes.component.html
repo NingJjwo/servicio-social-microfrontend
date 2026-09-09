@@ -146,11 +146,11 @@
 
     <div class="h-1.5 rounded-full bg-slate-100 overflow-hidden">
       <div class="h-full rounded-full bg-gradient-to-r from-emerald-500 to-green-400 shadow-[0_0_8px_rgba(22,163,74,0.3)] transition-all duration-700"
-        [style.width.%]="getSuccessPercent()">
+        [style.width.%]="successPercent()">
       </div>
     </div>
     <p class="text-[11px] text-slate-400 text-center -mt-2">
-      {{ getSuccessPercent() | number:'1.0-0' }}% de filas creadas exitosamente
+      {{ successPercent() | number:'1.0-0' }}% de filas creadas exitosamente
     </p>
 
     @if ((resultado()?.errores?.length ?? 0) > 0) {

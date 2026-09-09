@@ -7,7 +7,7 @@ import { TableModule } from 'primeng/table';
 import { ProgressBarModule } from 'primeng/progressbar';
 import { TooltipModule } from 'primeng/tooltip';
 import { MessageService } from 'primeng/api';
-import { downloadBlob } from '@shared';
+import { downloadBlob, percentOf } from '@shared';
 import { CoordinadorService } from '../../services/coordinador.service';
 import { EstudianteImportResultado } from '../../models/estudiante-import.model';
 
@@ -78,11 +78,10 @@ export class ModalImportacionEstudiantesComponent {
     this.resultado.set(null);
   }
 
-  getSuccessPercent(): number {
+  readonly successPercent = computed(() => {
     const r = this.resultado();
-    if (!r || r.filasProcesadas === 0) return 0;
-    return Math.round((r.creados / r.filasProcesadas) * 100);
-  }
+    return percentOf(r?.creados ?? 0, r?.filasProcesadas ?? 0);
+  });
 
   formatFileSize(bytes: number): string {
     if (bytes < 1024) return `${bytes} B`;
