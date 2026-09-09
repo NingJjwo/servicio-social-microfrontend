@@ -1,9 +1,10 @@
-import { Component, OnInit, inject, signal, computed } from '@angular/core';
+import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { RippleModule } from 'primeng/ripple';
 import { TooltipModule } from 'primeng/tooltip';
-import { AuthService, primaryRoleLabel } from 'shared-auth';
+import { AuthService } from 'shared-auth';
 import { UsuarioService } from '@services/usuarios/usuario.service';
 import { Usuario } from '@models/usuarios/usuario.model';
 import { NotificationCenterComponent } from '@shared/components/notification-center/notification-center.component';
@@ -12,7 +13,6 @@ interface NavItem {
   label: string;
   icon: string;
   route: string;
-  badge?: string;
 }
 
 @Component({
@@ -32,22 +32,15 @@ export class NavbarCoordinadorComponent implements OnInit {
   readonly authService = inject(AuthService);
   private readonly usuarioService = inject(UsuarioService);
   private readonly router = inject(Router);
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly usuario = signal<Usuario | null>(null);
-
-  readonly nombreCompleto = computed(() => {
-    const usr = this.usuario();
-    return usr ? `${usr.nombres} ${usr.apellidos}` : 'Cargando...';
-  });
 
   readonly iniciales = computed(() => {
     const usr = this.usuario();
     if (!usr) return '';
     return `${usr.nombres?.charAt(0) || ''}${usr.apellidos?.charAt(0) || ''}`.toUpperCase();
   });
-  get primaryRole() {
-    return 'Coordinador';
-  }
 
   readonly navItems: NavItem[] = [
     { label: 'Inicio', icon: 'pi pi-objects-column', route: '/coordinador/inicio' },
@@ -55,20 +48,19 @@ export class NavbarCoordinadorComponent implements OnInit {
     { label: 'Adelanto Horas', icon: 'pi pi-clock', route: '/coordinador/adelanto-horas' },
     { label: 'Convenios', icon: 'pi pi-file-edit', route: '/coordinador/convenios' },
     { label: 'Validación', icon: 'pi pi-shield', route: '/coordinador/validacion-entidades' },
-    //{ label: 'Solicitudes', icon: 'pi pi-inbox', route: '/coordinador/solicitudes' },
     { label: 'Retroalimentación', icon: 'pi pi-chart-bar', route: '/coordinador/retroalimentacion' },
     { label: 'Anuncios', icon: 'pi pi-megaphone', route: '/coordinador/anuncios' },
     { label: 'Configuración', icon: 'pi pi-cog', route: '/coordinador/configuracion' },
   ];
 
   ngOnInit(): void {
-    const tokenPayload = this.authService.currentUser();
-    const ssId = (tokenPayload as any)?.['ss-id'];
+    const ssId = this.authService.currentUser()?.['ss-id'];
 
     if (ssId) {
-      this.usuarioService.getUsuario(ssId).subscribe({
-        next: (usr: Usuario) => this.usuario.set(usr),
-        error: (err: any) => console.error('Error fetching usuario in Navbar Coordinador:', err)
+      this.usuarioService.getUsuario(ssId).pipe(
+        takeUntilDestroyed(this.destroyRef)
+      ).subscribe({
+        next: (usr: Usuario) => this.usuario.set(usr)
       });
     }
   }
