@@ -1,12 +1,11 @@
-import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, resource } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { lastValueFrom } from 'rxjs';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { RippleModule } from 'primeng/ripple';
 import { TooltipModule } from 'primeng/tooltip';
 import { AuthService } from 'shared-auth';
 import { UsuarioService } from '@services/usuarios/usuario.service';
-import { Usuario } from '@models/usuarios/usuario.model';
 import { NotificationCenterComponent } from '@shared/components/notification-center/notification-center.component';
 
 interface NavItem {
@@ -28,13 +27,20 @@ interface NavItem {
   ],
   templateUrl: './navbar-coordinador.component.html'
 })
-export class NavbarCoordinadorComponent implements OnInit {
+export class NavbarCoordinadorComponent {
   readonly authService = inject(AuthService);
   private readonly usuarioService = inject(UsuarioService);
   private readonly router = inject(Router);
-  private readonly destroyRef = inject(DestroyRef);
 
-  readonly usuario = signal<Usuario | null>(null);
+  readonly usuarioResource = resource({
+    params: () => this.authService.currentUser()?.['ss-id'],
+    loader: ({ params }) => {
+      if (!params) return Promise.resolve(null);
+      return lastValueFrom(this.usuarioService.getUsuario(params));
+    }
+  });
+
+  readonly usuario = computed(() => this.usuarioResource.value() ?? null);
 
   readonly iniciales = computed(() => {
     const usr = this.usuario();
@@ -52,18 +58,6 @@ export class NavbarCoordinadorComponent implements OnInit {
     { label: 'Anuncios', icon: 'pi pi-megaphone', route: '/coordinador/anuncios' },
     { label: 'Configuración', icon: 'pi pi-cog', route: '/coordinador/configuracion' },
   ];
-
-  ngOnInit(): void {
-    const ssId = this.authService.currentUser()?.['ss-id'];
-
-    if (ssId) {
-      this.usuarioService.getUsuario(ssId).pipe(
-        takeUntilDestroyed(this.destroyRef)
-      ).subscribe({
-        next: (usr: Usuario) => this.usuario.set(usr)
-      });
-    }
-  }
 
   onLogout() {
     this.authService.logout();
