@@ -39,6 +39,10 @@ import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
 
+interface JsPdfWithAutoTable extends jsPDF {
+  lastAutoTable: { finalY: number };
+}
+
 export interface Etapa {
   numero: number;
   titulo: string;
@@ -203,7 +207,7 @@ export class DashboardEstudianteComponent implements OnInit {
 
   ngOnInit(): void {
     const tokenPayload = this.authService.currentUser();
-    const ssId = (tokenPayload as any)?.['ss-id'];
+        const ssId = (tokenPayload as Record<string, unknown>)?.['ss-id'] as string | undefined;
 
     if (ssId) {
       this.usuarioService.getUsuario(ssId).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
@@ -334,7 +338,7 @@ export class DashboardEstudianteComponent implements OnInit {
           });
 
           
-          let currentY = (doc as any).lastAutoTable.finalY + 15;
+          let currentY = (doc as JsPdfWithAutoTable).lastAutoTable.finalY + 15;
           doc.text('2. Resumen de Actividades de Servicio Social', 15, currentY);
           
           const actividadesData = this.tablaActividades().map(act => [
@@ -355,7 +359,7 @@ export class DashboardEstudianteComponent implements OnInit {
           });
 
           
-          currentY = (doc as any).lastAutoTable.finalY + 15;
+          currentY = (doc as JsPdfWithAutoTable).lastAutoTable.finalY + 15;
           
           
           if (currentY > 230) {
@@ -374,7 +378,7 @@ export class DashboardEstudianteComponent implements OnInit {
           doc.text(splitContent, 15, currentY + 7);
 
           
-          const finalY = (doc as any).lastAutoTable.finalY + (splitContent.length * 4) + 20;
+          const finalY = (doc as JsPdfWithAutoTable).lastAutoTable.finalY + (splitContent.length * 4) + 20;
           doc.setFontSize(8);
           doc.setFont('helvetica', 'italic');
           doc.text('Documento generado automáticamente por el sistema de gestión de Servicio Social.', 15, doc.internal.pageSize.height - 10);
@@ -475,7 +479,7 @@ export class DashboardEstudianteComponent implements OnInit {
     ref?.onClose.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((result) => {
       if (result) {
         const tokenPayload = this.authService.currentUser();
-        const ssId = (tokenPayload as any)?.['ss-id'];
+    const ssId = (tokenPayload as Record<string, unknown>)?.['ss-id'] as string | undefined;
         if (ssId) {
           this.cargarMisActividades(ssId);
           this.cargarEstadoCertificado();
