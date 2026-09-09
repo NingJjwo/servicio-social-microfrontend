@@ -276,7 +276,7 @@
                         </td>
                         <td class="text-center !px-5 !py-3.5">
                             <ng-container
-                                *ngIf="getEstadoLabel(postulacion) === 'Finalizado' || (postulacion.horasCompletadas ?? 0) >= 80">
+                                *ngIf="getEstadoLabel(postulacion) === 'Finalizado' || (postulacion.horasCompletadas ?? 0) >= horasRequeridas">
                                 <p-button *ngIf="!evaluacionesEnviadas().has(postulacion.id); else yaEvaluado"
                                     icon="pi pi-star" label="Evaluar" [rounded]="true" size="small"
                                     (onClick)="abrirEvaluacionEstudiante(postulacion)"
@@ -290,7 +290,7 @@
                                 </ng-template>
                             </ng-container>
                             <span
-                                *ngIf="getEstadoLabel(postulacion) !== 'Finalizado' && (postulacion.horasCompletadas ?? 0) < 80"
+                                *ngIf="getEstadoLabel(postulacion) !== 'Finalizado' && (postulacion.horasCompletadas ?? 0) < horasRequeridas"
                                 class="text-xs text-slate-300">—</span>
                         </td>
                         <td class="text-center !px-5 !py-3.5">
