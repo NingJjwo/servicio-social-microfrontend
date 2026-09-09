@@ -1,8 +1,8 @@
 import { Component, signal, computed, OnInit, inject, DestroyRef } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { CommonModule, DecimalPipe } from '@angular/common';
+import { CommonModule } from '@angular/common';
 import { NavbarEstudianteComponent } from '../../components/navbar-estudiante/navbar-estudiante.component';
-import { AuthService, JwtPayload } from 'shared-auth';
+import { AuthService } from 'shared-auth';
 import { UsuarioService } from '@services/usuarios/usuario.service';
 import { PostulacionService } from '@services/postulaciones/postulacion.service';
 import { CertificadoService } from '@services/certificados/certificado.service';
@@ -21,34 +21,19 @@ import { ChatWidgetComponent } from '@shared/components/chat-widget/chat-widget.
 import { EvaluacionService } from '@services/evaluaciones/evaluacion.service';
 import { AnuncioService } from '@services/anuncios/anuncio.service';
 import { AnuncioResponse } from '@models/anuncios/anuncio.model';
-
+import { generarReporteDatosPDF } from '../../utils/data-report-pdf.util';
+import { calcularEtapas, calcularEtapaActual, Etapa } from '../../utils/etapas-calculator.util';
+import { switchMap, forkJoin, of } from 'rxjs';
 
 import { ButtonModule } from 'primeng/button';
-import { ProgressBarModule } from 'primeng/progressbar';
 import { TagModule } from 'primeng/tag';
 import { BadgeModule } from 'primeng/badge';
 import { TableModule } from 'primeng/table';
-import { PaginatorModule } from 'primeng/paginator';
 import { TooltipModule } from 'primeng/tooltip';
-import { AvatarModule } from 'primeng/avatar';
-import { DividerModule } from 'primeng/divider';
 import { DialogService, DynamicDialogModule } from 'primeng/dynamicdialog';
 import { MessageService, ConfirmationService } from 'primeng/api';
 import { ToastModule } from 'primeng/toast';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
-import { jsPDF } from 'jspdf';
-import autoTable from 'jspdf-autotable';
-
-interface JsPdfWithAutoTable extends jsPDF {
-  lastAutoTable: { finalY: number };
-}
-
-export interface Etapa {
-  numero: number;
-  titulo: string;
-  subtitulo: string;
-  estado: 'completada' | 'activa' | 'pendiente';
-}
 
 export interface Notificacion {
   icono: string;
@@ -69,14 +54,10 @@ export interface StatProgreso {
   imports: [
     CommonModule,
     ButtonModule,
-    ProgressBarModule,
     TagModule,
     BadgeModule,
     TableModule,
-    PaginatorModule,
     TooltipModule,
-    AvatarModule,
-    DividerModule,
     ToastModule,
     DynamicDialogModule,
     ConfirmDialogModule,
@@ -154,18 +135,7 @@ export class DashboardEstudianteComponent implements OnInit {
 
   readonly postulaciones = signal<Postulacion[]>([]);
 
-  readonly etapaActual = computed(() => {
-    const ets = this.etapas();
-    const indexActiva = ets.findIndex((e) => e.estado === 'activa');
-    if (indexActiva !== -1) return indexActiva + 1;
-    const indexUltimaCompletada = ets
-      .map((e) => e.estado)
-      .lastIndexOf('completada');
-    if (indexUltimaCompletada !== -1) {
-      return Math.min(indexUltimaCompletada + 2, ets.length);
-    }
-    return 1;
-  });
+  readonly etapaActual = computed(() => calcularEtapaActual(this.etapas()));
   readonly horasRestantes = computed(() => {
     const total = this.horasTotales();
     const done = this.horasCompletadas();
@@ -207,7 +177,7 @@ export class DashboardEstudianteComponent implements OnInit {
 
   ngOnInit(): void {
     const tokenPayload = this.authService.currentUser();
-        const ssId = (tokenPayload as Record<string, unknown>)?.['ss-id'] as string | undefined;
+    const ssId = (tokenPayload as Record<string, unknown>)?.['ss-id'] as string | undefined;
 
     if (ssId) {
       this.usuarioService.getUsuario(ssId).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
@@ -219,7 +189,7 @@ export class DashboardEstudianteComponent implements OnInit {
           this.verificarPrivacidad();
           this.cargarAnuncios();
         },
-        error: (err: any) => console.error('Error fetching usuario:', err)
+        error: (err) => console.error('Error fetching usuario:', err)
       });
     }
   }
@@ -246,32 +216,41 @@ export class DashboardEstudianteComponent implements OnInit {
   }
 
   private cargarPostulaciones(idEstudiante: string): void {
-    this.postulacionService.getByEstudiante(idEstudiante).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: (postulaciones: Postulacion[]) => {
+    this.postulacionService.getByEstudiante(idEstudiante).pipe(
+      takeUntilDestroyed(this.destroyRef),
+      switchMap(postulaciones => {
         this.postulaciones.set(postulaciones);
         
-        const postulacionParaEvaluar = postulaciones.find((p) => (p.estado === false || String(p.estado) === 'false') && !p.rechazado && p.fechaAceptado);
-        if (postulacionParaEvaluar) {
-          this.evaluacionService.getEvaluaciones(postulacionParaEvaluar.id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-            next: (resp) => {
-              const miEval = resp.data.find(e => e.tipoEvaluador === 'ESTUDIANTE');
-              this.yaEvaluado.set(!!miEval);
-            }
-          });
+        const postulacionParaEvaluar = postulaciones.find(
+          p => (p.estado === false || String(p.estado) === 'false') && !p.rechazado && p.fechaAceptado
+        );
+        
+        const evaluacion$ = postulacionParaEvaluar
+          ? this.evaluacionService.getEvaluaciones(postulacionParaEvaluar.id).pipe(
+              takeUntilDestroyed(this.destroyRef)
+            )
+          : of(null);
+        
+        const aceptada = postulaciones.find(p => p.estado === true);
+        const actividades$ = aceptada?.idOfertaEntSs
+          ? this.actividadService.getByIdOferta(aceptada.idOfertaEntSs).pipe(
+              takeUntilDestroyed(this.destroyRef)
+            )
+          : of(null);
+        
+        return forkJoin({ evaluacion: evaluacion$, actividades: actividades$ });
+      })
+    ).subscribe({
+      next: ({ evaluacion, actividades }) => {
+        if (evaluacion) {
+          const miEval = evaluacion.data.find(e => e.tipoEvaluador === 'ESTUDIANTE');
+          this.yaEvaluado.set(!!miEval);
         }
-
-        const aceptada = postulaciones.find((p) => p.estado === true);
-
-        if (aceptada?.idOfertaEntSs) {
-          this.actividadService
-            .getByIdOferta(aceptada.idOfertaEntSs)
-            .pipe(takeUntilDestroyed(this.destroyRef))
-            .subscribe((acts) => {
-              this.actividadesOferta.set(acts);
-            });
+        if (actividades) {
+          this.actividadesOferta.set(actividades);
         }
       },
-      error: (err: any) => console.error('Error fetching postulaciones:', err)
+      error: (err) => console.error('Error fetching postulaciones:', err)
     });
   }
 
@@ -289,109 +268,10 @@ export class DashboardEstudianteComponent implements OnInit {
       return;
     }
 
-    
     this.privacyService.getPoliticaActual().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (politica) => {
-        const doc = new jsPDF();
-        const pageWidth = doc.internal.pageSize.width;
-        const img = new Image();
-        img.src = '/full-logo.png';
-
-        img.onload = () => {
-          
-          doc.addImage(img, 'PNG', 15, 10, 50, 20); 
-          
-          doc.setFont('helvetica', 'bold');
-          doc.setFontSize(16);
-          doc.setTextColor(30, 41, 59); 
-          doc.text('Reporte de Tratamiento de Datos Personales', 70, 22);
-          
-          doc.setFontSize(9);
-          doc.setTextColor(100);
-          doc.text(`Generado el: ${new Date().toLocaleString('es-CO')}`, pageWidth - 70, 15);
-          doc.text(`Ley 1581 de 2012 · Habéas Data`, pageWidth - 70, 20);
-
-          doc.setDrawColor(226, 232, 240); 
-          doc.line(15, 35, pageWidth - 15, 35);
-
-          
-          doc.setFontSize(12);
-          doc.setTextColor(30, 41, 59);
-          doc.text('1. Información del Titular de los Datos', 15, 45);
-
-          autoTable(doc, {
-            startY: 50,
-            head: [['Campo', 'Valor']],
-            body: [
-              ['Identificación', `${usuario.tipoIdentificacion} ${usuario.identificacion}`],
-              ['Nombre Completo', `${usuario.nombres} ${usuario.apellidos}`],
-              ['Correo Electrónico', usuario.correo],
-              ['Teléfono', usuario.telefono || 'No registrado'],
-              ['Dirección', usuario.direccion || 'No registrada'],
-              ['Entidad Educativa', usuario.nombreEntidadEdu || 'UDENAR'],
-              ['Estado de Cuenta', usuario.activo ? 'Activo' : 'Inactivo']
-            ],
-            theme: 'striped',
-            headStyles: { fillColor: [79, 70, 229], textColor: 255 }, 
-            styles: { fontSize: 10, cellPadding: 3 },
-            columnStyles: { 0: { fontStyle: 'bold', cellWidth: 50 } }
-          });
-
-          
-          let currentY = (doc as JsPdfWithAutoTable).lastAutoTable.finalY + 15;
-          doc.text('2. Resumen de Actividades de Servicio Social', 15, currentY);
-          
-          const actividadesData = this.tablaActividades().map(act => [
-            act.semana,
-            new Date(act.fecha).toLocaleDateString('es-CO'),
-            act.actividad,
-            `${act.horas}h`,
-            act.estado
-          ]);
-
-          autoTable(doc, {
-            startY: currentY + 5,
-            head: [['Semana', 'Fecha', 'Actividad', 'Horas', 'Estado']],
-            body: actividadesData.length > 0 ? actividadesData : [['-', '-', 'No hay actividades registradas', '-', '-']],
-            theme: 'grid',
-            headStyles: { fillColor: [71, 85, 105], textColor: 255 }, 
-            styles: { fontSize: 9 }
-          });
-
-          
-          currentY = (doc as JsPdfWithAutoTable).lastAutoTable.finalY + 15;
-          
-          
-          if (currentY > 230) {
-            doc.addPage();
-            currentY = 20;
-          }
-
-          doc.setFont('helvetica', 'bold');
-          doc.text('3. Política de Privacidad Vigente (Versión ' + politica.version + ')', 15, currentY);
-          
-          doc.setFont('helvetica', 'normal');
-          doc.setFontSize(8);
-          doc.setTextColor(100);
-          
-          const splitContent = doc.splitTextToSize(politica.contenido, pageWidth - 30);
-          doc.text(splitContent, 15, currentY + 7);
-
-          
-          const finalY = (doc as JsPdfWithAutoTable).lastAutoTable.finalY + (splitContent.length * 4) + 20;
-          doc.setFontSize(8);
-          doc.setFont('helvetica', 'italic');
-          doc.text('Documento generado automáticamente por el sistema de gestión de Servicio Social.', 15, doc.internal.pageSize.height - 10);
-
-          
-          doc.save(`Reporte_Tratamiento_Datos_${usuario.identificacion}.pdf`);
-          this.messageService.add({ severity: 'success', summary: 'Éxito', detail: 'Reporte PDF generado correctamente.' });
-        };
-
-        img.onerror = () => {
-          this.messageService.add({ severity: 'warn', summary: 'Error de Logo', detail: 'No se pudo cargar el logo, generando PDF sin imagen.' });
-          
-        };
+        generarReporteDatosPDF(usuario, politica, this.tablaActividades());
+        this.messageService.add({ severity: 'success', summary: 'Éxito', detail: 'Reporte PDF generado correctamente.' });
       },
       error: () => this.messageService.add({ severity: 'error', summary: 'Error', detail: 'No se pudo obtener la política actual.' })
     });
@@ -479,7 +359,7 @@ export class DashboardEstudianteComponent implements OnInit {
     ref?.onClose.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((result) => {
       if (result) {
         const tokenPayload = this.authService.currentUser();
-    const ssId = (tokenPayload as Record<string, unknown>)?.['ss-id'] as string | undefined;
+        const ssId = (tokenPayload as Record<string, unknown>)?.['ss-id'] as string | undefined;
         if (ssId) {
           this.cargarMisActividades(ssId);
           this.cargarEstadoCertificado();
@@ -541,99 +421,14 @@ export class DashboardEstudianteComponent implements OnInit {
     });
   });
 
-  readonly etapas = computed<Etapa[]>(() => {
-    const data = this.postulaciones();
-    const ets: Etapa[] = [
-      {
-        numero: 1,
-        titulo: 'Inscripción y documentos',
-        subtitulo: 'Pendiente',
-        estado: 'pendiente',
-      },
-      {
-        numero: 2,
-        titulo: 'Asignación de entidad',
-        subtitulo: 'Pendiente',
-        estado: 'pendiente',
-      },
-      {
-        numero: 3,
-        titulo: 'Cumplimiento de horas',
-        subtitulo: 'Pendiente',
-        estado: 'pendiente',
-      },
-      {
-        numero: 4,
-        titulo: 'Evaluación por entidad',
-        subtitulo: 'Pendiente',
-        estado: 'pendiente',
-      },
-    ];
-
-    const postulacionAceptada = data.find((p) => p.estado === true);
-
-    
-    if (data.length === 0) {
-      ets[0].subtitulo = 'Debes realizar la postulacion a una oferta de servicio social';
-      ets[0].estado = 'activa';
-    } else if (postulacionAceptada) {
-      const fecha = postulacionAceptada.fechaAceptado
-        ? new Date(postulacionAceptada.fechaAceptado).toLocaleDateString('es-ES', {
-          day: 'numeric',
-          month: 'short',
-          year: 'numeric',
-        })
-        : 'Pendiente';
-      ets[0].subtitulo = `Completado · ${fecha}`;
-      ets[0].estado = 'completada';
-    } else {
-      ets[0].subtitulo = 'esperando aceptacion de tu postulacion';
-      ets[0].estado = 'activa';
-    }
-
-    
-    if (ets[0].estado === 'completada' && postulacionAceptada) {
-      ets[1].subtitulo = postulacionAceptada.nombreOferta;
-      ets[1].estado = 'completada';
-    } else if (ets[0].estado === 'activa') {
-      ets[1].subtitulo = 'pendiente';
-      ets[1].estado = 'pendiente';
-    }
-
-    
-    const hrsDon = this.horasCompletadas();
-    const hrsTot = this.horasTotales();
-
-    if (ets[1].estado === 'completada') {
-      if (hrsDon >= hrsTot) {
-        ets[2].subtitulo = `${hrsDon}/${hrsTot}h · Completado`;
-        ets[2].estado = 'completada';
-      } else {
-        ets[2].subtitulo = `${hrsDon}/${hrsTot}h · En curso`;
-        ets[2].estado = 'activa';
-      }
-    } else {
-      ets[2].subtitulo = 'pendiente';
-      ets[2].estado = 'pendiente';
-    }
-
-    
-    if (ets[2].estado === 'completada') {
-      ets[3].titulo = 'Certificado de cumplimiento';
-      if (this.certificadoEstado()?.habilitado) {
-        ets[3].subtitulo = 'Habilitado para descarga';
-        ets[3].estado = 'activa';
-      } else {
-        ets[3].subtitulo = 'Pendiente por completar horas';
-        ets[3].estado = 'activa';
-      }
-    } else {
-      ets[3].subtitulo = 'pendiente';
-      ets[3].estado = 'pendiente';
-    }
-
-    return ets;
-  });
+  readonly etapas = computed<Etapa[]>(() =>
+    calcularEtapas(
+      this.postulaciones(),
+      this.horasCompletadas(),
+      this.horasTotales(),
+      this.certificadoEstado()?.habilitado ?? false
+    )
+  );
 
   private cargarAnuncios(): void {
     this.anuncioService.getAnuncios().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
