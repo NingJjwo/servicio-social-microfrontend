@@ -12,12 +12,11 @@
                 <p class="text-xs font-bold text-[var(--p-primary-entidad-600)] uppercase tracking-widest mb-0.5">
                     Gestión de Convocatoria</p>
                 <h1 class="text-2xl font-bold text-slate-800 tracking-tight leading-none">
-                    <ng-container *ngIf="!cargandoOferta(); else skeletonTitle">
+                    @if (!cargandoOferta()) {
                         {{ oferta()?.nombre ?? 'Plaza' }}
-                    </ng-container>
-                    <ng-template #skeletonTitle>
+                    } @else {
                         <p-skeleton width="16rem" height="1.75rem"></p-skeleton>
-                    </ng-template>
+                    }
                 </h1>
             </div>
         </div>
@@ -54,42 +53,44 @@
         </div>
 
         <!-- DETALLE Y ACCIONES DE LA ACTIVIDAD SELECCIONADA -->
-        <div *ngIf="actividadSeleccionada() as act"
-            class="mt-5 pt-5 border-t border-slate-100 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-slate-50/60 rounded-xl p-4 border border-slate-100">
-            <div class="flex flex-col gap-1.5 flex-1 min-w-0">
-                <div class="flex items-center gap-2 flex-wrap">
-                    <h3 class="font-bold text-slate-800 text-base tracking-tight">{{ act.titulo }}</h3>
-                    <p-tag [value]="act.tipo" severity="info" styleClass="!text-[10px] !font-bold !rounded-md"></p-tag>
-                    <p-tag [value]="act.valorHoras + ' h'" severity="success"
-                        styleClass="!text-[10px] !font-bold !rounded-md"></p-tag>
+        @if (actividadSeleccionada(); as act) {
+            <div
+                class="mt-5 pt-5 border-t border-slate-100 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-slate-50/60 rounded-xl p-4 border border-slate-100">
+                <div class="flex flex-col gap-1.5 flex-1 min-w-0">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <h3 class="font-bold text-slate-800 text-base tracking-tight">{{ act.titulo }}</h3>
+                        <p-tag [value]="act.tipo" severity="info" styleClass="!text-[10px] !font-bold !rounded-md"></p-tag>
+                        <p-tag [value]="act.valorHoras + ' h'" severity="success"
+                            styleClass="!text-[10px] !font-bold !rounded-md"></p-tag>
+                    </div>
+                    <p class="text-xs text-slate-600 leading-relaxed">{{ act.descripcion }}</p>
+                    <div class="flex items-center gap-4 text-xs text-slate-500 mt-1 flex-wrap">
+                        <span class="inline-flex items-center gap-1.5">
+                            <i class="pi pi-calendar-plus text-emerald-600"></i>
+                            Inicio: <strong class="text-slate-700">{{ act.horaInicio | date:'dd/MM/yyyy hh:mm a'
+                                }}</strong>
+                        </span>
+                        <span class="inline-flex items-center gap-1.5">
+                            <i class="pi pi-calendar-times text-rose-600"></i>
+                            Fin: <strong class="text-slate-700">{{ act.horaFin | date:'dd/MM/yyyy hh:mm a' }}</strong>
+                        </span>
+                    </div>
                 </div>
-                <p class="text-xs text-slate-600 leading-relaxed">{{ act.descripcion }}</p>
-                <div class="flex items-center gap-4 text-xs text-slate-500 mt-1 flex-wrap">
-                    <span class="inline-flex items-center gap-1.5">
-                        <i class="pi pi-calendar-plus text-emerald-600"></i>
-                        Inicio: <strong class="text-slate-700">{{ act.horaInicio | date:'dd/MM/yyyy hh:mm a'
-                            }}</strong>
-                    </span>
-                    <span class="inline-flex items-center gap-1.5">
-                        <i class="pi pi-calendar-times text-rose-600"></i>
-                        Fin: <strong class="text-slate-700">{{ act.horaFin | date:'dd/MM/yyyy hh:mm a' }}</strong>
-                    </span>
+                <div class="flex items-center gap-2 shrink-0 self-end md:self-center">
+                    <p-button icon="pi pi-pencil" label="Editar" [outlined]="true" severity="secondary" size="small"
+                        (onClick)="abrirEditarActividad(act)"
+                        styleClass="!text-xs !font-bold !rounded-lg hover:!bg-slate-100"></p-button>
+                    <p-button icon="pi pi-trash" label="Eliminar" [outlined]="true" severity="danger" size="small"
+                        (onClick)="confirmarEliminarActividad(act)"
+                        styleClass="!text-xs !font-bold !rounded-lg hover:!bg-red-50"></p-button>
                 </div>
             </div>
-            <div class="flex items-center gap-2 shrink-0 self-end md:self-center">
-                <p-button icon="pi pi-pencil" label="Editar" [outlined]="true" severity="secondary" size="small"
-                    (onClick)="abrirEditarActividad(act)"
-                    styleClass="!text-xs !font-bold !rounded-lg hover:!bg-slate-100"></p-button>
-                <p-button icon="pi pi-trash" label="Eliminar" [outlined]="true" severity="danger" size="small"
-                    (onClick)="confirmarEliminarActividad(act)"
-                    styleClass="!text-xs !font-bold !rounded-lg hover:!bg-red-50"></p-button>
-            </div>
-        </div>
+        }
     </div>
 
 
     <!-- VISTA: TABS (Asistencia + Calificaciones) cuando hay actividad seleccionada -->
-    <ng-container *ngIf="actividadSeleccionada(); else vistaPostulaciones">
+    @if (actividadSeleccionada()) {
         <p-tabs [(value)]="vistaActivaValue">
             <p-tablist>
                 <p-tab value="asistencia">
@@ -171,15 +172,15 @@
                                             styleClass="!text-[10px] !font-bold"></p-tag>
                                     </td>
                                     <td class="text-center !px-5 !py-3.5">
-                                        <button *ngIf="registro.archivoEvidencia; else sinEvidencia"
-                                            (click)="abrirEvidencia(registro.archivoEvidencia)"
-                                            class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-blue-50 border border-blue-100 text-blue-600 hover:bg-blue-100 text-xs font-semibold transition-all">
-                                            <i class="pi pi-eye"></i>
-                                            Ver archivo
-                                        </button>
-                                        <ng-template #sinEvidencia>
+                                        @if (registro.archivoEvidencia) {
+                                            <button (click)="abrirEvidencia(registro.archivoEvidencia)"
+                                                class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-blue-50 border border-blue-100 text-blue-600 hover:bg-blue-100 text-xs font-semibold transition-all">
+                                                <i class="pi pi-eye"></i>
+                                                Ver archivo
+                                            </button>
+                                        } @else {
                                             <span class="text-xs text-slate-300">—</span>
-                                        </ng-template>
+                                        }
                                     </td>
                                     <td class="text-center !px-5 !py-3.5">
                                         <p-button icon="pi pi-star" [rounded]="true" [text]="true"
@@ -208,10 +209,8 @@
                 </p-tabpanel>
             </p-tabpanels>
         </p-tabs>
-    </ng-container>
-
-    <!-- VISTA: TABLA DE POSTULACIONES (cuando no hay actividad seleccionada) -->
-    <ng-template #vistaPostulaciones>
+    } @else {
+        <!-- VISTA: TABLA DE POSTULACIONES (cuando no hay actividad seleccionada) -->
         <div class="bg-white rounded-2xl border border-slate-200/60 shadow-sm overflow-hidden">
             <div class="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
                 <div class="w-8 h-8 rounded-lg bg-[var(--p-primary-entidad-50)] flex items-center justify-center">
@@ -275,39 +274,36 @@
                                 styleClass="!text-[10px] !font-bold"></p-tag>
                         </td>
                         <td class="text-center !px-5 !py-3.5">
-                            <ng-container
-                                *ngIf="getEstadoLabel(postulacion) === 'Finalizado' || (postulacion.horasCompletadas ?? 0) >= horasRequeridas">
-                                <p-button *ngIf="!evaluacionesEnviadas().has(postulacion.id); else yaEvaluado"
-                                    icon="pi pi-star" label="Evaluar" [rounded]="true" size="small"
-                                    (onClick)="abrirEvaluacionEstudiante(postulacion)"
-                                    styleClass="!py-1 !px-3 !text-[10px]">
-                                </p-button>
-                                <ng-template #yaEvaluado>
+                            @if (getEstadoLabel(postulacion) === 'Finalizado' || (postulacion.horasCompletadas ?? 0) >= horasRequeridas) {
+                                @if (!evaluacionesEnviadas().has(postulacion.id)) {
+                                    <p-button icon="pi pi-star" label="Evaluar" [rounded]="true" size="small"
+                                        (onClick)="abrirEvaluacionEstudiante(postulacion)"
+                                        styleClass="!py-1 !px-3 !text-[10px]">
+                                    </p-button>
+                                } @else {
                                     <span
                                         class="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-2 py-1 rounded-md border border-emerald-100">
                                         <i class="pi pi-check mr-1"></i>Evaluado
                                     </span>
-                                </ng-template>
-                            </ng-container>
-                            <span
-                                *ngIf="getEstadoLabel(postulacion) !== 'Finalizado' && (postulacion.horasCompletadas ?? 0) < horasRequeridas"
-                                class="text-xs text-slate-300">—</span>
+                                }
+                            } @else {
+                                <span class="text-xs text-slate-300">—</span>
+                            }
                         </td>
                         <td class="text-center !px-5 !py-3.5">
 
-                            <div class="flex items-center justify-center gap-1"
-                                *ngIf="getEstadoLabel(postulacion) === 'Pendiente'; else sinAcciones">
-                                <p-button icon="pi pi-check" [rounded]="true" [text]="true"
-                                    pTooltip="Aceptar postulación" tooltipPosition="top" severity="success" size="small"
-                                    (onClick)="confirmarAceptar(postulacion)"></p-button>
-                                <p-button icon="pi pi-times" [rounded]="true" [text]="true"
-                                    pTooltip="Rechazar postulación" tooltipPosition="top" severity="danger" size="small"
-                                    (onClick)="confirmarRechazar(postulacion)"></p-button>
-                            </div>
-
-                            <ng-template #sinAcciones>
+                            @if (getEstadoLabel(postulacion) === 'Pendiente') {
+                                <div class="flex items-center justify-center gap-1">
+                                    <p-button icon="pi pi-check" [rounded]="true" [text]="true"
+                                        pTooltip="Aceptar postulación" tooltipPosition="top" severity="success" size="small"
+                                        (onClick)="confirmarAceptar(postulacion)"></p-button>
+                                    <p-button icon="pi pi-times" [rounded]="true" [text]="true"
+                                        pTooltip="Rechazar postulación" tooltipPosition="top" severity="danger" size="small"
+                                        (onClick)="confirmarRechazar(postulacion)"></p-button>
+                                </div>
+                            } @else {
                                 <span class="text-xs text-slate-300">—</span>
-                            </ng-template>
+                            }
                         </td>
                     </tr>
                 </ng-template>
@@ -324,6 +320,6 @@
                 </ng-template>
             </p-table>
         </div>
-    </ng-template>
+    }
 
 </div>
