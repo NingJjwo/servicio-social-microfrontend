@@ -91,7 +91,7 @@
 
     <!-- VISTA: TABS (Asistencia + Calificaciones) cuando hay actividad seleccionada -->
     @if (actividadSeleccionada()) {
-        <p-tabs [(value)]="vistaActivaValue">
+        <p-tabs [value]="vistaActiva()" (valueChange)="onVistaChange($event)">
             <p-tablist>
                 <p-tab value="asistencia">
                     <i class="pi pi-calendar-clock mr-2"></i>Asistencia Diaria

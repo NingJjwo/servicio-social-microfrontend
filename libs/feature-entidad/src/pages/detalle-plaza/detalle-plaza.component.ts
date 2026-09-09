@@ -15,7 +15,7 @@ import { DialogService, DynamicDialogModule } from 'primeng/dynamicdialog';
 import { MessageService, ConfirmationService } from 'primeng/api';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { TabsModule } from 'primeng/tabs';
-import { forkJoin, map, of, switchMap } from 'rxjs';
+import { forkJoin, map, Observable, of, switchMap } from 'rxjs';
 
 import { AsistenciaDiariaComponent } from '../../components/asistencia-diaria/asistencia-diaria.component';
 
@@ -95,7 +95,7 @@ export class DetallePlazaComponent implements OnInit {
   readonly oferta = signal<OfertaEntidad | null>(null);
   readonly actividades = signal<Actividad[]>([]);
   readonly actividadSeleccionada = signal<Actividad | null>(null);
-  vistaActivaValue: 'asistencia' | 'calificaciones' = 'asistencia';
+  readonly vistaActiva = signal<'asistencia' | 'calificaciones'>('asistencia');
 
   readonly registros = signal<RegistroConEstudiante[]>([]);
   readonly postulaciones = signal<PostulacionConEstudiante[]>([]);
@@ -146,42 +146,52 @@ export class DetallePlazaComponent implements OnInit {
     });
   }
 
-  cargarPostulaciones() {
+  cargarPostulaciones(): void {
     this.cargandoPostulaciones.set(true);
     this.postulacionService.getByOfertaId(this.ofertaId).pipe(
       switchMap((postulaciones: Postulacion[]) => {
         if (!postulaciones.length) return of([]);
-        const requests = postulaciones.map(p =>
-          p.idEstudiante
-            ? forkJoin({
-                usuario: this.usuarioService.getUsuario(p.idEstudiante),
-                actividades: this.actividadEstudianteService.getByIdEstudiante(p.idEstudiante)
-              }).pipe(
-                map(({ usuario, actividades }) => {
-                  const horas = actividades
-                    .filter(a => a.asistencia)
-                    .reduce((acc, a) => acc + (a.valorHoras ?? 0), 0);
-                  const estado = this.estadoPostulacion(p);
-                  return { ...p, usuario, horasCompletadas: horas, ...estado } as PostulacionConEstudiante;
-                })
-              )
-            : of({ ...p, ...this.estadoPostulacion(p) } as PostulacionConEstudiante)
-        );
-        return forkJoin(requests);
+        return forkJoin(postulaciones.map(p => this.mapearPostulacionConEstudiante(p)));
       }),
       takeUntilDestroyed(this.destroyRef)
     ).subscribe({
-      next: (data: PostulacionConEstudiante[]) => { 
-        this.postulaciones.set(data); 
-        this.cargandoPostulaciones.set(false);
-        this.verificarEvaluaciones(data);
-      },
+      next: (data) => this.onPostulacionesCargadas(data),
       error: () => this.cargandoPostulaciones.set(false)
     });
   }
 
+  private mapearPostulacionConEstudiante(p: Postulacion): Observable<PostulacionConEstudiante> {
+    if (!p.idEstudiante) {
+      return of({ ...p, ...this.estadoPostulacion(p) } as PostulacionConEstudiante);
+    }
+    
+    return forkJoin({
+      usuario: this.usuarioService.getUsuario(p.idEstudiante),
+      actividades: this.actividadEstudianteService.getByIdEstudiante(p.idEstudiante)
+    }).pipe(
+      map(({ usuario, actividades }) => ({
+        ...p,
+        usuario,
+        horasCompletadas: this.calcularHorasCompletadas(actividades),
+        ...this.estadoPostulacion(p)
+      } as PostulacionConEstudiante))
+    );
+  }
+
+  private calcularHorasCompletadas(actividades: ActividadEstudiante[]): number {
+    return actividades
+      .filter(a => a.asistencia)
+      .reduce((acc, a) => acc + (a.valorHoras ?? 0), 0);
+  }
+
+  private onPostulacionesCargadas(data: PostulacionConEstudiante[]): void {
+    this.postulaciones.set(data);
+    this.cargandoPostulaciones.set(false);
+    this.verificarEvaluaciones(data);
+  }
+
   private verificarEvaluaciones(data: PostulacionConEstudiante[]) {
-    const evaluables = data.filter(p => ((p.estado === false || String(p.estado) === 'false') && !p.rechazado && p.fechaAceptado) || (p.horasCompletadas ?? 0) >= HORAS_REQUERIDAS);
+    const evaluables = data.filter(p => this.esElegibleParaEvaluacion(p));
     evaluables.forEach(p => {
       this.evaluacionService.getEvaluaciones(p.id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
         next: (resp) => {
@@ -197,9 +207,16 @@ export class DetallePlazaComponent implements OnInit {
     });
   }
 
+  private esElegibleParaEvaluacion(p: PostulacionConEstudiante): boolean {
+    const estadoInactivo = p.estado === false || String(p.estado) === 'false';
+    const aceptadoConFecha = estadoInactivo && !p.rechazado && !!p.fechaAceptado;
+    const horasCompletadas = (p.horasCompletadas ?? 0) >= HORAS_REQUERIDAS;
+    return aceptadoConFecha || horasCompletadas;
+  }
+
   onActividadChange(actividad: Actividad | null) {
     this.actividadSeleccionada.set(actividad);
-    this.vistaActivaValue = 'asistencia';
+    this.vistaActiva.set('asistencia');
     if (!actividad) { this.registros.set([]); return; }
     this.cargandoRegistros.set(true);
     this.actividadEstudianteService.getByIdActividad(actividad.id).pipe(
@@ -219,21 +236,23 @@ export class DetallePlazaComponent implements OnInit {
     });
   }
 
+  onVistaChange(value: string | number | undefined) {
+    if (value === 'asistencia' || value === 'calificaciones') {
+      this.vistaActiva.set(value);
+    }
+  }
+
   abrirCalificacion(registro: RegistroConEstudiante) {
-    const ref = this.dialogService.open(ModalCalificacionComponent, {
-      header: registro.asistencia ? 'Editar Calificación' : 'Calificar Actividad',
-      width: '560px',
-      contentStyle: { overflow: 'auto', padding: '1.5rem' },
-      baseZIndex: 10000,
-      data: {
+    this.abrirDialog(
+      ModalCalificacionComponent,
+      registro.asistencia ? 'Editar Calificación' : 'Calificar Actividad',
+      {
         registro,
         actividad: this.actividadSeleccionada(),
         usuario: registro.usuario
-      }
-    });
-    ref?.onClose.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((refresh: boolean) => {
-      if (refresh) this.onActividadChange(this.actividadSeleccionada());
-    });
+      },
+      (refresh: boolean) => refresh && this.onActividadChange(this.actividadSeleccionada())
+    );
   }
 
   confirmarAceptar(postulacion: PostulacionConEstudiante) {
@@ -276,23 +295,22 @@ export class DetallePlazaComponent implements OnInit {
   }
 
   abrirEvaluacionEstudiante(postulacion: PostulacionConEstudiante) {
-    const ref = this.dialogService.open(ModalEvaluacionComponent, {
-      header: `Evaluar a ${postulacion.usuario?.nombres}`,
-      width: '500px',
-      data: {
+    this.abrirDialog(
+      ModalEvaluacionComponent,
+      `Evaluar a ${postulacion.usuario?.nombres}`,
+      {
         tipo: 'entidad',
         postulacionId: postulacion.id
+      },
+      (enviado: boolean) => {
+        if (enviado) {
+          this.evaluacionesEnviadas.update(set => {
+            set.add(postulacion.id);
+            return new Set(set);
+          });
+        }
       }
-    });
-
-    ref?.onClose.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((enviado: boolean) => {
-      if (enviado) {
-        this.evaluacionesEnviadas.update(set => {
-          set.add(postulacion.id);
-          return new Set(set);
-        });
-      }
-    });
+    );
   }
 
   private estadoPostulacion(p: Postulacion): { estadoLabel: string; estadoSeverity: 'success' | 'danger' | 'warn' | 'info' } {
@@ -318,43 +336,43 @@ export class DetallePlazaComponent implements OnInit {
   }
 
   abrirCrearActividad() {
-    const ref = this.dialogService.open(ModalActividadComponent, {
-      header: 'Nueva Actividad',
-      width: '620px',
-      contentStyle: { overflow: 'auto', padding: '1.5rem' },
-      baseZIndex: 10000,
-      data: {
-        ofertaId: this.ofertaId
-      }
-    });
-
-    ref?.onClose.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((result: Actividad | false) => {
-      if (result) {
-        this.cargarActividades(result.id);
-      }
-    });
+    this.abrirDialog(
+      ModalActividadComponent,
+      'Nueva Actividad',
+      { ofertaId: this.ofertaId },
+      (result: Actividad | false) => result && this.cargarActividades(result.id)
+    );
   }
 
   abrirEditarActividad(actividad: Actividad) {
-    const ref = this.dialogService.open(ModalActividadComponent, {
-      header: 'Editar Actividad',
-      width: '620px',
+    this.abrirDialog(
+      ModalActividadComponent,
+      'Editar Actividad',
+      { ofertaId: this.ofertaId, actividad },
+      (result: Actividad | false) => result && this.cargarActividades(actividad.id)
+    );
+  }
+
+  private abrirDialog<T>(
+    component: any,
+    header: string,
+    data: any,
+    onCloseCallback?: (result: any) => void
+  ): void {
+    const ref = this.dialogService.open(component, {
+      header,
+      width: component === ModalCalificacionComponent ? '560px' : '620px',
       contentStyle: { overflow: 'auto', padding: '1.5rem' },
       baseZIndex: 10000,
-      data: {
-        ofertaId: this.ofertaId,
-        actividad
-      }
+      data
     });
 
-    ref?.onClose.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((result: Actividad | false) => {
-      if (result) {
-        this.cargarActividades(actividad.id);
-      }
+    ref?.onClose.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(result => {
+      if (onCloseCallback) onCloseCallback(result);
     });
   }
 
-  confirmarEliminarActividad(actividad: Actividad) {
+  confirmarEliminarActividad(actividad: Actividad): void {
     this.confirmationService.confirm({
       message: `¿Estás seguro de que deseas eliminar la actividad <strong>${actividad.titulo}</strong>? Esta acción no se puede deshacer.`,
       header: 'Eliminar Actividad',
@@ -362,30 +380,38 @@ export class DetallePlazaComponent implements OnInit {
       acceptLabel: 'Sí, eliminar',
       rejectLabel: 'Cancelar',
       acceptButtonStyleClass: 'p-button-danger',
-      accept: () => {
-        this.actividadService.delete(actividad.id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-          next: () => {
-            this.messageService.add({
-              severity: 'success',
-              summary: 'Eliminada',
-              detail: 'Actividad eliminada correctamente.'
-            });
-            if (this.actividadSeleccionada()?.id === actividad.id) {
-              this.actividadSeleccionada.set(null);
-              this.registros.set([]);
-            }
-            this.cargarActividades();
-          },
-          error: (err) => {
-            console.error('Error al eliminar actividad:', err);
-            this.messageService.add({
-              severity: 'error',
-              summary: 'Error',
-              detail: 'No se pudo eliminar la actividad.'
-            });
-          }
-        });
-      }
+      accept: () => this.ejecutarEliminacion(actividad)
+    });
+  }
+
+  private ejecutarEliminacion(actividad: Actividad): void {
+    this.actividadService.delete(actividad.id)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => this.onEliminarExitoso(actividad),
+        error: (err) => this.onEliminarError(err)
+      });
+  }
+
+  private onEliminarExitoso(actividad: Actividad): void {
+    this.messageService.add({
+      severity: 'success',
+      summary: 'Eliminada',
+      detail: 'Actividad eliminada correctamente.'
+    });
+    if (this.actividadSeleccionada()?.id === actividad.id) {
+      this.actividadSeleccionada.set(null);
+      this.registros.set([]);
+    }
+    this.cargarActividades();
+  }
+
+  private onEliminarError(err: any): void {
+    console.error('Error al eliminar actividad:', err);
+    this.messageService.add({
+      severity: 'error',
+      summary: 'Error',
+      detail: 'No se pudo eliminar la actividad.'
     });
   }
 
