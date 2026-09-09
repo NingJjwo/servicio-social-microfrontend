@@ -1,4 +1,4 @@
-import { Component, DestroyRef, OnInit, Type, computed, inject, signal, viewChild } from '@angular/core';
+import { Component, DestroyRef, OnInit, Type, computed, inject, resource, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -12,7 +12,7 @@ import { DialogService } from 'primeng/dynamicdialog';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ToastModule } from 'primeng/toast';
 import { MessageService, ConfirmationService } from 'primeng/api';
-import { catchError, of } from 'rxjs';
+import { catchError, lastValueFrom, of } from 'rxjs';
 import { downloadCsv } from '@shared';
 
 import { ModalRegistroEstudianteComponent } from '../modal-registro-estudiante/modal-registro-estudiante.component';
@@ -75,7 +75,12 @@ export class GestionEstudiantesComponent implements OnInit {
 
   readonly gradoSeleccionado = signal<string | null>(null);
   readonly busqueda = signal<string>('');
-  readonly gradosRaw = signal<{ label: string; value: string | null }[]>([]);
+  readonly gradosResource = resource({
+    loader: () => lastValueFrom(this.gradoService.getGrados())
+  });
+  readonly gradosRaw = computed(() =>
+    this.gradosResource.value()?.map(g => ({ label: g.nombre, value: g.nombre })) ?? []
+  );
   readonly statusOptions = TRACKING_STATUS_OPTIONS;
   readonly barSeverity = barSeverity;
   readonly trackingBadgeClass = trackingBadgeClass;
@@ -103,18 +108,7 @@ export class GestionEstudiantesComponent implements OnInit {
   });
 
   ngOnInit() {
-    this.loadGrados();
     this.loadEstudiantes();
-  }
-
-  loadGrados() {
-    this.gradoService.getGrados().pipe(
-      takeUntilDestroyed(this.destroyRef)
-    ).subscribe({
-      next: (data) => {
-        this.gradosRaw.set(data.map(g => ({ label: g.nombre, value: g.nombre })));
-      }
-    });
   }
 
   loadEstudiantes() {
