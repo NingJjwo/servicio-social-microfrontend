@@ -1,4 +1,5 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, DestroyRef, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
@@ -33,6 +34,7 @@ export class ModalActividadComponent implements OnInit {
   private readonly config = inject(DynamicDialogConfig);
   private readonly actividadService = inject(ActividadService);
   private readonly messageService = inject(MessageService);
+  private readonly destroyRef = inject(DestroyRef);
 
   form!: FormGroup;
   isEdit = false;
@@ -117,7 +119,7 @@ export class ModalActividadComponent implements OnInit {
 
 
     if (this.isEdit && this.actividadId) {
-      this.actividadService.update(this.actividadId, payload).subscribe({
+      this.actividadService.update(this.actividadId, payload).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
         next: (actividadActualizada) => {
           this.messageService.add({
             severity: 'success',
@@ -138,7 +140,7 @@ export class ModalActividadComponent implements OnInit {
         }
       });
     } else {
-      this.actividadService.create(payload).subscribe({
+      this.actividadService.create(payload).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
         next: (actividadCreada) => {
           this.messageService.add({
             severity: 'success',
