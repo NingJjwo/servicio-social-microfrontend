@@ -10,6 +10,8 @@ import { DatePickerModule } from 'primeng/datepicker';
 import { DynamicDialogConfig, DynamicDialogRef } from 'primeng/dynamicdialog';
 import { OfertaEntidadService } from '@services/ofertas/oferta-entidad.service';
 import { MessageModule } from 'primeng/message';
+import { FieldInvalidPipe } from '@shared/pipes/field-invalid.pipe';
+import { OfertaEntidad, OfertaEntidadRequest } from '@models/ofertas/oferta-entidad.model';
 
 @Component({
   selector: 'app-modal-plaza',
@@ -22,7 +24,8 @@ import { MessageModule } from 'primeng/message';
     TextareaModule,
     InputNumberModule,
     DatePickerModule,
-    MessageModule
+    MessageModule,
+    FieldInvalidPipe
   ],
   templateUrl: './modal-plaza.component.html'
 })
@@ -40,24 +43,38 @@ export class ModalPlazaComponent implements OnInit {
   loading = false;
   submitAttempted = false;
 
-  ngOnInit() {
+  ngOnInit(): void {
     this.entidadId = this.config.data?.entidadId;
     const oferta = this.config.data?.oferta;
     this.isEdit = !!oferta;
+    this.ofertaId = oferta?.id;
+    this.form = this.buildForm(oferta);
+  }
 
-    this.form = this.fb.group({
+  guardar(): void {
+    this.submitAttempted = true;
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      return;
+    }
+
+    this.loading = true;
+    this.savePlaza(this.buildPayload());
+  }
+
+  private buildForm(oferta?: OfertaEntidad): FormGroup {
+    const form = this.fb.group({
       nombre: ['', Validators.required],
       descripcion: ['', Validators.required],
       cupos: [0, [Validators.required, Validators.min(1)]],
       horario: ['', Validators.required],
       requisitos: ['', Validators.required],
-      fechaInicio: [null, Validators.required],
-      fechaFin: [null, Validators.required]
+      fechaInicio: [null as Date | null, Validators.required],
+      fechaFin: [null as Date | null, Validators.required]
     });
 
-    if (this.isEdit) {
-      this.ofertaId = oferta.id;
-      this.form.patchValue({
+    if (oferta) {
+      form.patchValue({
         nombre: oferta.nombre,
         descripcion: oferta.descripcion,
         cupos: oferta.cupos,
@@ -67,38 +84,27 @@ export class ModalPlazaComponent implements OnInit {
         fechaFin: oferta.fechaFin ? new Date(oferta.fechaFin) : null
       });
     }
+
+    return form;
   }
 
-  isFieldInvalid(field: string): boolean {
-    const control = this.form.get(field);
-    return !!(control && control.invalid && (control.dirty || control.touched || this.submitAttempted));
-  }
-
-  guardar() {
-    this.submitAttempted = true;
-    if (this.form.invalid) {
-      this.form.markAllAsTouched();
-      return;
-    }
-
-    this.loading = true;
-    const payload = {
+  private buildPayload(): OfertaEntidadRequest {
+    return {
       ...this.form.value,
       idEntidadSs: this.entidadId,
       estado: 'ACTIVO'
     };
+  }
 
-    if (this.isEdit) {
-      this.ofertaService.update(this.ofertaId!, payload).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-        next: () => this.ref.close(true),
-        error: () => { this.loading = false; }
-      });
-    } else {
-      this.ofertaService.create(payload).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-        next: () => this.ref.close(true),
-        error: () => { this.loading = false; }
-      });
-    }
+  private savePlaza(payload: OfertaEntidadRequest): void {
+    const request$ = this.isEdit && this.ofertaId
+      ? this.ofertaService.update(this.ofertaId, payload)
+      : this.ofertaService.create(payload);
+
+    request$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: () => this.ref.close(true),
+      error: () => { this.loading = false; }
+    });
   }
 
   cancelar() {
