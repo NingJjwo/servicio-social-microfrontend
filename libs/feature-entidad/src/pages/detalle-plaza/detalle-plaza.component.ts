@@ -48,6 +48,8 @@ export interface RegistroConEstudiante extends ActividadEstudiante {
 export interface PostulacionConEstudiante extends Postulacion {
   usuario?: Usuario;
   horasCompletadas?: number;
+  estadoLabel: string;
+  estadoSeverity: 'success' | 'danger' | 'warn' | 'info';
 }
 
 @Component({
@@ -159,10 +161,11 @@ export class DetallePlazaComponent implements OnInit {
                   const horas = actividades
                     .filter(a => a.asistencia)
                     .reduce((acc, a) => acc + (a.valorHoras ?? 0), 0);
-                  return { ...p, usuario, horasCompletadas: horas } as PostulacionConEstudiante;
+                  const estado = this.estadoPostulacion(p);
+                  return { ...p, usuario, horasCompletadas: horas, ...estado } as PostulacionConEstudiante;
                 })
               )
-            : of({ ...p } as PostulacionConEstudiante)
+            : of({ ...p, ...this.estadoPostulacion(p) } as PostulacionConEstudiante)
         );
         return forkJoin(requests);
       }),
@@ -292,18 +295,11 @@ export class DetallePlazaComponent implements OnInit {
     });
   }
 
-  getEstadoLabel(p: PostulacionConEstudiante): string {
-    if (p.rechazado) return 'Rechazado';
-    if (p.estado) return 'En curso';
-    if (p.fechaAceptado) return 'Finalizado';
-    return 'Pendiente';
-  }
-
-  getEstadoSeverity(p: PostulacionConEstudiante): 'success' | 'danger' | 'warn' | 'info' {
-    if (p.rechazado) return 'danger';
-    if (p.estado) return 'info';
-    if (p.fechaAceptado) return 'success';
-    return 'warn';
+  private estadoPostulacion(p: Postulacion): { estadoLabel: string; estadoSeverity: 'success' | 'danger' | 'warn' | 'info' } {
+    if (p.rechazado) return { estadoLabel: 'Rechazado', estadoSeverity: 'danger' };
+    if (p.estado) return { estadoLabel: 'En curso', estadoSeverity: 'info' };
+    if (p.fechaAceptado) return { estadoLabel: 'Finalizado', estadoSeverity: 'success' };
+    return { estadoLabel: 'Pendiente', estadoSeverity: 'warn' };
   }
 
   abrirEvidencia(fileName: string): void {

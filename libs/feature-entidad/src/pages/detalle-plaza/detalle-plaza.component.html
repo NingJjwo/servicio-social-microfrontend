@@ -270,11 +270,11 @@
                                 postulacion.usuario?.entidadEducativa ?? '—' }}</span>
                         </td>
                         <td class="text-center !px-5 !py-3.5">
-                            <p-tag [value]="getEstadoLabel(postulacion)" [severity]="getEstadoSeverity(postulacion)"
+                            <p-tag [value]="postulacion.estadoLabel" [severity]="postulacion.estadoSeverity"
                                 styleClass="!text-[10px] !font-bold"></p-tag>
                         </td>
                         <td class="text-center !px-5 !py-3.5">
-                            @if (getEstadoLabel(postulacion) === 'Finalizado' || (postulacion.horasCompletadas ?? 0) >= horasRequeridas) {
+                            @if (postulacion.estadoLabel === 'Finalizado' || (postulacion.horasCompletadas ?? 0) >= horasRequeridas) {
                                 @if (!evaluacionesEnviadas().has(postulacion.id)) {
                                     <p-button icon="pi pi-star" label="Evaluar" [rounded]="true" size="small"
                                         (onClick)="abrirEvaluacionEstudiante(postulacion)"
@@ -292,7 +292,7 @@
                         </td>
                         <td class="text-center !px-5 !py-3.5">
 
-                            @if (getEstadoLabel(postulacion) === 'Pendiente') {
+                            @if (postulacion.estadoLabel === 'Pendiente') {
                                 <div class="flex items-center justify-center gap-1">
                                     <p-button icon="pi pi-check" [rounded]="true" [text]="true"
                                         pTooltip="Aceptar postulación" tooltipPosition="top" severity="success" size="small"
