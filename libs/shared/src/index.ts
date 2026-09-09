@@ -41,6 +41,8 @@ export * from './services/file-download/file-download.service';
 export * from './services/postulaciones/postulacion.service';
 export * from './services/certificados/certificado.service';
 
+export * from './pipes/field-invalid.pipe';
+
 export * from './utils/date-formatter.util';
 export * from './utils/file.util';
 export * from './utils/csv.util';
