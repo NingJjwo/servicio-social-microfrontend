@@ -9,6 +9,11 @@ export function downloadBlob(blob: Blob, filename: string): void {
   URL.revokeObjectURL(url);
 }
 
+export function openBlob(blob: Blob): void {
+  const url = URL.createObjectURL(blob);
+  window.open(url);
+}
+
 export function stampedFilename(base: string, ext: string): string {
   const date = new Date().toISOString().slice(0, 10);
   return `${base}-${date}.${ext}`;
