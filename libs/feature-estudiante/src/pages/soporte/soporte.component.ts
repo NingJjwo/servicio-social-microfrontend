@@ -1,4 +1,5 @@
-import { Component, OnInit, inject, signal, computed } from '@angular/core';
+import { Component, OnInit, inject, signal, computed, DestroyRef } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule, Location } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -41,6 +42,7 @@ export class SoporteComponent implements OnInit {
   private readonly messageService = inject(MessageService);
   private readonly authService = inject(AuthService);
   private readonly location = inject(Location);
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly myTickets = signal<Ticket[]>([]);
   readonly loading = signal(false);
@@ -105,7 +107,7 @@ export class SoporteComponent implements OnInit {
 
   loadMyTickets() {
     this.loading.set(true);
-    this.ticketService.getMyTickets().subscribe({
+    this.ticketService.getMyTickets().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (tickets) => {
         this.myTickets.set(tickets);
         this.loading.set(false);
@@ -128,7 +130,7 @@ export class SoporteComponent implements OnInit {
     }
 
     this.submitting.set(true);
-    this.ticketService.createTicket(this.reportForm.value).subscribe({
+    this.ticketService.createTicket(this.reportForm.value).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (ticket) => {
         this.submitting.set(false);
         this.reportForm.reset({ priority: 'MEDIA' });
