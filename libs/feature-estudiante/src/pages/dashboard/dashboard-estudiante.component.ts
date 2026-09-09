@@ -659,7 +659,7 @@ export class DashboardEstudianteComponent implements OnInit {
         texto: a.titulo,
         detalle: a.contenido,
         activa: !a.leido,
-        raw: a // Guardamos la referencia para el click
+        raw: a
       }));
   });
 
@@ -668,7 +668,6 @@ export class DashboardEstudianteComponent implements OnInit {
     return this.anuncios()
       .filter(a => {
         const d = new Date(a.fechaPublicacion);
-        // Simplificado: si no es hoy, va a ayer/anteriores
         return !(d.getDate() === hoy.getDate() && d.getMonth() === hoy.getMonth() && d.getFullYear() === hoy.getFullYear());
       })
       .map(a => ({
@@ -680,21 +679,15 @@ export class DashboardEstudianteComponent implements OnInit {
       }));
   });
 
-  getEstadoSeverity(estado: string): 'success' | 'warn' | 'danger' | 'info' | 'secondary' | 'contrast' {
-    switch (estado) {
-      case 'Aprobado': return 'success';
-      case 'Pendiente': return 'warn';
-      case 'Rechazado': return 'danger';
-      case 'Sin enviar': return 'secondary';
-      default: return 'info';
-    }
-  }
+  readonly estadoSeverityMap: Record<string, 'success' | 'warn' | 'danger' | 'info' | 'secondary' | 'contrast'> = {
+    'Aprobado': 'success',
+    'Pendiente': 'warn',
+    'Rechazado': 'danger',
+    'Sin enviar': 'secondary'
+  };
 
-  getEtapaIconClass(estado: string): string {
-    switch (estado) {
-      case 'completada': return 'pi pi-check';
-      case 'activa': return 'pi pi-spin pi-spinner';
-      default: return '';
-    }
-  }
+  readonly etapaIconMap: Record<string, string> = {
+    'completada': 'pi pi-check',
+    'activa': 'pi pi-spin pi-spinner'
+  };
 }
