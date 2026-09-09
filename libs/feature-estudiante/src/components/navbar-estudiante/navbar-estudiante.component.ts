@@ -1,4 +1,5 @@
-import { Component, OnInit, inject, signal, computed } from '@angular/core';
+import { Component, OnInit, inject, signal, computed, DestroyRef } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { RippleModule } from 'primeng/ripple';
@@ -31,6 +32,7 @@ export class NavbarEstudianteComponent implements OnInit {
   readonly authService = inject(AuthService);
   private readonly usuarioService = inject(UsuarioService);
   private readonly router = inject(Router);
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly primaryRole = 'Estudiante';
 
@@ -52,7 +54,7 @@ export class NavbarEstudianteComponent implements OnInit {
     const ssId = (tokenPayload as any)?.['ss-id'];
 
     if (ssId) {
-      this.usuarioService.getUsuario(ssId).subscribe({
+      this.usuarioService.getUsuario(ssId).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
         next: (usr: Usuario) => this.usuario.set(usr),
         error: (err: any) => console.error('Error fetching usuario in Navbar:', err)
       });
