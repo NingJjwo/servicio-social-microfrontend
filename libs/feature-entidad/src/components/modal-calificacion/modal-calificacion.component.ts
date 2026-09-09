@@ -8,7 +8,6 @@ import { TextareaModule } from 'primeng/textarea';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { DividerModule } from 'primeng/divider';
 import { TagModule } from 'primeng/tag';
-import { TooltipModule } from 'primeng/tooltip';
 import { MessageService } from 'primeng/api';
 
 import { ActividadEstudianteService } from '@services/actividades/actividad-estudiante.service';
@@ -27,8 +26,7 @@ import { Usuario } from '@models/usuarios/usuario.model';
     TextareaModule,
     InputNumberModule,
     DividerModule,
-    TagModule,
-    TooltipModule
+    TagModule
   ],
   templateUrl: './modal-calificacion.component.html'
 })
