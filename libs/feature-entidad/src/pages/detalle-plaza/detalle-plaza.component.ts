@@ -332,10 +332,9 @@ export class DetallePlazaComponent implements OnInit {
       }
     });
 
-    ref?.onClose.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((result: Actividad | boolean) => {
+    ref?.onClose.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((result: Actividad | false) => {
       if (result) {
-        const idToSelect = typeof result === 'object' && result?.id ? result.id : undefined;
-        this.cargarActividades(idToSelect);
+        this.cargarActividades(result.id);
       }
     });
   }
@@ -352,7 +351,7 @@ export class DetallePlazaComponent implements OnInit {
       }
     });
 
-    ref?.onClose.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((result: Actividad | boolean) => {
+    ref?.onClose.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((result: Actividad | false) => {
       if (result) {
         this.cargarActividades(actividad.id);
       }
