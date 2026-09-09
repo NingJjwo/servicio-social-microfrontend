@@ -131,9 +131,6 @@
                             <th
                                 class="text-[10px] font-black uppercase tracking-wider text-slate-400 bg-slate-50/50 rounded-l-2xl py-4 pl-6">
                                 Nombre del Grado</th>
-                            <th
-                                class="text-[10px] font-black uppercase tracking-wider text-slate-400 bg-slate-50/50 py-4 text-center">
-                                Registrado en</th>
                             <th class="bg-slate-50/50 rounded-r-2xl py-4 pr-6 text-right"></th>
                         </tr>
                     </ng-template>
@@ -141,9 +138,6 @@
                         <tr class="group hover:bg-indigo-50/30 transition-colors duration-200">
                             <td class="py-4 pl-6">
                                 <span class="text-sm font-black text-slate-700">{{ grado.nombre }}</span>
-                            </td>
-                            <td class="py-4 text-center">
-                                <span class="text-[10px] font-bold text-slate-400 uppercase">Institucional</span>
                             </td>
                             <td class="py-4 pr-6 text-right space-x-2">
                                 <button pButton icon="pi pi-pencil" [text]="true" severity="secondary"
@@ -157,7 +151,7 @@
                     </ng-template>
                     <ng-template pTemplate="emptymessage">
                         <tr>
-                            <td colspan="3" class="py-12 text-center">
+                            <td colspan="2" class="py-12 text-center">
                                 <div class="flex flex-col items-center gap-3">
                                     <i class="pi pi-id-card text-3xl text-slate-200"></i>
                                     <p class="text-slate-400 font-bold uppercase tracking-widest text-[9px]">No hay
@@ -187,7 +181,7 @@
     </div>
 </div>
 
-<p-dialog [(visible)]="gradoDialog" [header]="selectedGrado ? 'Editar Grado' : 'Añadir Nuevo Grado'" [modal]="true"
+<p-dialog [(visible)]="gradoDialog" [header]="selectedGrado() ? 'Editar Grado' : 'Añadir Nuevo Grado'" [modal]="true"
     [draggable]="false" [resizable]="false" styleClass="w-[90vw] max-w-md rounded-3xl" appendTo="body">
 
     <div [formGroup]="gradoForm" class="flex flex-col gap-6 pt-2">
@@ -203,9 +197,9 @@
     <ng-template pTemplate="footer">
         <div class="flex justify-end gap-3 pt-4 border-t border-slate-50">
             <button pButton label="Cancelar" icon="pi pi-times" [text]="true" severity="secondary"
-                (click)="gradoDialog = false" class="rounded-2xl font-bold px-6"></button>
-            <button pButton [label]="selectedGrado ? 'Actualizar' : 'Crear'"
-                [icon]="selectedGrado ? 'pi pi-check' : 'pi pi-plus'" (click)="saveGrado()"
+                (click)="gradoDialog.set(false)" class="rounded-2xl font-bold px-6"></button>
+            <button pButton [label]="selectedGrado() ? 'Actualizar' : 'Crear'"
+                [icon]="selectedGrado() ? 'pi pi-check' : 'pi pi-plus'" (click)="saveGrado()"
                 [disabled]="gradoForm.invalid"
                 class="rounded-2xl font-bold px-6 bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-lg shadow-purple-200"></button>
         </div>

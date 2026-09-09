@@ -1,4 +1,5 @@
-import { Component, OnInit, inject, signal, computed } from '@angular/core';
+import { Component, DestroyRef, OnInit, inject, signal, computed } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators, FormsModule } from '@angular/forms';
 import { UsuarioService } from '@services/usuarios/usuario.service';
@@ -39,6 +40,7 @@ import { SelectModule } from 'primeng/select';
   styleUrl: './configuracion.component.scss'
 })
 export class ConfiguracionComponent implements OnInit {
+  private readonly destroyRef = inject(DestroyRef);
   private readonly fb = inject(FormBuilder);
   private readonly usuarioService = inject(UsuarioService);
   private readonly gradoService = inject(GradoService);
@@ -53,23 +55,18 @@ export class ConfiguracionComponent implements OnInit {
   readonly loading = signal(false);
   readonly loadingInst = signal(false);
   readonly savingProfile = signal(false);
+  readonly gradoDialog = signal(false);
+  readonly selectedGrado = signal<Grado | null>(null);
 
   readonly nombreInstitucion = computed(() => {
     const usr = this.usuario();
     if (!usr || !usr.entidadEducativa) return null;
-    
-    const instId = typeof usr.entidadEducativa === 'string' 
-      ? usr.entidadEducativa 
-      : (usr.entidadEducativa as any).id;
-      
-    const inst = this.instituciones().find(i => i.id === instId);
-    return inst ? inst.nombre : instId;
+
+    const inst = this.instituciones().find(i => i.id === usr.entidadEducativa);
+    return inst ? inst.nombre : usr.entidadEducativa;
   });
 
-  gradoDialog = false;
   gradoForm!: FormGroup;
-  selectedGrado: Grado | null = null;
-
   profileForm!: FormGroup;
 
   ngOnInit() {
@@ -91,13 +88,18 @@ export class ConfiguracionComponent implements OnInit {
     });
   }
 
+  private getSsId(): string | null {
+    return this.authService.currentUser()?.['ss-id'] ?? null;
+  }
+
   private loadData() {
-    const payload = this.authService.currentUser();
-    const ssId = (payload as any)?.['ss-id'];
+    const ssId = this.getSsId();
 
     if (ssId) {
       this.loading.set(true);
-      this.usuarioService.getUsuario(ssId).subscribe({
+      this.usuarioService.getUsuario(ssId).pipe(
+        takeUntilDestroyed(this.destroyRef)
+      ).subscribe({
         next: (usr) => {
           this.usuario.set(usr);
           this.profileForm.patchValue(usr);
@@ -115,7 +117,9 @@ export class ConfiguracionComponent implements OnInit {
 
   loadInstituciones() {
     this.loadingInst.set(true);
-    this.catalogService.getEntidades().subscribe({
+    this.catalogService.getEntidades().pipe(
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe({
       next: (data) => {
         this.instituciones.set(data.filter(e => e.tipo === 'EDUCATIVA'));
         this.loadingInst.set(false);
@@ -128,14 +132,15 @@ export class ConfiguracionComponent implements OnInit {
     const id = this.selectedInstId();
     if (!id) return;
 
-    const payload = this.authService.currentUser();
-    const ssId = (payload as any)?.['ss-id'];
+    const ssId = this.getSsId();
     if (!ssId) return;
 
     this.loading.set(true);
     this.usuarioService.updateUsuario(ssId, {
       entidadEducativa: { id } as any
-    }).subscribe({
+    }).pipe(
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe({
       next: (usr) => {
         this.usuario.set(usr);
         this.selectedInstId.set(null);
@@ -151,7 +156,9 @@ export class ConfiguracionComponent implements OnInit {
   }
 
   loadGrados() {
-    this.gradoService.getGrados().subscribe({
+    this.gradoService.getGrados().pipe(
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe({
       next: (data) => this.grados.set(data),
       error: (err) => console.error('Error loading grados', err)
     });
@@ -160,12 +167,13 @@ export class ConfiguracionComponent implements OnInit {
   updateProfile() {
     if (this.profileForm.invalid) return;
 
-    const payload = this.authService.currentUser();
-    const ssId = (payload as any)?.['ss-id'];
+    const ssId = this.getSsId();
 
     if (ssId) {
       this.savingProfile.set(true);
-      this.usuarioService.updateUsuario(ssId, this.profileForm.value).subscribe({
+      this.usuarioService.updateUsuario(ssId, this.profileForm.value).pipe(
+        takeUntilDestroyed(this.destroyRef)
+      ).subscribe({
         next: (usr) => {
           this.usuario.set(usr);
           this.savingProfile.set(false);
@@ -180,20 +188,22 @@ export class ConfiguracionComponent implements OnInit {
   }
 
   openNewGrado() {
-    this.selectedGrado = null;
+    this.selectedGrado.set(null);
     this.gradoForm.reset();
-    this.gradoDialog = true;
+    this.gradoDialog.set(true);
   }
 
   editGrado(grado: Grado) {
-    this.selectedGrado = grado;
+    this.selectedGrado.set(grado);
     this.gradoForm.patchValue(grado);
-    this.gradoDialog = true;
+    this.gradoDialog.set(true);
   }
 
   deleteGrado(grado: Grado) {
     if (!grado.id) return;
-    this.gradoService.deleteGrado(grado.id).subscribe({
+    this.gradoService.deleteGrado(grado.id).pipe(
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe({
       next: () => {
         this.loadGrados();
         this.messageService.add({ severity: 'success', summary: 'Éxito', detail: 'Grado eliminado' });
@@ -205,14 +215,17 @@ export class ConfiguracionComponent implements OnInit {
   saveGrado() {
     if (this.gradoForm.invalid) return;
 
-    const req = this.selectedGrado?.id
-      ? this.gradoService.updateGrado(this.selectedGrado.id, this.gradoForm.value)
+    const grad = this.selectedGrado();
+    const req = grad?.id
+      ? this.gradoService.updateGrado(grad.id, this.gradoForm.value)
       : this.gradoService.createGrado(this.gradoForm.value);
 
-    req.subscribe({
+    req.pipe(
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe({
       next: () => {
         this.loadGrados();
-        this.gradoDialog = false;
+        this.gradoDialog.set(false);
         this.messageService.add({ severity: 'success', summary: 'Éxito', detail: 'Grado guardado' });
       },
       error: () => this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Error al guardar grado' })
