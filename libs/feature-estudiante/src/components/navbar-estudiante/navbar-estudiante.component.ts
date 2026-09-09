@@ -51,7 +51,7 @@ export class NavbarEstudianteComponent implements OnInit {
 
   ngOnInit(): void {
     const tokenPayload = this.authService.currentUser();
-    const ssId = (tokenPayload as any)?.['ss-id'];
+    const ssId = (tokenPayload as Record<string, unknown>)?.['ss-id'] as string | undefined;
 
     if (ssId) {
       this.usuarioService.getUsuario(ssId).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
