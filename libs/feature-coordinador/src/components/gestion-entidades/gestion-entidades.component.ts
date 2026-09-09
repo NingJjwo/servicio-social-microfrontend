@@ -1,4 +1,4 @@
-import { Component, DestroyRef, inject, signal, OnInit } from '@angular/core';
+import { Component, DestroyRef, inject, signal, computed, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -15,23 +15,47 @@ import { RechazoModalComponent } from '@shared/components/rechazo-modal/rechazo-
 import { EntidadService } from '@services/entidades/entidad.service';
 import { Entidad, EstadoEntidad } from '@models/entidades/entidad.model';
 import {
-  ENTIDAD_ESTADO_LABEL,
-  ENTIDAD_ESTADO_SEVERITY,
-  EstadoEntidadSeverity
+  EstadoEntidadSeverity,
+  estadoLabelOf,
+  estadoSeverityOf
 } from '@models/entidades/entidad-estado.util';
 
-type StatCardConfig = {
+type StatCard = {
   label: string;
   icon: string;
   color: string;
-  estado: EstadoEntidad;
+  value: number;
 };
 
-const STAT_CARD_CONFIG: StatCardConfig[] = [
+type RejectDialog = {
+  id: string;
+  mode: 'suspender' | 'rechazar';
+};
+
+const STAT_CARD_CONFIG: { label: string; icon: string; color: string; estado: EstadoEntidad }[] = [
   { label: 'Pendientes', icon: 'pi pi-clock', color: 'rose', estado: EstadoEntidad.PENDIENTE_VALIDACION },
   { label: 'Activas', icon: 'pi pi-check-circle', color: 'emerald', estado: EstadoEntidad.ACTIVA },
   { label: 'Rechazadas', icon: 'pi pi-times-circle', color: 'slate', estado: EstadoEntidad.RECHAZADA }
 ];
+
+const STAT_COLOR_CLASSES: Record<string, string> = {
+  emerald: 'bg-emerald-50 text-emerald-600',
+  rose: 'bg-rose-50 text-rose-600',
+  slate: 'bg-slate-50 text-slate-600'
+};
+
+function buildStats(entities: Entidad[]): StatCard[] {
+  const counts = new Map<EstadoEntidad, number>();
+  for (const entity of entities) {
+    counts.set(entity.estado, (counts.get(entity.estado) ?? 0) + 1);
+  }
+  return STAT_CARD_CONFIG.map(({ label, icon, color, estado }) => ({
+    label,
+    icon,
+    color,
+    value: counts.get(estado) ?? 0
+  }));
+}
 
 @Component({
   selector: 'app-gestion-entidades',
@@ -54,24 +78,18 @@ export class GestionEntidadesComponent implements OnInit {
   private readonly entidadService = inject(EntidadService);
   private readonly messageService = inject(MessageService);
 
-  readonly estadoSeverity = ENTIDAD_ESTADO_SEVERITY;
-  readonly estadoLabel = ENTIDAD_ESTADO_LABEL;
-
-  estadoSeverityOf(estado: EstadoEntidad): EstadoEntidadSeverity {
-    return ENTIDAD_ESTADO_SEVERITY[estado] ?? 'secondary';
-  }
-
-  estadoLabelOf(estado: EstadoEntidad): string {
-    return ENTIDAD_ESTADO_LABEL[estado] ?? estado;
-  }
+  readonly estadoSeverity = estadoSeverityOf;
+  readonly estadoLabel = estadoLabelOf;
+  readonly statColorClass = (color: string): string => STAT_COLOR_CLASSES[color] ?? STAT_COLOR_CLASSES['slate'];
 
   readonly isLoading = signal(false);
+  readonly isMutating = signal(false);
   readonly entities = signal<Entidad[]>([]);
-  readonly stats = signal(STAT_CARD_CONFIG.map(({ label, icon, color }) => ({ label, value: 0, icon, color })));
+  readonly stats = computed(() => buildStats(this.entities()));
 
-  readonly isRejectModalVisible = signal(false);
-  readonly isSuspensionMode = signal(false);
-  private selectedEntityId = '';
+  readonly rejectDialog = signal<RejectDialog | null>(null);
+  readonly isRejectModalVisible = computed(() => this.rejectDialog() !== null);
+  readonly isSuspensionMode = computed(() => this.rejectDialog()?.mode === 'suspender');
 
   ngOnInit() {
     this.loadEntities();
@@ -87,20 +105,8 @@ export class GestionEntidadesComponent implements OnInit {
       })
     ).subscribe((entities: Entidad[]) => {
       this.entities.set(entities);
-      this.updateStats(entities);
       this.isLoading.set(false);
     });
-  }
-
-  private updateStats(entities: Entidad[]) {
-    const counts = new Map<EstadoEntidad, number>();
-    for (const entity of entities) {
-      counts.set(entity.estado, (counts.get(entity.estado) ?? 0) + 1);
-    }
-    this.stats.update(current => current.map((card, index) => ({
-      ...card,
-      value: counts.get(STAT_CARD_CONFIG[index].estado) ?? 0
-    })));
   }
 
   private runAction(
@@ -110,13 +116,16 @@ export class GestionEntidadesComponent implements OnInit {
     detail: string,
     onSuccess?: () => void
   ) {
+    this.isMutating.set(true);
     action$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: () => {
+        this.isMutating.set(false);
         this.messageService.add({ severity, summary, detail });
         onSuccess?.();
         this.loadEntities();
       },
       error: () => {
+        this.isMutating.set(false);
         this.messageService.add({ severity: 'error', summary: 'Error', detail: 'No se pudo procesar la solicitud' });
       }
     });
@@ -126,16 +135,8 @@ export class GestionEntidadesComponent implements OnInit {
     this.runAction(this.entidadService.aprobar(id), 'success', 'Aprobada', 'Entidad activada correctamente');
   }
 
-  rechazar(id: string) {
-    this.selectedEntityId = id;
-    this.isSuspensionMode.set(false);
-    this.isRejectModalVisible.set(true);
-  }
-
-  suspender(id: string) {
-    this.selectedEntityId = id;
-    this.isSuspensionMode.set(true);
-    this.isRejectModalVisible.set(true);
+  openRejectDialog(id: string, mode: RejectDialog['mode']) {
+    this.rejectDialog.set({ id, mode });
   }
 
   reactivar(id: string) {
@@ -143,21 +144,25 @@ export class GestionEntidadesComponent implements OnInit {
   }
 
   confirmRejection(motivo: string) {
-    const suspensionMode = this.isSuspensionMode();
+    const dialog = this.rejectDialog();
+    if (!dialog) return;
+
+    const suspensionMode = dialog.mode === 'suspender';
     const action$ = suspensionMode
-      ? this.entidadService.suspender(this.selectedEntityId, motivo)
-      : this.entidadService.rechazar(this.selectedEntityId, motivo);
+      ? this.entidadService.suspender(dialog.id, motivo)
+      : this.entidadService.rechazar(dialog.id, motivo);
 
     this.runAction(
       action$,
       'warn',
       'Estado Actualizado',
       suspensionMode ? 'Entidad suspendida' : 'Entidad rechazada',
-      () => {
-        this.isRejectModalVisible.set(false);
-        this.isSuspensionMode.set(false);
-      }
+      () => this.rejectDialog.set(null)
     );
+  }
+
+  closeRejectDialog() {
+    this.rejectDialog.set(null);
   }
 
   viewDocument(url: string) {

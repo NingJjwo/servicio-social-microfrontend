@@ -7,9 +7,7 @@
   <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
     @for (stat of stats(); track stat.label) {
     <div class="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm flex items-center gap-5">
-      <div [class]="'w-14 h-14 rounded-2xl flex items-center justify-center text-2xl ' + 
-                    (stat.color === 'emerald' ? 'bg-emerald-50 text-emerald-600' : 
-                     stat.color === 'rose' ? 'bg-rose-50 text-rose-600' : 'bg-slate-50 text-slate-600')">
+      <div [class]="'w-14 h-14 rounded-2xl flex items-center justify-center text-2xl ' + statColorClass(stat.color)">
         <i [class]="stat.icon"></i>
       </div>
       <div>
@@ -52,19 +50,19 @@
             </div>
           </td>
           <td class="px-6 py-5">
-            <p-tag [value]="estadoLabelOf(entidad.estado)" [severity]="estadoSeverityOf(entidad.estado)"
+            <p-tag [value]="estadoLabel(entidad.estado)" [severity]="estadoSeverity(entidad.estado)"
               [rounded]="true" styleClass="px-3 font-bold uppercase text-[9px]" />
           </td>
           <td class="px-6 py-5 text-right">
             <div class="flex justify-end gap-2">
               @if (entidad.estado === 'PENDIENTE_VALIDACION') {
                 <p-button icon="pi pi-times-circle" [rounded]="true" [text]="true" severity="danger" pTooltip="Rechazar"
-                  (onClick)="rechazar(entidad.id)" />
+                  (onClick)="openRejectDialog(entidad.id, 'rechazar')" />
                 <p-button icon="pi pi-check-circle" [rounded]="true" [text]="true" severity="success" pTooltip="Aprobar"
                   (onClick)="aprobar(entidad.id)" />
               } @else if (entidad.estado === 'ACTIVA') {
                 <p-button icon="pi pi-lock" [rounded]="true" [text]="true" severity="warn" pTooltip="Suspender Acceso"
-                  (onClick)="suspender(entidad.id)" />
+                  (onClick)="openRejectDialog(entidad.id, 'suspender')" />
               } @else if (entidad.estado === 'SUSPENDIDA') {
                 <p-button icon="pi pi-sync" [rounded]="true" [text]="true" severity="success" pTooltip="Restablecer Acceso"
                   (onClick)="reactivar(entidad.id)" />
@@ -79,14 +77,15 @@
 <p-toast />
 
 <app-rechazo-modal 
-    [(isVisible)]="isRejectModalVisible"
+    [isVisible]="isRejectModalVisible()"
+    (isVisibleChange)="closeRejectDialog()"
     [title]="isSuspensionMode() ? 'Suspender Entidad' : 'Rechazar Entidad'"
     [description]="isSuspensionMode() 
       ? 'Indique el motivo por el cual se suspende temporalmente el acceso de esta entidad al sistema.' 
       : 'Por favor, indique el motivo por el cual se rechaza el registro de esta entidad.'"
     [placeholder]="isSuspensionMode() ? 'Ej: Incumplimiento de normas de seguridad...' : 'Ej: Documentación incompleta...'"
     [confirmLabel]="isSuspensionMode() ? 'Confirmar Suspensión' : 'Confirmar Rechazo'"
-    [loading]="isLoading()"
+    [loading]="isMutating()"
     (onConfirm)="confirmRejection($event)"
-    (onCancel)="isRejectModalVisible.set(false); isSuspensionMode.set(false)"
+    (onCancel)="closeRejectDialog()"
 />
