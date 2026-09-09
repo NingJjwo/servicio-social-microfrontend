@@ -53,14 +53,6 @@ export interface Notificacion {
   activa: boolean;
 }
 
-export interface Actividad {
-  semana: string;
-  fecha: string;
-  actividad: string;
-  horas: number;
-  estado: 'Aprobado' | 'Pendiente' | 'Rechazado';
-}
-
 export interface StatProgreso {
   icon: string;
   value: string;
@@ -687,38 +679,6 @@ export class DashboardEstudianteComponent implements OnInit {
         raw: a
       }));
   });
-
-  readonly actividades = signal<Actividad[]>([
-    {
-      semana: 'Semana 22',
-      fecha: '14 · Febrero',
-      actividad: 'Apoyo de defensa personal comunitario',
-      horas: 4,
-      estado: 'Aprobado',
-    },
-    {
-      semana: 'Semana 22',
-      fecha: '10 · Febrero',
-      actividad: 'Taller hábitos saludables',
-      horas: 6,
-      estado: 'Aprobado',
-    },
-    {
-      semana: 'Semana 20',
-      fecha: '22 · Enero',
-      actividad: 'Campaña de prevención contra el hurto armado',
-      horas: 6,
-      estado: 'Pendiente',
-    },
-  ]);
-
-  readonly tipSemana = signal(
-    '"Documentar las actividades con fotos y reflexiones hace que la bitácora sea más detallada, mostrando tu compromiso y enriquecimiento en tu evaluación final."'
-  );
-  readonly autorTip = signal('–Coordinadora Académica');
-
-  readonly paginaActual = signal(1);
-  readonly totalPaginas = signal(68);
 
   getEstadoSeverity(estado: string): 'success' | 'warn' | 'danger' | 'info' | 'secondary' | 'contrast' {
     switch (estado) {
