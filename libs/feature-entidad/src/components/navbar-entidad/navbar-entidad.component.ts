@@ -29,12 +29,13 @@ interface NavItem {
   templateUrl: './navbar-entidad.component.html'
 })
 export class NavbarEntidadComponent implements OnInit {
-  readonly authService = inject(AuthService);
+  private readonly authService = inject(AuthService);
   private readonly usuarioService = inject(UsuarioService);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
 
   readonly usuario = signal<Usuario | null>(null);
+  readonly currentUserName = computed(() => this.authService.currentUser()?.name || 'Usuario');
 
   readonly iniciales = computed(() => {
     const usr = this.usuario();
