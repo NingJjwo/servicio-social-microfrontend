@@ -1,6 +1,7 @@
 import {
-  Component, OnInit, inject, signal, computed
+  Component, DestroyRef, OnInit, inject, signal, computed
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
@@ -25,6 +26,37 @@ import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { EntidadService } from '@services/entidades/entidad.service';
 import { Entidad } from '@models/entidades/entidad.model';
 
+const ESTADO_LABELS: Record<EstadoConvenio, string> = {
+  [EstadoConvenio.ACTIVO]: 'Activo',
+  [EstadoConvenio.POR_RENOVAR]: 'Por renovar',
+  [EstadoConvenio.VENCIDO]: 'Vencido'
+};
+
+const ESTADO_CLASSES: Record<EstadoConvenio, string> = {
+  [EstadoConvenio.ACTIVO]: 'badge-activo',
+  [EstadoConvenio.POR_RENOVAR]: 'badge-renovar',
+  [EstadoConvenio.VENCIDO]: 'badge-vencido'
+};
+
+function estadoLabel(e: EstadoConvenio): string {
+  return ESTADO_LABELS[e];
+}
+
+function estadoClasses(e: EstadoConvenio): string {
+  return ESTADO_CLASSES[e];
+}
+
+function esConvenio(tipoAlianza: unknown): boolean {
+  return tipoAlianza === 'CONVENIO';
+}
+
+function generarCodigoConvenio(tipoConvenio: string | undefined): string {
+  const token = crypto.getRandomValues(new Uint32Array(1))[0] % 1000000;
+  return `CONV-${tipoConvenio || 'ESCRITO'}-${String(token).padStart(6, '0')}`;
+}
+
+type FileSelectEvent = { files: File[] };
+
 @Component({
   selector: 'app-convenios',
   standalone: true,
@@ -39,6 +71,7 @@ import { Entidad } from '@models/entidades/entidad.model';
   styleUrl: './convenios.component.scss'
 })
 export class ConveniosComponent implements OnInit {
+  private readonly destroyRef = inject(DestroyRef);
   private readonly convenioService = inject(ConvenioService);
   private readonly entidadService = inject(EntidadService);
   private readonly usuarioService = inject(UsuarioService);
@@ -47,26 +80,24 @@ export class ConveniosComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
 
   readonly convenios = signal<ConvenioResumen[]>([]);
-  readonly stats = signal<ConvenioStats>({ totalActivos: 0, totalVigentes: 0, totalPorRenovar: 0, totalCuposDisponibles: 0 });
+  readonly stats = computed<ConvenioStats>(() => calcularStats(this.convenios()));
   readonly loading = signal(true);
   readonly loadingDetalle = signal(false);
   readonly guardando = signal(false);
   readonly esEdicion = signal(false);
   readonly idConvenioEditar = signal<string | null>(null);
 
-  // Entidades para el dropdown y contexto
   readonly entidadesReceptoras = signal<Entidad[]>([]);
   readonly entidadEduPropia = signal<Entidad | null>(null);
-  archivoSeleccionado: File | null = null;
+  readonly archivoSeleccionado = signal<File | null>(null);
 
-  // Filtro activo (null = todos)
   readonly filtroEstado = signal<EstadoConvenio | null>(null);
   readonly busqueda = signal('');
 
   readonly conveniosFiltrados = computed(() => {
     const estado = this.filtroEstado();
     const texto = this.busqueda()?.toLowerCase() || '';
-    
+
     return this.convenios().filter(c => {
       if (!c) return false;
       const matchEstado = !estado || c.estadoConvenio === estado;
@@ -78,11 +109,13 @@ export class ConveniosComponent implements OnInit {
     });
   });
 
-  showModalRegistrar = false;
-  showModalDetalle = false;
+  readonly showModalRegistrar = signal(false);
+  readonly showModalDetalle = signal(false);
 
   readonly convenioDetalle = signal<ConvenioDetalle | null>(null);
-  readonly EstadoConvenio = EstadoConvenio; // para usar en el template
+  readonly EstadoConvenio = EstadoConvenio;
+  readonly estadoLabel = estadoLabel;
+  readonly estadoClasses = estadoClasses;
 
   readonly opcionesTipoAlianza = [
     { label: 'Convenio', value: 'CONVENIO' },
@@ -103,14 +136,18 @@ export class ConveniosComponent implements OnInit {
   }
 
   private cargarDatosContexto(): void {
-    this.entidadService.getByTipoNot('EDUCATIVA').subscribe({
+    this.entidadService.getByTipoNot('EDUCATIVA').pipe(
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe({
       next: (data) => {
         this.entidadesReceptoras.set(data ?? []);
       },
       error: (err) => console.error('Error al cargar entidades receptoras:', err)
     });
 
-    this.usuarioService.getUsuario('me').subscribe({
+    this.usuarioService.getUsuario('me').pipe(
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe({
       next: (user) => {
         if (user.entidadEducativa) {
           this.entidadEduPropia.set({ id: user.entidadEducativa, nombre: user.nombreEntidadEdu ?? '' } as Entidad);
@@ -137,7 +174,9 @@ export class ConveniosComponent implements OnInit {
       telefonoResponsable: ['']
     });
 
-    this.form.get('tipoAlianza')?.valueChanges.subscribe(tipo => {
+    this.form.get('tipoAlianza')?.valueChanges.pipe(
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe(tipo => {
       const contratoCtrl = this.form.get('contrato');
       if (tipo === 'CONTRATO') {
         contratoCtrl?.setValidators([Validators.required]);
@@ -150,10 +189,11 @@ export class ConveniosComponent implements OnInit {
 
   cargarConvenios(): void {
     this.loading.set(true);
-    this.convenioService.getResumen().subscribe({
+    this.convenioService.getResumen().pipe(
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe({
       next: (data) => {
         this.convenios.set(data ?? []);
-        this.stats.set(calcularStats(data ?? []));
         this.loading.set(false);
       },
       error: (err) => {
@@ -165,9 +205,11 @@ export class ConveniosComponent implements OnInit {
   }
 
   abrirDetalle(c: ConvenioResumen): void {
-    this.showModalDetalle = true;
+    this.showModalDetalle.set(true);
     this.loadingDetalle.set(true);
-    this.convenioService.getDetalle(c.id, c.idEntEdu, c.idEntSs).subscribe({
+    this.convenioService.getDetalle(c.id, c.idEntEdu, c.idEntSs).pipe(
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe({
       next: (d) => { this.convenioDetalle.set(d); this.loadingDetalle.set(false); },
       error: () => {
         this.loadingDetalle.set(false);
@@ -187,15 +229,15 @@ export class ConveniosComponent implements OnInit {
     if (this.entidadEduPropia()) {
       this.form.patchValue({ idEntEdu: this.entidadEduPropia()?.id });
     }
-    this.archivoSeleccionado = null;
-    this.showModalRegistrar = true;
+    this.archivoSeleccionado.set(null);
+    this.showModalRegistrar.set(true);
   }
 
   abrirModalEditar(c: ConvenioResumen): void {
     this.esEdicion.set(true);
     this.idConvenioEditar.set(c.id);
-    this.archivoSeleccionado = null;
-    
+    this.archivoSeleccionado.set(null);
+
     const esContrato = c.contrato && !c.contrato.startsWith('CONV-');
     this.form.patchValue({
       tipoAlianza: esContrato ? 'CONTRATO' : 'CONVENIO',
@@ -207,21 +249,24 @@ export class ConveniosComponent implements OnInit {
       fechaFin: c.fechaFin,
     });
 
-    this.convenioService.getDetalle(c.id, c.idEntEdu, c.idEntSs).subscribe({
+    this.convenioService.getDetalle(c.id, c.idEntEdu, c.idEntSs).pipe(
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe({
       next: (d) => {
         this.form.patchValue({
           responsable: d.responsable,
           correoResponsable: d.correoResponsable,
           telefonoResponsable: d.telefonoResponsable
         });
-      }
+      },
+      error: () => this.messageService.add({ severity: 'error', summary: 'Error', detail: 'No se pudo cargar el detalle para editar' })
     });
 
-    this.showModalRegistrar = true;
+    this.showModalRegistrar.set(true);
   }
 
-  onFileSelect(event: any): void {
-    this.archivoSeleccionado = event.files[0];
+  onFileSelect(event: FileSelectEvent): void {
+    this.archivoSeleccionado.set(event.files[0]);
   }
 
   registrar(): void {
@@ -229,12 +274,10 @@ export class ConveniosComponent implements OnInit {
     this.guardando.set(true);
     const formVal = this.form.value;
     const tipoAlianza = formVal.tipoAlianza;
-    let contrato = formVal.contrato;
 
-    if (tipoAlianza === 'CONVENIO' && (!contrato || !contrato.trim())) {
-      const token = crypto.getRandomValues(new Uint32Array(1))[0] % 1000000;
-      contrato = `CONV-${formVal.tipoConvenio || 'ESCRITO'}-${String(token).padStart(6, '0')}`;
-    }
+    const contrato = esConvenio(tipoAlianza) && (!formVal.contrato || !formVal.contrato.trim())
+      ? generarCodigoConvenio(formVal.tipoConvenio)
+      : formVal.contrato;
 
     const dto: ConvenioRequest = {
       ...formVal,
@@ -243,26 +286,28 @@ export class ConveniosComponent implements OnInit {
 
     const request = this.esEdicion() && this.idConvenioEditar()
       ? this.convenioService.actualizar(this.idConvenioEditar()!, dto.idEntEdu, dto.idEntSs, dto)
-      : this.convenioService.registrar(dto, (tipoAlianza === 'CONTRATO' ? this.archivoSeleccionado : undefined) || undefined);
+      : this.convenioService.registrar(dto, (tipoAlianza === 'CONTRATO' ? this.archivoSeleccionado() : undefined) || undefined);
 
-    request.subscribe({
+    request.pipe(
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe({
       next: () => {
         this.guardando.set(false);
-        this.showModalRegistrar = false;
-        this.messageService.add({ 
-          severity: 'success', 
-          summary: '¡Listo!', 
-          detail: this.esEdicion() ? 'Convenio actualizado exitosamente' : 'Convenio registrado exitosamente' 
+        this.showModalRegistrar.set(false);
+        this.messageService.add({
+          severity: 'success',
+          summary: '¡Listo!',
+          detail: this.esEdicion() ? 'Convenio actualizado exitosamente' : 'Convenio registrado exitosamente'
         });
         this.cargarConvenios();
       },
       error: (err) => {
         this.guardando.set(false);
         if (err.status === 409) {
-          this.messageService.add({ 
-            severity: 'warn', 
-            summary: 'Convenio duplicado', 
-            detail: 'Ya existe un convenio vigente con esta entidad. Por favor, edítalo o elíminalo si deseas crear uno nuevo.' 
+          this.messageService.add({
+            severity: 'warn',
+            summary: 'Convenio duplicado',
+            detail: 'Ya existe un convenio vigente con esta entidad. Por favor, edítalo o elíminalo si deseas crear uno nuevo.'
           });
         } else {
           const msg = err?.error?.mensaje ?? 'Error al procesar la solicitud';
@@ -274,7 +319,7 @@ export class ConveniosComponent implements OnInit {
 
   eliminar(c: ConvenioResumen, event: Event): void {
     event.stopPropagation();
-    
+
     this.confirmationService.confirm({
       message: `¿Estás seguro de eliminar el convenio con <b>${c.nombreEntidadSs}</b>? Esta acción no se puede deshacer.`,
       header: 'Confirmar eliminación',
@@ -284,7 +329,9 @@ export class ConveniosComponent implements OnInit {
       acceptButtonStyleClass: 'p-button-danger p-button-text',
       rejectButtonStyleClass: 'p-button-text p-button-secondary',
       accept: () => {
-        this.convenioService.eliminar(c.id, c.idEntEdu, c.idEntSs).subscribe({
+        this.convenioService.eliminar(c.id, c.idEntEdu, c.idEntSs).pipe(
+          takeUntilDestroyed(this.destroyRef)
+        ).subscribe({
           next: () => {
             this.messageService.add({ severity: 'success', summary: 'Eliminado', detail: `Convenio ${c.contrato} eliminado` });
             this.cargarConvenios();
@@ -299,24 +346,6 @@ export class ConveniosComponent implements OnInit {
     this.filtroEstado.set(estado);
   }
 
-  estadoLabel(e: EstadoConvenio): string {
-    const map: Record<EstadoConvenio, string> = {
-      [EstadoConvenio.ACTIVO]: 'Activo',
-      [EstadoConvenio.POR_RENOVAR]: 'Por renovar',
-      [EstadoConvenio.VENCIDO]: 'Vencido'
-    };
-    return map[e];
-  }
-
-  estadoClasses(e: EstadoConvenio): string {
-    const map: Record<EstadoConvenio, string> = {
-      [EstadoConvenio.ACTIVO]: 'badge-activo',
-      [EstadoConvenio.POR_RENOVAR]: 'badge-renovar',
-      [EstadoConvenio.VENCIDO]: 'badge-vencido'
-    };
-    return map[e];
-  }
-
   formatFecha(f: string): string {
     if (!f) return '—';
     return new Date(f + 'T00:00:00').toLocaleDateString('es-CO', {
@@ -328,6 +357,4 @@ export class ConveniosComponent implements OnInit {
     if (!fechaFin) return '';
     return 'Convenio ' + new Date(fechaFin + 'T00:00:00').getFullYear();
   }
-
-  trackById(_: number, c: ConvenioResumen) { return c.id; }
 }
