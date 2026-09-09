@@ -44,11 +44,11 @@ export class ModalRegistroEstudianteComponent {
     ))
   });
 
-  async onRegister(formData: any) {
+  async onRegister(formData: RegisterRequest) {
     this.loading.set(true);
 
     const tempPassword = this.generateTempPassword();
-    const payload = formData as RegisterRequest;
+    const payload = formData;
     payload.clave = tempPassword;
 
     const user = this.authService.currentUser();
@@ -70,7 +70,7 @@ export class ModalRegistroEstudianteComponent {
       }
 
       
-      payload.idEntidadEducativa = (profile.entidadEducativa as any).id || profile.entidadEducativa;
+      payload.idEntidadEducativa = profile.entidadEducativa;
       
       await firstValueFrom(this.registrationService.register(payload));
 
@@ -80,9 +80,9 @@ export class ModalRegistroEstudianteComponent {
       });
 
       this.loading.set(false);
-    } catch (err: any) {
+    } catch (err: unknown) {
       this.loading.set(false);
-      const detail = err.error?.message || 'Error al registrar estudiante.';
+      const detail = (err as { error?: { message?: string } }).error?.message || 'Error al registrar estudiante.';
       this.messageService.add({ severity: 'error', summary: 'Error', detail });
     }
   }
@@ -97,8 +97,13 @@ export class ModalRegistroEstudianteComponent {
         detail: `${field} copiado al portapapeles`,
         life: 3000
       });
-    }).catch(err => {
-      console.error('Could not copy text: ', err);
+    }).catch(() => {
+      this.messageService.add({
+        severity: 'error',
+        summary: 'Error',
+        detail: `${field} no se pudo copiar al portapapeles`,
+        life: 3000
+      });
     });
   }
 
