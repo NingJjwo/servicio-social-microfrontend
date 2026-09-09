@@ -1,4 +1,5 @@
-import { Component, inject, signal, OnInit } from '@angular/core';
+import { Component, inject, signal, OnInit, DestroyRef } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { DynamicDialogConfig, DynamicDialogRef } from 'primeng/dynamicdialog';
@@ -36,6 +37,7 @@ export class ModalCalificacionComponent implements OnInit {
   private readonly ref = inject(DynamicDialogRef);
   private readonly actividadEstudianteService = inject(ActividadEstudianteService);
   private readonly messageService = inject(MessageService);
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly registro = signal<ActividadEstudiante>(this.config.data.registro);
   readonly actividad = signal<Actividad>(this.config.data.actividad);
@@ -69,7 +71,7 @@ export class ModalCalificacionComponent implements OnInit {
     }
     this.isSubmitting.set(true);
     const payload: CalificacionActividadEstudiante = this.form.value;
-    this.actividadEstudianteService.calificar(this.registro().id, payload).subscribe({
+    this.actividadEstudianteService.calificar(this.registro().id, payload).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: () => {
         this.messageService.add({ severity: 'success', summary: 'Éxito', detail: 'Calificación guardada correctamente.' });
         this.isSubmitting.set(false);
