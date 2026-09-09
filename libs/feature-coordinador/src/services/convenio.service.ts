@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '@env/environment';
 import { Observable } from 'rxjs';
@@ -10,9 +10,8 @@ import {
 
 @Injectable({ providedIn: 'root' })
 export class ConvenioService {
+  private readonly http = inject(HttpClient);
   private readonly base = `${environment.apiUrl}/convenios`;
-
-  constructor(private http: HttpClient) {}
 
   getResumen(): Observable<ConvenioResumen[]> {
     return this.http.get<ConvenioResumen[]>(`${this.base}/resumen`);
