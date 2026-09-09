@@ -101,30 +101,41 @@ export class AsistenciaDiariaComponent implements OnInit {
   registrarMasivo(): void {
     const ids = Array.from(this.seleccionados());
     if (!ids.length) {
-      this.messageService.add({ severity: 'warn', summary: 'Atención', detail: 'Selecciona al menos un estudiante.' });
+      this.mostrarMensaje('warn', 'Atención', 'Selecciona al menos un estudiante.');
       return;
     }
-
     this.guardando.set(true);
+    this.enviarRegistroAsistencia(ids);
+  }
+
+  private enviarRegistroAsistencia(ids: string[]): void {
     this.asistenciaService.registrarAsistencia({
       idActividad: this.actividad.id,
       idEstudiantes: ids,
       asistencia: this.modoAsistencia()
     }).pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: (res) => {
-          this.messageService.add({ severity: 'success', summary: 'Registrado', detail: res.mensaje ?? 'Asistencia registrada correctamente.' });
-          this.guardando.set(false);
-          this.cargar();
-        },
-        error: (err) => {
-          const detail = err.status === 400
-            ? (err.error?.mensaje ?? 'No se puede registrar asistencia fuera del rango horario de la actividad.')
-            : 'Error al registrar asistencia.';
-          this.messageService.add({ severity: 'error', summary: 'Error', detail });
-          this.guardando.set(false);
-        }
+        next: (res) => this.onRegistroExitoso(res.mensaje),
+        error: (err) => this.onRegistroError(err)
       });
+  }
+
+  private onRegistroExitoso(mensaje?: string): void {
+    this.mostrarMensaje('success', 'Registrado', mensaje ?? 'Asistencia registrada correctamente.');
+    this.guardando.set(false);
+    this.cargar();
+  }
+
+  private onRegistroError(err: any): void {
+    const detail = err.status === 400
+      ? (err.error?.mensaje ?? 'No se puede registrar asistencia fuera del rango horario de la actividad.')
+      : 'Error al registrar asistencia.';
+    this.mostrarMensaje('error', 'Error', detail);
+    this.guardando.set(false);
+  }
+
+  private mostrarMensaje(severity: 'success' | 'error' | 'warn' | 'info', summary: string, detail: string): void {
+    this.messageService.add({ severity, summary, detail });
   }
 
   validar(idActividadEstudiante: string): void {
