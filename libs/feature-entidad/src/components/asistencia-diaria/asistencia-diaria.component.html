@@ -108,14 +108,14 @@
             </p-tag>
           </td>
           <td class="text-center !px-4 !py-3.5">
-            <p-button *ngIf="est.asistencia && est.estadoValidation === 'PENDIENTE'; else sinValidar"
-              icon="pi pi-verified" [rounded]="true" [text]="true" severity="success" size="small"
-              pTooltip="Validar actividad y sumar horas" tooltipPosition="top"
-              [loading]="validando() === est.idEstudiante" (onClick)="validar(est.idEstudiante)">
-            </p-button>
-            <ng-template #sinValidar>
+            @if (est.asistencia && est.estadoValidation === 'PENDIENTE') {
+              <p-button icon="pi pi-verified" [rounded]="true" [text]="true" severity="success" size="small"
+                pTooltip="Validar actividad y sumar horas" tooltipPosition="top"
+                [loading]="validando() === est.idEstudiante" (onClick)="validar(est.idEstudiante)">
+              </p-button>
+            } @else {
               <span class="text-xs text-slate-300">—</span>
-            </ng-template>
+            }
           </td>
         </tr>
       </ng-template>
