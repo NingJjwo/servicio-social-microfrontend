@@ -14,16 +14,16 @@
 
     <div class="flex flex-col gap-2">
       <label class="font-bold text-slate-800 text-sm">Nombre de la Plaza <span class="text-red-500">*</span></label>
-      <input pInputText formControlName="nombre" placeholder="Ej: Monitor de Sistemas" [class.ng-invalid]="isFieldInvalid('nombre')" [class.ng-dirty]="isFieldInvalid('nombre')" class="w-full bg-slate-50 border border-slate-300 text-slate-800 focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 rounded-lg p-3 transition-all hover:border-slate-400 shadow-sm">
-      @if (isFieldInvalid('nombre')) {
+      <input pInputText formControlName="nombre" placeholder="Ej: Monitor de Sistemas" [class.ng-invalid]="form.get('nombre') | fieldInvalid: submitAttempted" [class.ng-dirty]="form.get('nombre') | fieldInvalid: submitAttempted" class="w-full bg-slate-50 border border-slate-300 text-slate-800 focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 rounded-lg p-3 transition-all hover:border-slate-400 shadow-sm">
+      @if (form.get('nombre') | fieldInvalid: submitAttempted) {
         <small class="text-red-500 font-medium text-xs flex items-center gap-1 mt-1"><i class="pi pi-info-circle text-xs"></i> El nombre es requerido.</small>
       }
     </div>
 
     <div class="flex flex-col gap-2">
       <label class="font-bold text-slate-800 text-sm">Descripción <span class="text-red-500">*</span></label>
-      <textarea pTextarea formControlName="descripcion" rows="4" placeholder="Describe las actividades a realizar de forma detallada..." [class.ng-invalid]="isFieldInvalid('descripcion')" [class.ng-dirty]="isFieldInvalid('descripcion')" class="w-full bg-slate-50 border border-slate-300 text-slate-800 focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 rounded-lg p-3 transition-all hover:border-slate-400 shadow-sm"></textarea>
-      @if (isFieldInvalid('descripcion')) {
+      <textarea pTextarea formControlName="descripcion" rows="4" placeholder="Describe las actividades a realizar de forma detallada..." [class.ng-invalid]="form.get('descripcion') | fieldInvalid: submitAttempted" [class.ng-dirty]="form.get('descripcion') | fieldInvalid: submitAttempted" class="w-full bg-slate-50 border border-slate-300 text-slate-800 focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 rounded-lg p-3 transition-all hover:border-slate-400 shadow-sm"></textarea>
+      @if (form.get('descripcion') | fieldInvalid: submitAttempted) {
         <small class="text-red-500 font-medium text-xs flex items-center gap-1 mt-1"><i class="pi pi-info-circle text-xs"></i> La descripción es requerida.</small>
       }
     </div>
@@ -31,16 +31,16 @@
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
       <div class="flex flex-col gap-2">
         <label class="font-bold text-slate-800 text-sm">Cupos <span class="text-red-500">*</span></label>
-        <p-inputNumber formControlName="cupos" [min]="1" [showButtons]="true" [class.ng-invalid]="isFieldInvalid('cupos')" [class.ng-dirty]="isFieldInvalid('cupos')" styleClass="w-full shadow-sm" inputStyleClass="bg-slate-50 border border-slate-300 text-slate-800 focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 rounded-l-lg p-3 transition-all hover:border-slate-400"></p-inputNumber>
-        @if (isFieldInvalid('cupos')) {
+        <p-inputNumber formControlName="cupos" [min]="1" [showButtons]="true" [class.ng-invalid]="form.get('cupos') | fieldInvalid: submitAttempted" [class.ng-dirty]="form.get('cupos') | fieldInvalid: submitAttempted" styleClass="w-full shadow-sm" inputStyleClass="bg-slate-50 border border-slate-300 text-slate-800 focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 rounded-l-lg p-3 transition-all hover:border-slate-400"></p-inputNumber>
+        @if (form.get('cupos') | fieldInvalid: submitAttempted) {
           <small class="text-red-500 font-medium text-xs flex items-center gap-1 mt-1"><i class="pi pi-info-circle text-xs"></i> Debe haber al menos 1 cupo.</small>
         }
       </div>
 
       <div class="flex flex-col gap-2">
         <label class="font-bold text-slate-800 text-sm">Horario <span class="text-red-500">*</span></label>
-        <input pInputText formControlName="horario" placeholder="Ej: Lunes a Viernes, 8am-12pm" [class.ng-invalid]="isFieldInvalid('horario')" [class.ng-dirty]="isFieldInvalid('horario')" class="w-full bg-slate-50 border border-slate-300 text-slate-800 focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 rounded-lg p-3 transition-all hover:border-slate-400 shadow-sm">
-        @if (isFieldInvalid('horario')) {
+        <input pInputText formControlName="horario" placeholder="Ej: Lunes a Viernes, 8am-12pm" [class.ng-invalid]="form.get('horario') | fieldInvalid: submitAttempted" [class.ng-dirty]="form.get('horario') | fieldInvalid: submitAttempted" class="w-full bg-slate-50 border border-slate-300 text-slate-800 focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 rounded-lg p-3 transition-all hover:border-slate-400 shadow-sm">
+        @if (form.get('horario') | fieldInvalid: submitAttempted) {
           <small class="text-red-500 font-medium text-xs flex items-center gap-1 mt-1"><i class="pi pi-info-circle text-xs"></i> El horario es requerido.</small>
         }
       </div>
@@ -48,8 +48,8 @@
 
     <div class="flex flex-col gap-2">
       <label class="font-bold text-slate-800 text-sm">Requisitos <span class="text-red-500">*</span></label>
-      <textarea pTextarea formControlName="requisitos" rows="3" placeholder="Conocimientos previos, equipos necesarios..." [class.ng-invalid]="isFieldInvalid('requisitos')" [class.ng-dirty]="isFieldInvalid('requisitos')" class="w-full bg-slate-50 border border-slate-300 text-slate-800 focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 rounded-lg p-3 transition-all hover:border-slate-400 shadow-sm"></textarea>
-      @if (isFieldInvalid('requisitos')) {
+      <textarea pTextarea formControlName="requisitos" rows="3" placeholder="Conocimientos previos, equipos necesarios..." [class.ng-invalid]="form.get('requisitos') | fieldInvalid: submitAttempted" [class.ng-dirty]="form.get('requisitos') | fieldInvalid: submitAttempted" class="w-full bg-slate-50 border border-slate-300 text-slate-800 focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 rounded-lg p-3 transition-all hover:border-slate-400 shadow-sm"></textarea>
+      @if (form.get('requisitos') | fieldInvalid: submitAttempted) {
         <small class="text-red-500 font-medium text-xs flex items-center gap-1 mt-1"><i class="pi pi-info-circle text-xs"></i> Los requisitos son obligatorios.</small>
       }
     </div>
@@ -57,16 +57,16 @@
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
       <div class="flex flex-col gap-2">
         <label class="font-bold text-slate-800 text-sm">Fecha Inicio <span class="text-red-500">*</span></label>
-        <p-datepicker formControlName="fechaInicio" [showIcon]="true" dateFormat="dd/mm/yy" appendTo="body" [class.ng-invalid]="isFieldInvalid('fechaInicio')" [class.ng-dirty]="isFieldInvalid('fechaInicio')" styleClass="w-full shadow-sm" inputStyleClass="bg-slate-50 border border-slate-300 text-slate-800 focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 rounded-l-lg p-3 transition-all hover:border-slate-400"></p-datepicker>
-        @if (isFieldInvalid('fechaInicio')) {
+        <p-datepicker formControlName="fechaInicio" [showIcon]="true" dateFormat="dd/mm/yy" appendTo="body" [class.ng-invalid]="form.get('fechaInicio') | fieldInvalid: submitAttempted" [class.ng-dirty]="form.get('fechaInicio') | fieldInvalid: submitAttempted" styleClass="w-full shadow-sm" inputStyleClass="bg-slate-50 border border-slate-300 text-slate-800 focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 rounded-l-lg p-3 transition-all hover:border-slate-400"></p-datepicker>
+        @if (form.get('fechaInicio') | fieldInvalid: submitAttempted) {
           <small class="text-red-500 font-medium text-xs flex items-center gap-1 mt-1"><i class="pi pi-info-circle text-xs"></i> Fecha inválida.</small>
         }
       </div>
 
       <div class="flex flex-col gap-2">
         <label class="font-bold text-slate-800 text-sm">Fecha Fin <span class="text-red-500">*</span></label>
-        <p-datepicker formControlName="fechaFin" [showIcon]="true" dateFormat="dd/mm/yy" appendTo="body" [class.ng-invalid]="isFieldInvalid('fechaFin')" [class.ng-dirty]="isFieldInvalid('fechaFin')" styleClass="w-full shadow-sm" inputStyleClass="bg-slate-50 border border-slate-300 text-slate-800 focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 rounded-l-lg p-3 transition-all hover:border-slate-400"></p-datepicker>
-        @if (isFieldInvalid('fechaFin')) {
+        <p-datepicker formControlName="fechaFin" [showIcon]="true" dateFormat="dd/mm/yy" appendTo="body" [class.ng-invalid]="form.get('fechaFin') | fieldInvalid: submitAttempted" [class.ng-dirty]="form.get('fechaFin') | fieldInvalid: submitAttempted" styleClass="w-full shadow-sm" inputStyleClass="bg-slate-50 border border-slate-300 text-slate-800 focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 rounded-l-lg p-3 transition-all hover:border-slate-400"></p-datepicker>
+        @if (form.get('fechaFin') | fieldInvalid: submitAttempted) {
           <small class="text-red-500 font-medium text-xs flex items-center gap-1 mt-1"><i class="pi pi-info-circle text-xs"></i> Fecha inválida.</small>
         }
       </div>
