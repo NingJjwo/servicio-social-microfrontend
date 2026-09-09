@@ -1,4 +1,5 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, DestroyRef, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
@@ -30,6 +31,7 @@ export class ModalPlazaComponent implements OnInit {
   private ref = inject(DynamicDialogRef);
   private config = inject(DynamicDialogConfig);
   private ofertaService = inject(OfertaEntidadService);
+  private readonly destroyRef = inject(DestroyRef);
 
   form!: FormGroup;
   isEdit = false;
@@ -87,12 +89,12 @@ export class ModalPlazaComponent implements OnInit {
     };
 
     if (this.isEdit) {
-      this.ofertaService.update(this.ofertaId!, payload).subscribe({
+      this.ofertaService.update(this.ofertaId!, payload).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
         next: () => this.ref.close(true),
         error: () => { this.loading = false; }
       });
     } else {
-      this.ofertaService.create(payload).subscribe({
+      this.ofertaService.create(payload).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
         next: () => this.ref.close(true),
         error: () => { this.loading = false; }
       });
