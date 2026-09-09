@@ -1,11 +1,13 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { CommonModule, DecimalPipe } from '@angular/common';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DynamicDialogRef } from 'primeng/dynamicdialog';
 import { ButtonModule } from 'primeng/button';
 import { TableModule } from 'primeng/table';
 import { ProgressBarModule } from 'primeng/progressbar';
 import { TooltipModule } from 'primeng/tooltip';
 import { MessageService } from 'primeng/api';
+import { downloadBlob } from '@shared';
 import { CoordinadorService } from '../../services/coordinador.service';
 import { EstudianteImportResultado } from '../../models/estudiante-import.model';
 
@@ -26,6 +28,7 @@ export class ModalImportacionEstudiantesComponent {
   private readonly ref = inject(DynamicDialogRef);
   private readonly coordinadorService = inject(CoordinadorService);
   private readonly messageService = inject(MessageService);
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly selectedFile = signal<File | null>(null);
   readonly isUploading = signal(false);
@@ -33,6 +36,8 @@ export class ModalImportacionEstudiantesComponent {
   readonly resultado = signal<EstudianteImportResultado | null>(null);
   readonly errorMessage = signal<string | null>(null);
   readonly isDragOver = signal(false);
+
+  readonly hayCreados = computed(() => (this.resultado()?.creados ?? 0) > 0);
 
   onDragOver(event: DragEvent) {
     event.preventDefault();
@@ -87,14 +92,11 @@ export class ModalImportacionEstudiantesComponent {
 
   descargarPlantilla() {
     this.isDownloadingTemplate.set(true);
-    this.coordinadorService.descargarPlantilla().subscribe({
+    this.coordinadorService.descargarPlantilla().pipe(
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe({
       next: (blob) => {
-        const url = window.URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = 'plantilla_estudiantes.xlsx';
-        link.click();
-        window.URL.revokeObjectURL(url);
+        downloadBlob(blob, 'plantilla_estudiantes.xlsx');
         this.isDownloadingTemplate.set(false);
       },
       error: () => {
@@ -115,7 +117,9 @@ export class ModalImportacionEstudiantesComponent {
     this.isUploading.set(true);
     this.errorMessage.set(null);
 
-    this.coordinadorService.importarEstudiantes(file).subscribe({
+    this.coordinadorService.importarEstudiantes(file).pipe(
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe({
       next: (response) => {
         this.resultado.set(response);
         this.isUploading.set(false);
@@ -136,8 +140,7 @@ export class ModalImportacionEstudiantesComponent {
   }
 
   cerrar() {
-    const creados = this.resultado()?.creados ?? 0;
-    this.ref.close(creados > 0);
+    this.ref.close(this.hayCreados());
   }
 
   private handleFile(file: File) {
