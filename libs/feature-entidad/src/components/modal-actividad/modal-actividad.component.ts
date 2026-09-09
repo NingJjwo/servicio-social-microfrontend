@@ -127,7 +127,7 @@ export class ModalActividadComponent implements OnInit {
             detail: 'Actividad actualizada exitosamente.'
           });
           this.loading = false;
-          this.ref.close(actividadActualizada || true);
+          this.ref.close(actividadActualizada);
         },
         error: (err) => {
           console.error('Error al actualizar actividad:', err);
@@ -148,7 +148,7 @@ export class ModalActividadComponent implements OnInit {
             detail: 'Actividad creada exitosamente.'
           });
           this.loading = false;
-          this.ref.close(actividadCreada || true);
+          this.ref.close(actividadCreada);
         },
         error: (err) => {
           console.error('Error al crear actividad:', err);
