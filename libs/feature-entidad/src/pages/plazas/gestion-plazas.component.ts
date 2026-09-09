@@ -17,14 +17,13 @@ import { AnuncioService } from '@services/anuncios/anuncio.service';
 import { EntidadService } from '@services/entidades/entidad.service';
 import { AnuncioResponse } from '@models/anuncios/anuncio.model';
 import { DashboardEntidad } from '@models/entidades/entidad.model';
-import { ProgressBarModule } from 'primeng/progressbar';
 import { computed } from '@angular/core';
 import { HORAS_REQUERIDAS } from '../../utils/progreso.utils';
 
 @Component({
   selector: 'app-gestion-plazas',
   standalone: true,
-  imports: [CommonModule, ButtonModule, ToastModule, TagModule, DynamicDialogModule, ProgressBarModule],
+  imports: [CommonModule, ButtonModule, ToastModule, TagModule, DynamicDialogModule],
   providers: [DialogService],
   templateUrl: './gestion-plazas.component.html'
 })
