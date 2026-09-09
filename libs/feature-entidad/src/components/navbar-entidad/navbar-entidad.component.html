@@ -12,9 +12,6 @@
         class="flex items-center gap-2 px-3 py-2 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-50 transition-all group relative">
         <i [class]="item.icon + ' text-sm group-hover:scale-110 transition-transform'"></i>
         <span class="text-[11px] font-bold tracking-tight hidden xl:block">{{ item.label }}</span>
-        <div *ngIf="item.badge" class="absolute -top-1 -right-1 w-3.5 h-3.5 bg-red-500 text-white text-[8px] font-bold rounded-full flex items-center justify-center border-2 border-white">
-          {{ item.badge }}
-        </div>
       </button>
     </div>
   </div>
