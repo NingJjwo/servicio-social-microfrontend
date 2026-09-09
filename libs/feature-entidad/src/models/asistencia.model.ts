@@ -1,4 +1,4 @@
-export type EstadoValidacion = 'PENDIENTE' | 'VALIDADO' | 'RECHAZADO';
+export type EstadoValidacion = 'PENDIENTE' | 'REGISTRADA';
 
 export interface AsistenciaEstudiante {
   idEstudiante: string;
