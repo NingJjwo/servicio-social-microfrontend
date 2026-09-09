@@ -1,4 +1,5 @@
-import { Component, OnInit, inject, signal, computed } from '@angular/core';
+import { Component, OnInit, DestroyRef, inject, signal, computed } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -80,6 +81,7 @@ export class DetallePlazaComponent implements OnInit {
   private readonly messageService = inject(MessageService);
   private readonly confirmationService = inject(ConfirmationService);
   private readonly evaluacionService = inject(EvaluacionService);
+  private readonly destroyRef = inject(DestroyRef);
 
   ofertaId = '';
 
@@ -106,7 +108,7 @@ export class DetallePlazaComponent implements OnInit {
 
   cargarOferta() {
     this.cargandoOferta.set(true);
-    this.ofertaService.getById(this.ofertaId).subscribe({
+    this.ofertaService.getById(this.ofertaId).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (data: OfertaEntidad) => { this.oferta.set(data); this.cargandoOferta.set(false); },
       error: () => this.cargandoOferta.set(false)
     });
@@ -114,7 +116,7 @@ export class DetallePlazaComponent implements OnInit {
 
   cargarActividades(selectId?: string) {
     this.cargandoActividades.set(true);
-    this.actividadService.getByIdOferta(this.ofertaId).subscribe({
+    this.actividadService.getByIdOferta(this.ofertaId).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (data: Actividad[]) => {
         this.actividades.set(data);
         this.cargandoActividades.set(false);
@@ -158,7 +160,8 @@ export class DetallePlazaComponent implements OnInit {
             : of({ ...p } as PostulacionConEstudiante)
         );
         return forkJoin(requests);
-      })
+      }),
+      takeUntilDestroyed(this.destroyRef)
     ).subscribe({
       next: (data: PostulacionConEstudiante[]) => { 
         this.postulaciones.set(data); 
@@ -172,7 +175,7 @@ export class DetallePlazaComponent implements OnInit {
   private verificarEvaluaciones(data: PostulacionConEstudiante[]) {
     const evaluables = data.filter(p => ((p.estado === false || String(p.estado) === 'false') && !p.rechazado && p.fechaAceptado) || (p.horasCompletadas ?? 0) >= 80);
     evaluables.forEach(p => {
-      this.evaluacionService.getEvaluaciones(p.id).subscribe({
+      this.evaluacionService.getEvaluaciones(p.id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
         next: (resp) => {
           const evalEnt = resp.data.find(e => e.tipoEvaluador === 'ENTIDAD');
           if (evalEnt) {
@@ -200,7 +203,8 @@ export class DetallePlazaComponent implements OnInit {
           )
         );
         return forkJoin(requests);
-      })
+      }),
+      takeUntilDestroyed(this.destroyRef)
     ).subscribe({
       next: (data: RegistroConEstudiante[]) => { this.registros.set(data); this.cargandoRegistros.set(false); },
       error: () => this.cargandoRegistros.set(false)
@@ -219,7 +223,7 @@ export class DetallePlazaComponent implements OnInit {
         usuario: registro.usuario
       }
     });
-    ref?.onClose.subscribe((refresh: boolean) => {
+    ref?.onClose.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((refresh: boolean) => {
       if (refresh) this.onActividadChange(this.actividadSeleccionada());
     });
   }
@@ -232,7 +236,7 @@ export class DetallePlazaComponent implements OnInit {
       acceptLabel: 'Sí, aceptar',
       rejectLabel: 'Cancelar',
       accept: () => {
-        this.postulacionService.aceptar(postulacion.id).subscribe({
+        this.postulacionService.aceptar(postulacion.id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
           next: () => {
             this.messageService.add({ severity: 'success', summary: 'Aceptado', detail: 'Estudiante aceptado correctamente.' });
             this.cargarPostulaciones();
@@ -252,7 +256,7 @@ export class DetallePlazaComponent implements OnInit {
       rejectLabel: 'Cancelar',
       acceptButtonStyleClass: 'p-button-danger',
       accept: () => {
-        this.postulacionService.rechazar(postulacion.id).subscribe({
+        this.postulacionService.rechazar(postulacion.id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
           next: () => {
             this.messageService.add({ severity: 'info', summary: 'Rechazado', detail: 'Postulación rechazada.' });
             this.cargarPostulaciones();
@@ -273,7 +277,7 @@ export class DetallePlazaComponent implements OnInit {
       }
     });
 
-    ref?.onClose.subscribe((enviado: boolean) => {
+    ref?.onClose.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((enviado: boolean) => {
       if (enviado) {
         this.evaluacionesEnviadas.update(set => {
           set.add(postulacion.id);
@@ -299,7 +303,7 @@ export class DetallePlazaComponent implements OnInit {
 
   abrirEvidencia(fileName: string): void {
     if (!fileName) return;
-    this.actividadEstudianteService.getArchivo(fileName).subscribe({
+    this.actividadEstudianteService.getArchivo(fileName).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (blob) => {
         const url = window.URL.createObjectURL(blob);
         window.open(url);
@@ -326,7 +330,7 @@ export class DetallePlazaComponent implements OnInit {
       }
     });
 
-    ref?.onClose.subscribe((result: any) => {
+    ref?.onClose.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((result: any) => {
       if (result) {
         const idToSelect = typeof result === 'object' && result?.id ? result.id : undefined;
         this.cargarActividades(idToSelect);
@@ -346,7 +350,7 @@ export class DetallePlazaComponent implements OnInit {
       }
     });
 
-    ref?.onClose.subscribe((result: any) => {
+    ref?.onClose.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((result: any) => {
       if (result) {
         this.cargarActividades(actividad.id);
       }
@@ -362,7 +366,7 @@ export class DetallePlazaComponent implements OnInit {
       rejectLabel: 'Cancelar',
       acceptButtonStyleClass: 'p-button-danger',
       accept: () => {
-        this.actividadService.delete(actividad.id).subscribe({
+        this.actividadService.delete(actividad.id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
           next: () => {
             this.messageService.add({
               severity: 'success',
