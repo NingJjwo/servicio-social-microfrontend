@@ -55,12 +55,12 @@ export class NavbarEntidadComponent implements OnInit {
 
   ngOnInit(): void {
     const tokenPayload = this.authService.currentUser();
-    const ssId = (tokenPayload as any)?.['ss-id'];
+    const ssId = tokenPayload?.['ss-id'];
 
     if (ssId) {
       this.usuarioService.getUsuario(ssId).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
         next: (usr: Usuario) => this.usuario.set(usr),
-        error: (err: any) => console.error('Error fetching usuario in Navbar Entidad:', err)
+        error: (err) => console.error('Error fetching usuario in Navbar Entidad:', err)
       });
     }
   }
