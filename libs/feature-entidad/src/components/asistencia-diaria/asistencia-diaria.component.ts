@@ -12,7 +12,7 @@ import { MessageService } from 'primeng/api';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 import { AsistenciaService } from '../../services/asistencia.service';
-import { AsistenciaEstudiante, EstadoValidacion } from '../../models/asistencia.model';
+import { AsistenciaEstudiante } from '../../models/asistencia.model';
 import { Actividad } from '@models/actividades/actividad.model';
 
 @Component({
