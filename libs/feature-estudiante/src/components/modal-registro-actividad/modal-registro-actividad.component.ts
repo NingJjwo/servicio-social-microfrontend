@@ -1,4 +1,5 @@
-import { Component, inject, signal, computed, OnInit } from '@angular/core';
+import { Component, inject, signal, computed, OnInit, DestroyRef } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { DynamicDialogConfig, DynamicDialogRef } from 'primeng/dynamicdialog';
@@ -42,6 +43,7 @@ export class ModalRegistroActividadComponent implements OnInit {
   private readonly actividadEstudianteService = inject(ActividadEstudianteService);
   private readonly authService = inject(AuthService);
   private readonly messageService = inject(MessageService);
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly postulacion = signal<Postulacion>(this.config.data.postulacion);
   readonly misActividadesSignal = signal<any>(this.config.data.misActividades); 
@@ -68,7 +70,7 @@ export class ModalRegistroActividadComponent implements OnInit {
     const idOferta = this.postulacion().idOfertaEntSs;
     if (!idOferta) return;
 
-    this.actividadService.getByIdOferta(idOferta).subscribe({
+    this.actividadService.getByIdOferta(idOferta).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (actividades) => {
         const hoy = new Date();
         const misActividadesRegistradas = this.misActividadesSignal()(); 
@@ -132,7 +134,7 @@ export class ModalRegistroActividadComponent implements OnInit {
     formData.append('archivoEvidencia', this.selectedFile);
 
     this.isSubmitting.set(true);
-    this.actividadEstudianteService.create(formData).subscribe({
+    this.actividadEstudianteService.create(formData).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: () => {
         this.messageService.add({
           severity: 'success',
