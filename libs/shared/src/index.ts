@@ -44,3 +44,4 @@ export * from './services/certificados/certificado.service';
 export * from './utils/date-formatter.util';
 export * from './utils/file.util';
 export * from './utils/csv.util';
+export * from './utils/math.util';
