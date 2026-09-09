@@ -1,10 +1,12 @@
-import { Component, OnInit, inject, signal, computed } from '@angular/core';
+import { Component, DestroyRef, OnInit, inject, signal, computed } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { CoordinadorService } from '../../services/coordinador.service';
 import { AdelantoHorasService } from '../../services/adelanto-horas.service';
 import { SeguimientoEstudiante } from '../../models/coordinador.model';
 import { AdelantoHoras } from '../../models/adelanto-horas.model';
+import { formatShortDate } from '@shared/utils/date-formatter.util';
 import { MessageService } from 'primeng/api';
 import { SelectModule } from 'primeng/select';
 import { InputNumberModule } from 'primeng/inputnumber';
@@ -36,9 +38,12 @@ import { SkeletonModule } from 'primeng/skeleton';
   templateUrl: './adelanto-horas.component.html'
 })
 export class AdelantoHorasComponent implements OnInit {
+  private readonly destroyRef = inject(DestroyRef);
   private readonly coordinadorService = inject(CoordinadorService);
   private readonly adelantoHorasService = inject(AdelantoHorasService);
   private readonly messageService = inject(MessageService);
+
+  readonly formatShortDate = formatShortDate;
 
   readonly estudiantes = signal<SeguimientoEstudiante[]>([]);
   readonly studentOptions = computed(() =>
@@ -64,9 +69,9 @@ export class AdelantoHorasComponent implements OnInit {
   readonly loadingAdelantos = signal(false);
   readonly registrando = signal(false);
 
-  cantidadHoras: number | null = null;
-  actividadesRealizadas = '';
-  justificacion = '';
+  readonly cantidadHoras = signal<number | null>(null);
+  readonly actividadesRealizadas = signal('');
+  readonly justificacion = signal('');
 
   ngOnInit(): void {
     this.cargarEstudiantes();
@@ -74,7 +79,9 @@ export class AdelantoHorasComponent implements OnInit {
 
   cargarEstudiantes(): void {
     this.loadingEstudiantes.set(true);
-    this.coordinadorService.getSeguimiento().subscribe({
+    this.coordinadorService.getSeguimiento().pipe(
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe({
       next: (data) => {
         this.estudiantes.set(data);
         this.loadingEstudiantes.set(false);
@@ -93,7 +100,9 @@ export class AdelantoHorasComponent implements OnInit {
 
   cargarAdelantos(estudianteId: string): void {
     this.loadingAdelantos.set(true);
-    this.adelantoHorasService.getAdelantosPorEstudiante(estudianteId).subscribe({
+    this.adelantoHorasService.getAdelantosPorEstudiante(estudianteId).pipe(
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe({
       next: (data) => {
         this.adelantos.set(Array.isArray(data) ? data : []);
         this.loadingAdelantos.set(false);
@@ -106,7 +115,7 @@ export class AdelantoHorasComponent implements OnInit {
   }
 
   registrar(): void {
-    if (!this.selectedStudentId() || !this.cantidadHoras || !this.actividadesRealizadas.trim() || !this.justificacion.trim()) {
+    if (!this.selectedStudentId() || !this.cantidadHoras() || !this.actividadesRealizadas().trim() || !this.justificacion().trim()) {
       this.messageService.add({ severity: 'warn', summary: 'Campos requeridos', detail: 'Completa todos los campos del formulario' });
       return;
     }
@@ -114,10 +123,12 @@ export class AdelantoHorasComponent implements OnInit {
     this.registrando.set(true);
     this.adelantoHorasService.registrarAdelanto({
       idEstudiante: this.selectedStudentId()!,
-      cantidadHoras: this.cantidadHoras!,
-      actividadesRealizadas: this.actividadesRealizadas.trim(),
-      justificacion: this.justificacion.trim()
-    }).subscribe({
+      cantidadHoras: this.cantidadHoras()!,
+      actividadesRealizadas: this.actividadesRealizadas().trim(),
+      justificacion: this.justificacion().trim()
+    }).pipe(
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe({
       next: () => {
         this.messageService.add({ severity: 'success', summary: 'Registro exitoso', detail: 'El adelanto de horas ha sido registrado' });
         this.resetForm();
@@ -133,7 +144,9 @@ export class AdelantoHorasComponent implements OnInit {
   }
 
   eliminarAdelanto(adelanto: AdelantoHoras): void {
-    this.adelantoHorasService.eliminarAdelanto(adelanto.id).subscribe({
+    this.adelantoHorasService.eliminarAdelanto(adelanto.id).pipe(
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe({
       next: () => {
         this.messageService.add({ severity: 'success', summary: 'Eliminado', detail: 'El adelanto de horas ha sido eliminado' });
         this.cargarAdelantos(this.selectedStudentId()!);
@@ -146,12 +159,8 @@ export class AdelantoHorasComponent implements OnInit {
   }
 
   resetForm(): void {
-    this.cantidadHoras = null;
-    this.actividadesRealizadas = '';
-    this.justificacion = '';
-  }
-
-  formatFecha(fecha: string): string {
-    return new Date(fecha).toLocaleDateString('es-CO', { year: 'numeric', month: 'short', day: 'numeric' });
+    this.cantidadHoras.set(null);
+    this.actividadesRealizadas.set('');
+    this.justificacion.set('');
   }
 }

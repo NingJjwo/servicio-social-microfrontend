@@ -9,3 +9,10 @@ export interface AdelantoHoras {
   identificacionEstudiante: string;
   idRegistradoPor: string;
 }
+
+export interface AdelantoRequest {
+  idEstudiante: string;
+  cantidadHoras: number;
+  actividadesRealizadas: string;
+  justificacion: string;
+}

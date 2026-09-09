@@ -23,7 +23,7 @@
     </p-select>
   </div>
 
-  <ng-container *ngIf="selectedStudent() as student">
+  @if (selectedStudent(); as student) {
 
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
 
@@ -106,63 +106,63 @@
           <p class="text-slate-400 text-[11px] font-bold uppercase tracking-wider mt-1">{{ adelantos().length }} registro(s) encontrado(s)</p>
         </div>
 
-        <ng-container *ngIf="!loadingAdelantos(); else skTable">
-          <ng-container *ngIf="adelantos().length > 0; else emptyTable">
-            <div class="flex-1 overflow-auto">
-              <p-table [value]="adelantos()" [tableStyle]="{ 'min-width': '100%' }"
-                styleClass="p-datatable-sm custom-table">
-                <ng-template pTemplate="header">
-                  <tr class="!bg-slate-50/80">
-                    <th class="!bg-transparent !text-slate-400 !text-[10px] uppercase font-black tracking-[0.2em] !py-4 text-center">Horas</th>
-                    <th class="!bg-transparent !text-slate-400 !text-[10px] uppercase font-black tracking-[0.2em] !py-4 text-left">Actividades</th>
-                    <th class="!bg-transparent !text-slate-400 !text-[10px] uppercase font-black tracking-[0.2em] !py-4 text-center">Fecha</th>
-                    <th class="!bg-transparent !text-slate-400 !text-[10px] uppercase font-black tracking-[0.2em] !py-4 text-center"></th>
-                  </tr>
-                </ng-template>
-                <ng-template pTemplate="body" let-adelanto>
-                  <tr class="group hover:bg-slate-50/50 transition-all duration-200">
-                    <td class="!py-4 text-center">
-                      <span class="px-3 py-1 bg-purple-50 text-purple-700 rounded-lg text-xs font-black border border-purple-100">{{ adelanto.cantidadHoras }}h</span>
-                    </td>
-                    <td class="!py-4">
-                      <span class="text-sm font-bold text-slate-700 line-clamp-2">{{ adelanto.actividadesRealizadas }}</span>
-                    </td>
-                    <td class="!py-4 text-center">
-                      <span class="text-xs font-bold text-slate-400">{{ formatFecha(adelanto.fechaRegistro) }}</span>
-                    </td>
-                    <td class="!py-4 text-center">
-                      <button pButton
-                        icon="pi pi-trash"
-                        (click)="eliminarAdelanto(adelanto)"
-                        pTooltip="Eliminar adelanto"
-                        tooltipPosition="top"
-                        class="!bg-transparent !text-slate-400 !border-none !w-9 !h-9 hover:!text-rose-500 hover:!bg-rose-50 !rounded-xl !transition-all">
-                      </button>
-                    </td>
-                  </tr>
-                </ng-template>
-              </p-table>
-            </div>
-          </ng-container>
-          <ng-template #emptyTable>
-            <div class="flex-1 flex flex-col items-center justify-center py-12 gap-3">
-              <div class="w-16 h-16 rounded-3xl bg-slate-50 flex items-center justify-center">
-                <i class="pi pi-clock text-3xl text-slate-300"></i>
-              </div>
-              <p class="text-slate-400 font-bold uppercase tracking-widest text-[10px]">Sin adelantos registrados</p>
-            </div>
-          </ng-template>
-        </ng-container>
-        <ng-template #skTable>
-          <div class="space-y-4">
-            <p-skeleton *ngFor="let i of [1,2,3]" height="3.5rem" styleClass="rounded-xl"></p-skeleton>
+        @if (!loadingAdelantos()) {
+          @if (adelantos().length > 0) {
+          <div class="flex-1 overflow-auto">
+            <p-table [value]="adelantos()" [tableStyle]="{ 'min-width': '100%' }"
+              styleClass="p-datatable-sm custom-table">
+              <ng-template pTemplate="header">
+                <tr class="!bg-slate-50/80">
+                  <th class="!bg-transparent !text-slate-400 !text-[10px] uppercase font-black tracking-[0.2em] !py-4 text-center">Horas</th>
+                  <th class="!bg-transparent !text-slate-400 !text-[10px] uppercase font-black tracking-[0.2em] !py-4 text-left">Actividades</th>
+                  <th class="!bg-transparent !text-slate-400 !text-[10px] uppercase font-black tracking-[0.2em] !py-4 text-center">Fecha</th>
+                  <th class="!bg-transparent !text-slate-400 !text-[10px] uppercase font-black tracking-[0.2em] !py-4 text-center"></th>
+                </tr>
+              </ng-template>
+              <ng-template pTemplate="body" let-adelanto>
+                <tr class="group hover:bg-slate-50/50 transition-all duration-200">
+                  <td class="!py-4 text-center">
+                    <span class="px-3 py-1 bg-purple-50 text-purple-700 rounded-lg text-xs font-black border border-purple-100">{{ adelanto.cantidadHoras }}h</span>
+                  </td>
+                  <td class="!py-4">
+                    <span class="text-sm font-bold text-slate-700 line-clamp-2">{{ adelanto.actividadesRealizadas }}</span>
+                  </td>
+                  <td class="!py-4 text-center">
+                    <span class="text-xs font-bold text-slate-400">{{ formatShortDate(adelanto.fechaRegistro) }}</span>
+                  </td>
+                  <td class="!py-4 text-center">
+                    <button pButton
+                      icon="pi pi-trash"
+                      (click)="eliminarAdelanto(adelanto)"
+                      pTooltip="Eliminar adelanto"
+                      tooltipPosition="top"
+                      class="!bg-transparent !text-slate-400 !border-none !w-9 !h-9 hover:!text-rose-500 hover:!bg-rose-50 !rounded-xl !transition-all">
+                    </button>
+                  </td>
+                </tr>
+              </ng-template>
+            </p-table>
           </div>
-        </ng-template>
+          } @else {
+          <div class="flex-1 flex flex-col items-center justify-center py-12 gap-3">
+            <div class="w-16 h-16 rounded-3xl bg-slate-50 flex items-center justify-center">
+              <i class="pi pi-clock text-3xl text-slate-300"></i>
+            </div>
+            <p class="text-slate-400 font-bold uppercase tracking-widest text-[10px]">Sin adelantos registrados</p>
+          </div>
+          }
+        } @else {
+          <div class="space-y-4">
+            @for (i of [1,2,3]; track $index) {
+            <p-skeleton height="3.5rem" styleClass="rounded-xl"></p-skeleton>
+            }
+          </div>
+        }
       </div>
 
     </div>
 
-  </ng-container>
+  }
 
 </div>
 
