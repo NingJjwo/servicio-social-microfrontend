@@ -98,10 +98,6 @@ export class AsistenciaDiariaComponent implements OnInit {
     }
   }
 
-  isSeleccionado(idEstudiante: string): boolean {
-    return this.seleccionados().has(idEstudiante);
-  }
-
   registrarMasivo(): void {
     const ids = Array.from(this.seleccionados());
     if (!ids.length) {

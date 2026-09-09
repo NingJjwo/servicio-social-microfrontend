@@ -81,7 +81,7 @@
       <ng-template pTemplate="body" let-est>
         <tr class="hover:bg-slate-50/50 transition-colors">
           <td class="!px-4 !py-3.5">
-            <p-checkbox [binary]="true" [ngModel]="isSeleccionado(est.idEstudiante)"
+            <p-checkbox [binary]="true" [ngModel]="seleccionados().has(est.idEstudiante)"
               (ngModelChange)="toggleSeleccion(est.idEstudiante)">
             </p-checkbox>
           </td>
