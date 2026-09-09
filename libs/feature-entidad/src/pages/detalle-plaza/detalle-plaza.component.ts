@@ -330,7 +330,7 @@ export class DetallePlazaComponent implements OnInit {
       }
     });
 
-    ref?.onClose.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((result: any) => {
+    ref?.onClose.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((result: Actividad | boolean) => {
       if (result) {
         const idToSelect = typeof result === 'object' && result?.id ? result.id : undefined;
         this.cargarActividades(idToSelect);
@@ -350,7 +350,7 @@ export class DetallePlazaComponent implements OnInit {
       }
     });
 
-    ref?.onClose.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((result: any) => {
+    ref?.onClose.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((result: Actividad | boolean) => {
       if (result) {
         this.cargarActividades(actividad.id);
       }
