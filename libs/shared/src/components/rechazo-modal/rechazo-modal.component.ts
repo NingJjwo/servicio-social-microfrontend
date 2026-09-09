@@ -27,7 +27,6 @@ export class RechazoModalComponent {
   confirm() {
     if (this.reason.trim()) {
       this.onConfirm.emit(this.reason);
-      this.isVisible.set(false);
       this.reason = '';
     }
   }
