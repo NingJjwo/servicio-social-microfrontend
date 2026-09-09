@@ -11,6 +11,7 @@ import { OfertaEntidadService } from '@services/ofertas/oferta-entidad.service';
 import { OfertaEntidad } from '@models/ofertas/oferta-entidad.model';
 import { AuthService } from 'shared-auth';
 import { UsuarioService } from '@services/usuarios/usuario.service';
+import { Usuario } from '@models/usuarios/usuario.model';
 import { ModalPlazaComponent } from '../../components/modal-plaza/modal-plaza.component';
 import { AnuncioService } from '@services/anuncios/anuncio.service';
 import { EntidadService } from '@services/entidades/entidad.service';
@@ -50,14 +51,14 @@ export class GestionPlazasComponent implements OnInit {
 
   cargarDatos() {
     const tokenPayload = this.authService.currentUser();
-    let ssId = (tokenPayload as any)?.['ss-id'];
+    let ssId = tokenPayload?.['ss-id'];
     if (Array.isArray(ssId)) ssId = ssId[0];
 
 
-    let tokenEntidadId = (tokenPayload as any)?.['ss-id-ent-edu'] || (tokenPayload as any)?.['id_ent_ss'];
+    let tokenEntidadId = tokenPayload?.['ss-id-ent-edu'] || tokenPayload?.['id_ent_ss'];
     if (Array.isArray(tokenEntidadId)) tokenEntidadId = tokenEntidadId[0];
 
-    const correo = (tokenPayload as any)?.['email'] || (tokenPayload as any)?.['preferred_username'];
+    const correo = tokenPayload?.email || tokenPayload?.preferred_username;
 
     if (tokenEntidadId) {
       this.entidadId = tokenEntidadId;
@@ -78,7 +79,7 @@ export class GestionPlazasComponent implements OnInit {
     }
   }
 
-  private procesarUsuario(usr: any) {
+  private procesarUsuario(usr: Usuario) {
     if (usr.idEntidadSs) {
       this.entidadId = usr.idEntidadSs;
       this.cargarOfertas(this.entidadId!);
@@ -158,7 +159,7 @@ export class GestionPlazasComponent implements OnInit {
   private cargarAnuncios(): void {
     this.anuncioService.getAnuncios().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (resp: AnuncioResponse[]) => this.anuncios.set(resp),
-      error: (err: any) => console.error('Error fetching anuncios:', err)
+      error: (err) => console.error('Error fetching anuncios:', err)
     });
   }
 
