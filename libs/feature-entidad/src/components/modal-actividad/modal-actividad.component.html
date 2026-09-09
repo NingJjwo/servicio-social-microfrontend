@@ -23,11 +23,11 @@
         pInputText
         formControlName="titulo"
         placeholder="Ej: Taller de Inducción y Registro"
-        [class.ng-invalid]="isFieldInvalid('titulo')"
-        [class.ng-dirty]="isFieldInvalid('titulo')"
+        [class.ng-invalid]="form.get('titulo') | fieldInvalid: submitAttempted"
+        [class.ng-dirty]="form.get('titulo') | fieldInvalid: submitAttempted"
         class="w-full bg-slate-50 border border-slate-300 text-slate-800 focus:bg-white focus:border-[var(--p-primary-entidad-500)] focus:ring-2 focus:ring-[var(--p-primary-entidad-500)]/20 rounded-xl p-3 transition-all hover:border-slate-400 text-sm shadow-sm"
       />
-      @if (isFieldInvalid('titulo')) {
+      @if (form.get('titulo') | fieldInvalid: submitAttempted) {
         <small class="text-red-500 font-medium text-xs flex items-center gap-1 mt-0.5">
           <i class="pi pi-exclamation-circle text-xs"></i> El título es requerido.
         </small>
@@ -47,12 +47,12 @@
           optionValue="value"
           placeholder="Selecciona el tipo..."
           appendTo="body"
-          [class.ng-invalid]="isFieldInvalid('tipo')"
-          [class.ng-dirty]="isFieldInvalid('tipo')"
+          [class.ng-invalid]="form.get('tipo') | fieldInvalid: submitAttempted"
+          [class.ng-dirty]="form.get('tipo') | fieldInvalid: submitAttempted"
           styleClass="w-full !rounded-xl bg-slate-50 border-slate-300 shadow-sm"
         >
         </p-select>
-        @if (isFieldInvalid('tipo')) {
+        @if (form.get('tipo') | fieldInvalid: submitAttempted) {
           <small class="text-red-500 font-medium text-xs flex items-center gap-1 mt-0.5">
             <i class="pi pi-exclamation-circle text-xs"></i> Selecciona un tipo válido.
           </small>
@@ -69,12 +69,12 @@
           [max]="200"
           [showButtons]="true"
           suffix=" horas"
-          [class.ng-invalid]="isFieldInvalid('valorHoras')"
-          [class.ng-dirty]="isFieldInvalid('valorHoras')"
+          [class.ng-invalid]="form.get('valorHoras') | fieldInvalid: submitAttempted"
+          [class.ng-dirty]="form.get('valorHoras') | fieldInvalid: submitAttempted"
           styleClass="w-full shadow-sm"
           inputStyleClass="bg-slate-50 border border-slate-300 text-slate-800 focus:bg-white focus:border-[var(--p-primary-entidad-500)] focus:ring-2 focus:ring-[var(--p-primary-entidad-500)]/20 rounded-l-xl p-3 transition-all hover:border-slate-400 text-sm"
         ></p-inputNumber>
-        @if (isFieldInvalid('valorHoras')) {
+        @if (form.get('valorHoras') | fieldInvalid: submitAttempted) {
           <small class="text-red-500 font-medium text-xs flex items-center gap-1 mt-0.5">
             <i class="pi pi-exclamation-circle text-xs"></i> Debe asignar al menos 1 hora.
           </small>
@@ -92,11 +92,11 @@
         formControlName="descripcion"
         rows="3"
         placeholder="Detalla los objetivos, metodología o instrucciones de la actividad..."
-        [class.ng-invalid]="isFieldInvalid('descripcion')"
-        [class.ng-dirty]="isFieldInvalid('descripcion')"
+        [class.ng-invalid]="form.get('descripcion') | fieldInvalid: submitAttempted"
+        [class.ng-dirty]="form.get('descripcion') | fieldInvalid: submitAttempted"
         class="w-full bg-slate-50 border border-slate-300 text-slate-800 focus:bg-white focus:border-[var(--p-primary-entidad-500)] focus:ring-2 focus:ring-[var(--p-primary-entidad-500)]/20 rounded-xl p-3 transition-all hover:border-slate-400 text-sm shadow-sm"
       ></textarea>
-      @if (isFieldInvalid('descripcion')) {
+      @if (form.get('descripcion') | fieldInvalid: submitAttempted) {
         <small class="text-red-500 font-medium text-xs flex items-center gap-1 mt-0.5">
           <i class="pi pi-exclamation-circle text-xs"></i> La descripción es requerida.
         </small>
@@ -117,12 +117,12 @@
           hourFormat="12"
           appendTo="body"
           placeholder="dd/mm/aaaa --:--"
-          [class.ng-invalid]="isFieldInvalid('horaInicio')"
-          [class.ng-dirty]="isFieldInvalid('horaInicio')"
+          [class.ng-invalid]="form.get('horaInicio') | fieldInvalid: submitAttempted"
+          [class.ng-dirty]="form.get('horaInicio') | fieldInvalid: submitAttempted"
           styleClass="w-full shadow-sm"
           inputStyleClass="bg-slate-50 border border-slate-300 text-slate-800 focus:bg-white focus:border-[var(--p-primary-entidad-500)] focus:ring-2 focus:ring-[var(--p-primary-entidad-500)]/20 rounded-l-xl p-3 transition-all hover:border-slate-400 text-sm"
         ></p-datepicker>
-        @if (isFieldInvalid('horaInicio')) {
+        @if (form.get('horaInicio') | fieldInvalid: submitAttempted) {
           <small class="text-red-500 font-medium text-xs flex items-center gap-1 mt-0.5">
             <i class="pi pi-exclamation-circle text-xs"></i> Fecha y hora de inicio requerida.
           </small>
@@ -141,12 +141,12 @@
           hourFormat="12"
           appendTo="body"
           placeholder="dd/mm/aaaa --:--"
-          [class.ng-invalid]="isFieldInvalid('horaFin')"
-          [class.ng-dirty]="isFieldInvalid('horaFin')"
+          [class.ng-invalid]="form.get('horaFin') | fieldInvalid: submitAttempted"
+          [class.ng-dirty]="form.get('horaFin') | fieldInvalid: submitAttempted"
           styleClass="w-full shadow-sm"
           inputStyleClass="bg-slate-50 border border-slate-300 text-slate-800 focus:bg-white focus:border-[var(--p-primary-entidad-500)] focus:ring-2 focus:ring-[var(--p-primary-entidad-500)]/20 rounded-l-xl p-3 transition-all hover:border-slate-400 text-sm"
         ></p-datepicker>
-        @if (isFieldInvalid('horaFin')) {
+        @if (form.get('horaFin') | fieldInvalid: submitAttempted) {
           <small class="text-red-500 font-medium text-xs flex items-center gap-1 mt-0.5">
             <i class="pi pi-exclamation-circle text-xs"></i> Fecha y hora de fin requerida.
           </small>
