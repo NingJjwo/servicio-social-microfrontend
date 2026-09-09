@@ -1,4 +1,5 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, DestroyRef, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { ButtonModule } from 'primeng/button';
@@ -34,6 +35,7 @@ export class GestionPlazasComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly anuncioService = inject(AnuncioService);
   private readonly entidadService = inject(EntidadService);
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly ofertas = signal<OfertaEntidad[]>([]);
   readonly anuncios = signal<AnuncioResponse[]>([]);
@@ -62,12 +64,12 @@ export class GestionPlazasComponent implements OnInit {
       this.cargarOfertas(this.entidadId!);
       this.cargarResumen(this.entidadId!);
     } else if (ssId) {
-      this.usuarioService.getUsuario(ssId).subscribe({
+      this.usuarioService.getUsuario(ssId).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
         next: (usr) => this.procesarUsuario(usr),
         error: (err) => console.error('Error al llamar a getUsuario:', err)
       });
     } else if (correo) {
-      this.usuarioService.getUsuarioByCorreo(correo).subscribe({
+      this.usuarioService.getUsuarioByCorreo(correo).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
         next: (usr) => this.procesarUsuario(usr),
         error: (err) => console.error('Error al llamar a getUsuarioByCorreo:', err)
       });
@@ -88,7 +90,7 @@ export class GestionPlazasComponent implements OnInit {
 
   cargarResumen(entidadId?: string) {
     this.cargandoResumen.set(true);
-    this.entidadService.getDashboardResumen(entidadId).subscribe({
+    this.entidadService.getDashboardResumen(entidadId).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (resumen) => {
         this.resumenEntidad.set(resumen);
         this.cargandoResumen.set(false);
@@ -114,7 +116,7 @@ export class GestionPlazasComponent implements OnInit {
     });
 
     if (ref) {
-      ref.onClose.subscribe(result => {
+      ref.onClose.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(result => {
         if (result) {
           this.cargarOfertas(this.entidadId!);
           this.messageService.add({ severity: 'success', summary: 'Éxito', detail: 'Plaza creada exitosamente' });
@@ -134,7 +136,7 @@ export class GestionPlazasComponent implements OnInit {
     });
 
     if (ref) {
-      ref.onClose.subscribe(result => {
+      ref.onClose.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(result => {
         if (result) {
           this.cargarOfertas(this.entidadId!);
           this.messageService.add({ severity: 'success', summary: 'Éxito', detail: 'Plaza actualizada exitosamente' });
@@ -144,7 +146,7 @@ export class GestionPlazasComponent implements OnInit {
   }
 
   cargarOfertas(entidadId: string) {
-    this.ofertaService.getByEntidadSs(entidadId).subscribe(data => {
+    this.ofertaService.getByEntidadSs(entidadId).pipe(takeUntilDestroyed(this.destroyRef)).subscribe(data => {
       this.ofertas.set(data);
     });
   }
@@ -154,7 +156,7 @@ export class GestionPlazasComponent implements OnInit {
   }
 
   private cargarAnuncios(): void {
-    this.anuncioService.getAnuncios().subscribe({
+    this.anuncioService.getAnuncios().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (resp: AnuncioResponse[]) => this.anuncios.set(resp),
       error: (err: any) => console.error('Error fetching anuncios:', err)
     });
@@ -162,7 +164,7 @@ export class GestionPlazasComponent implements OnInit {
 
   marcarAnuncioLeido(anuncio: AnuncioResponse): void {
     if (anuncio.leido) return;
-    this.anuncioService.marcarComoLeido(anuncio.id).subscribe({
+    this.anuncioService.marcarComoLeido(anuncio.id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: () => {
         this.anuncios.update((list: AnuncioResponse[]) => list.map((a: AnuncioResponse) => a.id === anuncio.id ? { ...a, leido: true } : a));
       }
