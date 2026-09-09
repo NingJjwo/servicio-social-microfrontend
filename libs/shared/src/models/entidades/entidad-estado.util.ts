@@ -15,3 +15,11 @@ export const ENTIDAD_ESTADO_LABEL: Record<EstadoEntidad, string> = {
   [EstadoEntidad.RECHAZADA]: 'Rechazada',
   [EstadoEntidad.SUSPENDIDA]: 'Suspendida'
 };
+
+export function estadoLabelOf(estado: EstadoEntidad): string {
+  return ENTIDAD_ESTADO_LABEL[estado] ?? estado;
+}
+
+export function estadoSeverityOf(estado: EstadoEntidad): EstadoEntidadSeverity {
+  return ENTIDAD_ESTADO_SEVERITY[estado] ?? 'secondary';
+}
