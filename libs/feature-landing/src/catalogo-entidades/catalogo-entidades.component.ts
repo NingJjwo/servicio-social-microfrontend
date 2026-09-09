@@ -1,4 +1,5 @@
-import { Component, OnInit, inject, signal, computed, OnDestroy } from '@angular/core';
+import { Component, OnInit, inject, signal, computed, DestroyRef } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { SelectModule } from 'primeng/select';
@@ -23,6 +24,7 @@ import { OfertaEntidadService } from '@services/ofertas/oferta-entidad.service';
 import { OfertaEntidad } from '@models/ofertas/oferta-entidad.model';
 import { PostulacionService } from '@services/postulaciones/postulacion.service';
 import { Postulacion } from '@models/postulaciones/postulacion.model';
+import { extractDominantColor } from '../utils/color-extractor.util';
 
 export interface FilteredOffer extends OfertaEntidad {
   isActive: boolean;
@@ -39,7 +41,7 @@ export interface FilteredOffer extends OfertaEntidad {
   providers: [DialogService, MessageService],
   templateUrl: './catalogo-entidades.component.html',
 })
-export class CatalogoEntidadesComponent implements OnInit, OnDestroy {
+export class CatalogoEntidadesComponent implements OnInit {
   private readonly ofertaService = inject(OfertaEntidadService);
   private readonly deptoService = inject(DepartamentoService);
   private readonly municipioService = inject(MunicipioService);
@@ -47,190 +49,159 @@ export class CatalogoEntidadesComponent implements OnInit, OnDestroy {
   private readonly messageService = inject(MessageService);
   private readonly postulacionService = inject(PostulacionService);
   private readonly authService = inject(AuthService);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly backendUrl = environment.apiUrl.replace('/api', '');
 
   private generatedUrls: string[] = [];
-
 
   readonly offers = signal<OfertaEntidad[]>([]);
   readonly departments = signal<Departamento[]>([]);
   readonly municipalities = signal<Municipio[]>([]);
   readonly studentPostulations = signal<Postulacion[]>([]);
 
-
   readonly selectedDepartment = signal<Departamento | null>(null);
   readonly selectedMunicipio = signal<Municipio | null>(null);
-
 
   readonly isUserAcceptedInAny = computed(() =>
     this.studentPostulations().some(p => p.estado === true)
   );
 
   readonly filteredOffers = computed<FilteredOffer[]>(() => {
-    const postulations = this.studentPostulations();
+    const mapped = this.offers().map(o => this.mapToFilteredOffer(o));
+    return this.applyLocationFilters(mapped);
+  });
 
-    const list: FilteredOffer[] = this.offers().map(o => {
-      const userPostulacion = postulations.find(p => p.idOfertaEntSs === o.id);
+  constructor() {
+    this.destroyRef.onDestroy(() => {
+      this.generatedUrls.forEach(url => URL.revokeObjectURL(url));
+    });
+  }
+
+  ngOnInit() {
+    this.cargarOfertas();
+    this.cargarDepartamentos();
+    this.cargarPostulaciones();
+  }
+
+  private cargarOfertas(): void {
+    this.ofertaService.getAll()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(data => this.processOfferColors(data));
+  }
+
+  private cargarDepartamentos(): void {
+    this.deptoService.getAll()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(data => this.departments.set(data));
+  }
+
+  private cargarPostulaciones(): void {
+    const tokenPayload = this.authService.currentUser();
+    const ssId = (tokenPayload as Record<string, unknown>)?.['ss-id'] as string | undefined;
+    if (!ssId) return;
+
+    this.postulacionService.getByEstudiante(ssId)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (data) => this.studentPostulations.set(data),
+        error: (err) => console.error('Error fetching student postulations:', err)
+      });
+  }
+
+  private async processOfferColors(offers: OfertaEntidad[]): Promise<void> {
+    const updatedOffers = await Promise.all(offers.map(async (o) => {
+      const authLogoUrl = await this.fetchAuthenticatedImage(o);
+      const colors = await extractDominantColor(authLogoUrl);
+
       return {
         ...o,
-        isActive: new Date(o.fechaFin) > new Date(),
-        userPostulacion: userPostulacion,
-        isAcceptedHere: userPostulacion?.estado === true,
-        dominantColor: (o as any).dominantColor || 'linear-gradient(to bottom right, var(--p-primary-entidad-600), var(--p-primary-entidad-500))',
-        brandColor: (o as any).brandColor || 'var(--p-primary-entidad-600)'
-      } as FilteredOffer;
-    });
+        imageUrl: authLogoUrl,
+        dominantColor: colors?.gradient,
+        brandColor: colors?.base
+      };
+    }));
 
+    this.offers.set(updatedOffers);
+  }
+
+  private async fetchAuthenticatedImage(offer: OfertaEntidad): Promise<string> {
+    if (!offer.imageUrl) return '';
+
+    const fullUrl = offer.imageUrl.startsWith('http') ? offer.imageUrl : `${this.backendUrl}${offer.imageUrl}`;
+    try {
+      const authLogoUrl = await firstValueFrom(this.authService.getAuthenticatedImage(fullUrl));
+      this.generatedUrls.push(authLogoUrl);
+      return authLogoUrl;
+    } catch (error) {
+      console.error(`Error fetching authenticated image for offer ${offer.id}:`, error);
+      return '';
+    }
+  }
+
+  private mapToFilteredOffer(o: OfertaEntidad): FilteredOffer {
+    const postulations = this.studentPostulations();
+    const userPostulacion = postulations.find(p => p.idOfertaEntSs === o.id);
+    const offerWithColors = o as unknown as Record<string, unknown>;
+
+    return {
+      ...o,
+      isActive: new Date(o.fechaFin) > new Date(),
+      userPostulacion,
+      isAcceptedHere: userPostulacion?.estado === true,
+      dominantColor: (offerWithColors['dominantColor'] as string) || 'linear-gradient(to bottom right, var(--p-primary-entidad-600), var(--p-primary-entidad-500))',
+      brandColor: (offerWithColors['brandColor'] as string) || 'var(--p-primary-entidad-600)'
+    };
+  }
+
+  private applyLocationFilters(offers: FilteredOffer[]): FilteredOffer[] {
+    let filtered = [...offers];
     const depto = this.selectedDepartment();
     const muni = this.selectedMunicipio();
-
-    let filtered = [...list];
 
     if (depto) {
       filtered = filtered.filter(o => o.departamento === depto.nombre);
     }
-
     if (muni) {
       filtered = filtered.filter(o => o.municipio === muni.nombre);
     }
 
     return filtered;
-  });
-
-  ngOnInit() {
-    this.ofertaService.getAll().subscribe(data => {
-      this.processOfferColors(data);
-    });
-    this.deptoService.getAll().subscribe(data => this.departments.set(data));
-    this.cargarPostulaciones();
   }
 
-  private async processOfferColors(offers: OfertaEntidad[]) {
-    const updatedOffers = await Promise.all(offers.map(async (o) => {
-      let authLogoUrl = '';
-
-      if (o.imageUrl) {
-        const fullUrl = o.imageUrl.startsWith('http') ? o.imageUrl : `${this.backendUrl}${o.imageUrl}`;
-        try {
-
-          authLogoUrl = await firstValueFrom(this.authService.getAuthenticatedImage(fullUrl));
-          this.generatedUrls.push(authLogoUrl);
-        } catch (error) {
-          console.error(`Error fetching authenticated image for offer ${o.id}:`, error);
-          authLogoUrl = '';
-        }
-      }
-
-      const colors = await this.extractDominantColor(authLogoUrl);
-
-      return {
-        ...o,
-        imageUrl: authLogoUrl,
-        dominantColor: colors?.gradient || null,
-        brandColor: colors?.base || null
-      };
-    }));
-
-    this.offers.set(updatedOffers as any);
-  }
-
-  ngOnDestroy() {
-    this.generatedUrls.forEach(url => URL.revokeObjectURL(url));
-  }
-
-  private extractDominantColor(url: string): Promise<any> {
-    const fallback = 'linear-gradient(to bottom right, var(--p-primary-entidad-600), var(--p-primary-entidad-500))';
-    return new Promise((resolve) => {
-      const img = new Image();
-      img.crossOrigin = 'Anonymous';
-      img.onload = () => {
-        const canvas = document.createElement('canvas');
-        const ctx = canvas.getContext('2d');
-        if (!ctx) return resolve(fallback);
-
-        canvas.width = 10;
-        canvas.height = 10;
-        ctx.drawImage(img, 0, 0, 10, 10);
-
-        const data = ctx.getImageData(0, 0, 10, 10).data;
-        let r = 0, g = 0, b = 0, count = 0;
-
-        for (let i = 0; i < data.length; i += 4) {
-          if (data[i] < 245 || data[i + 1] < 245 || data[i + 2] < 245) {
-            r += data[i];
-            g += data[i + 1];
-            b += data[i + 2];
-            count++;
-          }
-        }
-
-        if (count === 0) return resolve(fallback);
-
-        r = Math.floor(r / count);
-        g = Math.floor(g / count);
-        b = Math.floor(b / count);
-
-        const color = `rgb(${r}, ${g}, ${b})`;
-        const darker = `rgb(${Math.max(0, r - 30)}, ${Math.max(0, g - 30)}, ${Math.max(0, b - 30)})`;
-
-        resolve({
-          base: color,
-          gradient: `linear-gradient(to bottom right, ${color}, ${darker})`
-        } as any);
-      };
-      img.onerror = () => resolve(null as any);
-      img.src = url;
-    });
-  }
-
-  private cargarPostulaciones() {
-    const tokenPayload = this.authService.currentUser();
-    const ssId = (tokenPayload as any)?.['ss-id'];
-    if (ssId) {
-      this.postulacionService.getByEstudiante(ssId).subscribe({
-        next: (data) => this.studentPostulations.set(data),
-        error: (err) => console.error('Error fetching student postulations:', err)
-      });
-    }
-  }
-
-  onDepartmentChange(event: any) {
-    const depto = event.value as Departamento;
+  onDepartmentChange(event: { value: Departamento }): void {
+    const depto = event.value;
     this.selectedDepartment.set(depto);
     this.selectedMunicipio.set(null);
 
-    if (depto && depto.id) {
-      this.municipioService.getAllByDepartamento(depto.id).subscribe({
-        next: (data) => this.municipalities.set(data),
-        error: (err) => console.error('Error fetching municipios:', err)
-      });
+    if (depto?.id) {
+      this.cargarMunicipios(depto.id);
     } else {
       this.municipalities.set([]);
     }
   }
 
-  onMunicipioChange(event: any) {
-    this.selectedMunicipio.set(event.value as Municipio);
+  private cargarMunicipios(departamentoId: string): void {
+    this.municipioService.getAllByDepartamento(departamentoId)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (data) => this.municipalities.set(data),
+        error: (err) => console.error('Error fetching municipios:', err)
+      });
   }
 
-  openInscripcionModal(offer: any) {
-    const ssId = (this.authService.currentUser() as any)?.['ss-id'] ?? null;
+  onMunicipioChange(event: { value: Municipio }): void {
+    this.selectedMunicipio.set(event.value);
+  }
+
+  openInscripcionModal(offer: FilteredOffer): void {
+    const estudianteId = this.getEstudianteId();
     const ref = this.dialogService.open(ModalInscripcionComponent, {
       header: 'Detalles de la Oferta',
       width: '500px',
       height: 'auto',
       contentStyle: { overflow: 'hidden', padding: '0' },
       baseZIndex: 10000,
-      data: {
-        offer: offer,
-        userPostulacion: offer.userPostulacion,
-        isUserAcceptedInAny: this.isUserAcceptedInAny(),
-        dominantColor: offer.dominantColor,
-        brandColor: offer.brandColor,
-        estudianteId: ssId,
-        submit: (ofertaId: string, estudianteId: string) =>
-          this.postulacionService.postular({ idEstudiante: estudianteId, idOfertaEntSs: ofertaId }),
-      },
+      data: this.buildModalData(offer, estudianteId),
       breakpoints: {
         '960px': '75vw',
         '640px': '90vw'
@@ -238,12 +209,28 @@ export class CatalogoEntidadesComponent implements OnInit, OnDestroy {
       styleClass: 'custom-modal-inscription'
     });
 
-    if (ref) {
-      ref.onClose.subscribe((refresh: boolean) => {
-        if (refresh) {
-          this.cargarPostulaciones();
-        }
+    ref?.onClose
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((refresh: boolean) => {
+        if (refresh) this.cargarPostulaciones();
       });
-    }
+  }
+
+  private getEstudianteId(): string | null {
+    const tokenPayload = this.authService.currentUser();
+    return (tokenPayload as Record<string, unknown>)?.['ss-id'] as string | null;
+  }
+
+  private buildModalData(offer: FilteredOffer, estudianteId: string | null): Record<string, unknown> {
+    return {
+      offer,
+      userPostulacion: offer.userPostulacion,
+      isUserAcceptedInAny: this.isUserAcceptedInAny(),
+      dominantColor: offer.dominantColor,
+      brandColor: offer.brandColor,
+      estudianteId,
+      submit: (ofertaId: string, estudianteIdParam: string) =>
+        this.postulacionService.postular({ idEstudiante: estudianteIdParam, idOfertaEntSs: ofertaId }),
+    };
   }
 }
