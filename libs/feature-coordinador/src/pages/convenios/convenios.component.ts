@@ -25,6 +25,7 @@ import { FileUploadModule } from 'primeng/fileupload';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { EntidadService } from '@services/entidades/entidad.service';
 import { Entidad } from '@models/entidades/entidad.model';
+import { formatShortDate } from '@shared';
 
 const ESTADO_LABELS: Record<EstadoConvenio, string> = {
   [EstadoConvenio.ACTIVO]: 'Activo',
@@ -347,10 +348,7 @@ export class ConveniosComponent implements OnInit {
   }
 
   formatFecha(f: string): string {
-    if (!f) return '—';
-    return new Date(f + 'T00:00:00').toLocaleDateString('es-CO', {
-      day: '2-digit', month: 'short', year: 'numeric'
-    });
+    return formatShortDate(f ? `${f}T00:00:00` : f);
   }
 
   anioConvenio(fechaFin: string): string {
