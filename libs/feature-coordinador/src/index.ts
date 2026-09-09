@@ -16,7 +16,6 @@ export * from './pages/dashboard/dashboard-coordinador.component';
 export * from './pages/gestion-anuncios/gestion-anuncios.component';
 export * from './pages/inicio/inicio.component';
 export * from './pages/retroalimentacion/retroalimentacion.component';
-export * from './pages/solicitudes/solicitudes.component';
 export * from './services/adelanto-horas.service';
 export * from './services/convenio.service';
 export * from './services/coordinador.service';
