@@ -2,7 +2,6 @@
     <p-toast />
     <p-confirmDialog />
 
-    <!-- HEADER -->
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
             <h1 class="text-2xl font-black text-slate-800 tracking-tight">Anuncios Institucionales</h1>
@@ -13,7 +12,6 @@
         </p-button>
     </div>
 
-    <!-- TABLE -->
     <div class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
         <p-table [value]="anuncios()" [loading]="loading()" [rows]="10" [paginator]="true"
             responsiveLayout="scroll" styleClass="p-datatable-sm" [rowHover]="true">
@@ -30,9 +28,14 @@
                 <tr class="border-b border-slate-50 transition-colors hover:bg-slate-50/30">
                     <td class="!px-6">
                         <div class="flex items-center gap-2">
-                            <p-tag *ngIf="a.urgente" value="Urgente" severity="danger" styleClass="!rounded-lg !text-[10px] !px-2"></p-tag>
-                            <p-tag *ngIf="a.archivado" value="Archivado" severity="secondary" styleClass="!rounded-lg !text-[10px] !px-2"></p-tag>
-                            <p-tag *ngIf="!a.archivado" value="Activo" severity="success" styleClass="!rounded-lg !text-[10px] !px-2"></p-tag>
+                            @if (a.urgente) {
+                            <p-tag value="Urgente" severity="danger" styleClass="!rounded-lg !text-[10px] !px-2"></p-tag>
+                            }
+                            @if (a.archivado) {
+                            <p-tag value="Archivado" severity="secondary" styleClass="!rounded-lg !text-[10px] !px-2"></p-tag>
+                            } @else {
+                            <p-tag value="Activo" severity="success" styleClass="!rounded-lg !text-[10px] !px-2"></p-tag>
+                            }
                         </div>
                     </td>
                     <td class="!px-6">
@@ -57,7 +60,7 @@
                             <button pButton icon="pi pi-pencil" (click)="abrirEditar(a)"
                                 pTooltip="Editar" tooltipPosition="top"
                                 class="!p-button-text !p-button-info !p-button-sm !rounded-xl hover:!bg-blue-50"></button>
-                            
+
                             <button pButton (click)="toggleArchivo(a)"
                                 [icon]="a.archivado ? 'pi pi-upload' : 'pi pi-box'"
                                 [pTooltip]="a.archivado ? 'Desarchivar' : 'Archivar'" tooltipPosition="top"
@@ -83,27 +86,30 @@
         </p-table>
     </div>
 
-    <!-- MODAL REGISTRO -->
-    <p-dialog [(visible)]="showModal" [header]="anuncioSeleccionado ? 'Editar Anuncio' : 'Publicar Anuncio'" [modal]="true" [style]="{width: '550px'}"
+    <p-dialog [(visible)]="showModal" [header]="anuncioSeleccionado() ? 'Editar Anuncio' : 'Publicar Anuncio'" [modal]="true" [style]="{width: '550px'}"
         [draggable]="false" [resizable]="false" styleClass="custom-dialog">
         <form [formGroup]="formAnuncio" class="space-y-5 pt-4">
-            
+
             <div class="flex flex-col gap-2">
                 <label class="text-xs font-black text-slate-500 uppercase tracking-wider">Título del anuncio</label>
                 <input pInputText formControlName="titulo" placeholder="Ej: Nueva convocatoria de plazas"
                     class="!rounded-xl !border-slate-200 !p-3 !text-sm focus:!ring-2 focus:!ring-indigo-100 transition-all">
-                <small class="text-red-500 font-medium" *ngIf="formAnuncio.get('titulo')?.touched && formAnuncio.get('titulo')?.invalid">
+                @if (formAnuncio.get('titulo')?.touched && formAnuncio.get('titulo')?.invalid) {
+                <small class="text-red-500 font-medium">
                     El título es obligatorio (máx 150 caracteres).
                 </small>
+                }
             </div>
 
             <div class="flex flex-col gap-2">
                 <label class="text-xs font-black text-slate-500 uppercase tracking-wider">Contenido / Mensaje</label>
                 <textarea pTextarea formControlName="contenido" [rows]="4" placeholder="Escribe el mensaje aquí..."
                     class="!rounded-xl !border-slate-200 !p-3 !text-sm focus:!ring-2 focus:!ring-indigo-100 transition-all"></textarea>
-                <small class="text-red-500 font-medium" *ngIf="formAnuncio.get('contenido')?.touched && formAnuncio.get('contenido')?.invalid">
+                @if (formAnuncio.get('contenido')?.touched && formAnuncio.get('contenido')?.invalid) {
+                <small class="text-red-500 font-medium">
                     El contenido no puede estar vacío.
                 </small>
+                }
             </div>
 
             <div class="grid grid-cols-2 gap-4">
@@ -115,14 +121,14 @@
                 <div class="flex flex-col gap-2">
                     <label class="text-xs font-black text-slate-500 uppercase tracking-wider">Vigencia (Opcional)</label>
                     <p-datepicker formControlName="fechaExpiracion" [showTime]="true" [showIcon]="true"
-                        styleClass="w-full custom-calendar" appendTo="body" dateFormat="dd/mm/yy" 
+                        styleClass="w-full custom-calendar" appendTo="body" dateFormat="dd/mm/yy"
                         placeholder="Sin fecha límite"></p-datepicker>
                 </div>
             </div>
 
             <div class="flex flex-col gap-2">
                 <label class="text-xs font-black text-slate-500 uppercase tracking-wider">Audiencia Objetivo</label>
-                <p-select [options]="audiencias" formControlName="audiencia" 
+                <p-select [options]="audiencias" formControlName="audiencia"
                     styleClass="w-full !rounded-xl !border-slate-200 focus:!ring-2 focus:!ring-indigo-100 transition-all">
                 </p-select>
             </div>
@@ -136,7 +142,7 @@
             </div>
 
             <div class="flex justify-end gap-3 pt-4 border-t border-slate-50">
-                <p-button label="Cancelar" styleClass="p-button-text p-button-secondary !rounded-xl" (onClick)="showModal = false"></p-button>
+                <p-button label="Cancelar" styleClass="p-button-text p-button-secondary !rounded-xl" (onClick)="showModal.set(false)"></p-button>
                 <p-button label="Publicar" icon="pi pi-send" [loading]="guardando()" (onClick)="guardar()"
                     styleClass="!bg-indigo-600 !border-indigo-600 !rounded-xl !px-8 !py-2.5 shadow-lg shadow-indigo-100 transition-all hover:-translate-y-0.5">
                 </p-button>

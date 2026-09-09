@@ -1,4 +1,5 @@
-import { Component, OnInit, inject, signal, computed } from '@angular/core';
+import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { AnuncioService } from '@services/anuncios/anuncio.service';
@@ -18,6 +19,16 @@ import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ToastModule } from 'primeng/toast';
 import { TooltipModule } from 'primeng/tooltip';
 
+const AUDIENCIA_LABELS: Record<Audiencia, string> = {
+  TODOS: 'Todos',
+  ESTUDIANTES: 'Estudiantes',
+  ENTIDADES: 'Entidades'
+};
+
+function getAudienciaLabel(val: Audiencia): string {
+  return AUDIENCIA_LABELS[val] ?? val;
+}
+
 @Component({
   selector: 'app-gestion-anuncios',
   standalone: true,
@@ -32,6 +43,7 @@ import { TooltipModule } from 'primeng/tooltip';
   styleUrl: './gestion-anuncios.component.scss'
 })
 export class GestionAnunciosComponent implements OnInit {
+  private readonly destroyRef = inject(DestroyRef);
   private readonly anuncioService = inject(AnuncioService);
   private readonly fb = inject(FormBuilder);
   private readonly messageService = inject(MessageService);
@@ -40,12 +52,13 @@ export class GestionAnunciosComponent implements OnInit {
   readonly anuncios = signal<AnuncioResponse[]>([]);
   readonly loading = signal(true);
   readonly guardando = signal(false);
+  readonly showModal = signal(false);
+  readonly anuncioSeleccionado = signal<AnuncioResponse | null>(null);
+  readonly getAudienciaLabel = getAudienciaLabel;
 
-  showModal = false;
-  anuncioSeleccionado: AnuncioResponse | null = null;
   formAnuncio!: FormGroup;
 
-  audiencias: { label: string, value: Audiencia }[] = [
+  readonly audiencias: { label: string, value: Audiencia }[] = [
     { label: 'Todos', value: 'TODOS' },
     { label: 'Estudiantes', value: 'ESTUDIANTES' },
     { label: 'Entidades', value: 'ENTIDADES' }
@@ -69,7 +82,9 @@ export class GestionAnunciosComponent implements OnInit {
 
   cargarAnuncios(): void {
     this.loading.set(true);
-    this.anuncioService.getAnunciosAdmin().subscribe({
+    this.anuncioService.getAnunciosAdmin().pipe(
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe({
       next: (resp) => {
         this.anuncios.set(resp);
         this.loading.set(false);
@@ -82,17 +97,17 @@ export class GestionAnunciosComponent implements OnInit {
   }
 
   abrirNuevo(): void {
-    this.anuncioSeleccionado = null;
+    this.anuncioSeleccionado.set(null);
     this.formAnuncio.reset({
       fechaPublicacion: new Date(),
       urgente: false,
       audiencia: 'TODOS'
     });
-    this.showModal = true;
+    this.showModal.set(true);
   }
 
   abrirEditar(anuncio: AnuncioResponse): void {
-    this.anuncioSeleccionado = anuncio;
+    this.anuncioSeleccionado.set(anuncio);
     this.formAnuncio.patchValue({
       titulo: anuncio.titulo,
       contenido: anuncio.contenido,
@@ -101,7 +116,7 @@ export class GestionAnunciosComponent implements OnInit {
       urgente: anuncio.urgente,
       audiencia: anuncio.audiencia
     });
-    this.showModal = true;
+    this.showModal.set(true);
   }
 
   guardar(): void {
@@ -112,17 +127,20 @@ export class GestionAnunciosComponent implements OnInit {
 
     this.guardando.set(true);
     const request: AnuncioRequest = this.formAnuncio.value;
+    const anuncio = this.anuncioSeleccionado();
 
-    const obs = this.anuncioSeleccionado 
-      ? this.anuncioService.actualizarAnuncio(this.anuncioSeleccionado.id, request)
+    const obs = anuncio
+      ? this.anuncioService.actualizarAnuncio(anuncio.id, request)
       : this.anuncioService.crearAnuncio(request);
 
-    obs.subscribe({
+    obs.pipe(
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe({
       next: () => {
-        const msg = this.anuncioSeleccionado ? 'Anuncio actualizado' : 'Anuncio publicado';
+        const msg = anuncio ? 'Anuncio actualizado' : 'Anuncio publicado';
         this.messageService.add({ severity: 'success', summary: 'Éxito', detail: msg });
         this.cargarAnuncios();
-        this.showModal = false;
+        this.showModal.set(false);
         this.guardando.set(false);
       },
       error: (err) => {
@@ -135,7 +153,7 @@ export class GestionAnunciosComponent implements OnInit {
 
   toggleArchivo(anuncio: AnuncioResponse): void {
     const accion = anuncio.archivado ? 'desarchivar' : 'archivar';
-    const msg = anuncio.archivado 
+    const msg = anuncio.archivado
       ? `¿Estás seguro de desarchivar el anuncio "${anuncio.titulo}"? Volverá a ser visible para los usuarios.`
       : `¿Estás seguro de archivar el anuncio "${anuncio.titulo}"? Dejará de ser visible para los usuarios.`;
 
@@ -147,18 +165,24 @@ export class GestionAnunciosComponent implements OnInit {
       rejectLabel: 'Cancelar',
       acceptButtonStyleClass: anuncio.archivado ? 'p-button-info p-button-text' : 'p-button-warning p-button-text',
       accept: () => {
-        const obs = anuncio.archivado 
+        const obs = anuncio.archivado
           ? this.anuncioService.desarchivar(anuncio.id)
           : this.anuncioService.archivar(anuncio.id);
-        
-        obs.subscribe({
+
+        obs.pipe(
+          takeUntilDestroyed(this.destroyRef)
+        ).subscribe({
           next: () => {
-            this.messageService.add({ 
-              severity: 'info', 
-              summary: 'Actualizado', 
-              detail: `El anuncio ha sido ${anuncio.archivado ? 'desarchivado' : 'archivado'}` 
+            this.messageService.add({
+              severity: 'info',
+              summary: 'Actualizado',
+              detail: `El anuncio ha sido ${anuncio.archivado ? 'desarchivado' : 'archivado'}`
             });
             this.cargarAnuncios();
+          },
+          error: (err) => {
+            const msg = err.error?.mensaje || 'Error al cambiar el estado del anuncio';
+            this.messageService.add({ severity: 'error', summary: 'Error', detail: msg });
           }
         });
       }
@@ -174,7 +198,9 @@ export class GestionAnunciosComponent implements OnInit {
       rejectLabel: 'Cancelar',
       acceptButtonStyleClass: 'p-button-danger',
       accept: () => {
-        this.anuncioService.eliminarAnuncio(anuncio.id).subscribe({
+        this.anuncioService.eliminarAnuncio(anuncio.id).pipe(
+          takeUntilDestroyed(this.destroyRef)
+        ).subscribe({
           next: () => {
             this.messageService.add({ severity: 'success', summary: 'Eliminado', detail: 'Anuncio eliminado permanentemente' });
             this.cargarAnuncios();
@@ -186,9 +212,5 @@ export class GestionAnunciosComponent implements OnInit {
         });
       }
     });
-  }
-
-  getAudienciaLabel(val: string): string {
-    return this.audiencias.find(a => a.value === val)?.label || val;
   }
 }
