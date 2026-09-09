@@ -164,6 +164,34 @@ export class SoporteComponent implements OnInit {
     this.location.back();
   }
 
+  private readonly priorityIconMap: Record<string, string> = {
+    'ALTA': 'pi pi-arrow-up',
+    'MEDIA': 'pi pi-minus',
+    'BAJA': 'pi pi-arrow-down'
+  };
+
+  private readonly stateSeverityMap: Record<TicketState, 'success' | 'secondary' | 'info' | 'warn' | 'danger' | 'contrast'> = {
+    'ABIERTO': 'info',
+    'EN_PROGRESO': 'warn',
+    'RESUELTO': 'success',
+    'CERRADO': 'secondary',
+    'ESCALADO': 'danger'
+  };
+
+  private readonly prioritySeverityMap: Record<string, 'success' | 'secondary' | 'info' | 'warn' | 'danger' | 'contrast'> = {
+    'ALTA': 'danger',
+    'MEDIA': 'warn',
+    'BAJA': 'secondary'
+  };
+
+  private readonly stateLabelMap: Record<TicketState, string> = {
+    'ABIERTO': 'Abierto',
+    'EN_PROGRESO': 'En Progreso',
+    'RESUELTO': 'Resuelto',
+    'CERRADO': 'Cerrado',
+    'ESCALADO': 'Escalado'
+  };
+
   getPriorityClass(value: string): string {
     const selected = this.reportForm.get('priority')?.value === value;
     const base = 'h-11 rounded-xl font-bold text-sm border-2 transition-all duration-150 flex items-center justify-center gap-1.5 ';
@@ -176,41 +204,19 @@ export class SoporteComponent implements OnInit {
   }
 
   getPriorityIcon(value: string): string {
-    switch (value) {
-      case 'ALTA':  return 'pi pi-arrow-up';
-      case 'MEDIA': return 'pi pi-minus';
-      default:      return 'pi pi-arrow-down';
-    }
+    return this.priorityIconMap[value] ?? 'pi pi-arrow-down';
   }
 
   stateSeverity(state: TicketState): 'success' | 'secondary' | 'info' | 'warn' | 'danger' | 'contrast' {
-    switch (state) {
-      case 'ABIERTO':     return 'info';
-      case 'EN_PROGRESO': return 'warn';
-      case 'RESUELTO':    return 'success';
-      case 'CERRADO':     return 'secondary';
-      case 'ESCALADO':    return 'danger';
-      default:            return 'secondary';
-    }
+    return this.stateSeverityMap[state] ?? 'secondary';
   }
 
   prioritySeverity(priority: string): 'success' | 'secondary' | 'info' | 'warn' | 'danger' | 'contrast' {
-    switch (priority) {
-      case 'ALTA':  return 'danger';
-      case 'MEDIA': return 'warn';
-      default:      return 'secondary';
-    }
+    return this.prioritySeverityMap[priority] ?? 'secondary';
   }
 
   stateLabel(state: TicketState): string {
-    switch (state) {
-      case 'ABIERTO':     return 'Abierto';
-      case 'EN_PROGRESO': return 'En Progreso';
-      case 'RESUELTO':    return 'Resuelto';
-      case 'CERRADO':     return 'Cerrado';
-      case 'ESCALADO':    return 'Escalado';
-      default:            return state;
-    }
+    return this.stateLabelMap[state] ?? state;
   }
 
   formatDate(iso?: string): string {
