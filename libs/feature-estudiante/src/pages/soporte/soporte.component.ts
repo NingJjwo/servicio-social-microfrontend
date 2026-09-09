@@ -67,7 +67,7 @@ export class SoporteComponent implements OnInit {
   readonly userName = computed(() => {
     const user = this.authService.currentUser();
     if (!user) return '';
-    const name = (user as any)['name'] || (user as any)['preferred_username'] || '';
+    const name = (user as Record<string, unknown>)['name'] as string || (user as Record<string, unknown>)['preferred_username'] as string || '';
     return name;
   });
 
