@@ -226,7 +226,7 @@
       </div>
 
       @if (!loadingEstadisticas()) {
-        @if (gradoData(); as grados) {
+        @if (estadisticas()?.cumplimientoPorGrado; as grados) {
           @if (grados.length > 0) {
           <div class="space-y-6">
             @for (g of grados; track g.grado) {

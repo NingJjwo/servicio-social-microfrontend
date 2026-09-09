@@ -5,12 +5,64 @@ import { CoordinadorService } from '../../services/coordinador.service';
 import { DashboardResumen, DashboardEstadisticas } from '../../models/coordinador.model';
 import { exportarReporteSeguimiento } from '../../utils/seguimiento-report.util';
 import { downloadBlob, stampedFilename } from '@shared/utils/file.util';
+import { percentOf } from '@shared';
+import { ChartOptions, ScriptableContext, TooltipItem } from 'chart.js';
 import { ChartModule } from 'primeng/chart';
 import { ButtonModule } from 'primeng/button';
 import { TooltipModule } from 'primeng/tooltip';
 import { SkeletonModule } from 'primeng/skeleton';
 import { ToastModule } from 'primeng/toast';
 import { MessageService } from 'primeng/api';
+
+const BAR_CHART_OPTIONS: ChartOptions<'bar'> = {
+  responsive: true,
+  maintainAspectRatio: false,
+  plugins: {
+    legend: { display: false },
+    tooltip: {
+      backgroundColor: '#1e1b4b',
+      titleColor: '#e9d5ff',
+      bodyColor: '#ffffff',
+      padding: 12,
+      cornerRadius: 12,
+      callbacks: {
+        label: (ctx: TooltipItem<'bar'>) => ` ${ctx.parsed.y} horas`
+      }
+    }
+  },
+  scales: {
+    x: {
+      grid: { display: false },
+      ticks: { color: '#94a3b8', font: { weight: 700, size: 11 } },
+      border: { display: false }
+    },
+    y: {
+      grid: { color: '#f1f5f9' },
+      ticks: { color: '#94a3b8', font: { weight: 700, size: 11 } },
+      border: { display: false },
+      beginAtZero: true
+    }
+  }
+};
+
+const DONUT_OPTIONS: ChartOptions<'doughnut'> = {
+  responsive: true,
+  maintainAspectRatio: false,
+  plugins: {
+    legend: { display: false },
+    tooltip: {
+      backgroundColor: '#1e1b4b',
+      titleColor: '#e9d5ff',
+      bodyColor: '#ffffff',
+      padding: 12,
+      cornerRadius: 12
+    }
+  },
+  animation: {
+    animateScale: true,
+    animateRotate: true
+  }
+};
 
 @Component({
   selector: 'app-dashboard-inicio',
@@ -39,20 +91,17 @@ export class InicioComponent implements OnInit {
 
   readonly pctCompletados = computed(() => {
     const r = this.resumen();
-    if (!r || r.totalEstudiantes === 0) return 0;
-    return Math.round((r.completados / r.totalEstudiantes) * 100);
+    return percentOf(r?.completados ?? 0, r?.totalEstudiantes ?? 0);
   });
 
   readonly pctEnProceso = computed(() => {
     const r = this.resumen();
-    if (!r || r.totalEstudiantes === 0) return 0;
-    return Math.round((r.enProceso / r.totalEstudiantes) * 100);
+    return percentOf(r?.enProceso ?? 0, r?.totalEstudiantes ?? 0);
   });
 
   readonly pctSinIniciar = computed(() => {
     const r = this.resumen();
-    if (!r || r.totalEstudiantes === 0) return 0;
-    return Math.round((r.sinIniciar / r.totalEstudiantes) * 100);
+    return percentOf(r?.sinIniciar ?? 0, r?.totalEstudiantes ?? 0);
   });
 
   readonly pctRegistrados = computed(() => {
@@ -85,7 +134,7 @@ export class InicioComponent implements OnInit {
       datasets: [{
         label: 'Horas Validadas',
         data: stats.evolucionMensual.map(m => m.horas),
-        backgroundColor: (context: any) => {
+        backgroundColor: (context: ScriptableContext<'bar'>) => {
           const chart = context.chart;
           const { ctx, chartArea } = chart;
           if (!chartArea) return '#8b5cf6';
@@ -102,61 +151,8 @@ export class InicioComponent implements OnInit {
     };
   });
 
-  readonly gradoData = computed(() => {
-    const stats = this.estadisticas();
-    if (!stats || !stats.cumplimientoPorGrado || stats.cumplimientoPorGrado.length === 0) return null;
-    return stats.cumplimientoPorGrado;
-  });
-
-  readonly barChartOptions = {
-    responsive: true,
-    maintainAspectRatio: false,
-    plugins: {
-      legend: { display: false },
-      tooltip: {
-        backgroundColor: '#1e1b4b',
-        titleColor: '#e9d5ff',
-        bodyColor: '#ffffff',
-        padding: 12,
-        cornerRadius: 12,
-        callbacks: {
-          label: (ctx: any) => ` ${ctx.parsed.y} horas`
-        }
-      }
-    },
-    scales: {
-      x: {
-        grid: { display: false },
-        ticks: { color: '#94a3b8', font: { weight: '700', size: 11 } },
-        border: { display: false }
-      },
-      y: {
-        grid: { color: '#f1f5f9', drawBorder: false },
-        ticks: { color: '#94a3b8', font: { weight: '700', size: 11 } },
-        border: { display: false },
-        beginAtZero: true
-      }
-    }
-  };
-
-  readonly donutOptions = {
-    responsive: true,
-    maintainAspectRatio: false,
-    plugins: {
-      legend: { display: false },
-      tooltip: {
-        backgroundColor: '#1e1b4b',
-        titleColor: '#e9d5ff',
-        bodyColor: '#ffffff',
-        padding: 12,
-        cornerRadius: 12
-      }
-    },
-    animation: {
-      animateScale: true,
-      animateRotate: true
-    }
-  };
+  readonly barChartOptions = BAR_CHART_OPTIONS;
+  readonly donutOptions = DONUT_OPTIONS;
 
   ngOnInit(): void {
     this.cargarDatos();
