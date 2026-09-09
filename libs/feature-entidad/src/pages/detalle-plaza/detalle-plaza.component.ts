@@ -26,6 +26,9 @@ import { UsuarioService } from '@services/usuarios/usuario.service';
 import { OfertaEntidadService } from '@services/ofertas/oferta-entidad.service';
 import { EvaluacionService } from '@services/evaluaciones/evaluacion.service';
 import { ModalEvaluacionComponent } from '@shared/components/modal-evaluacion/modal-evaluacion.component';
+import { openBlob } from '@shared/utils';
+
+import { HORAS_REQUERIDAS } from '../../utils/progreso.utils';
 
 import { Actividad } from '@models/actividades/actividad.model';
 import { ActividadEstudiante } from '@models/actividades/actividad-estudiante.model';
@@ -84,6 +87,8 @@ export class DetallePlazaComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
 
   ofertaId = '';
+
+  readonly horasRequeridas = HORAS_REQUERIDAS;
 
   readonly oferta = signal<OfertaEntidad | null>(null);
   readonly actividades = signal<Actividad[]>([]);
@@ -173,7 +178,7 @@ export class DetallePlazaComponent implements OnInit {
   }
 
   private verificarEvaluaciones(data: PostulacionConEstudiante[]) {
-    const evaluables = data.filter(p => ((p.estado === false || String(p.estado) === 'false') && !p.rechazado && p.fechaAceptado) || (p.horasCompletadas ?? 0) >= 80);
+    const evaluables = data.filter(p => ((p.estado === false || String(p.estado) === 'false') && !p.rechazado && p.fechaAceptado) || (p.horasCompletadas ?? 0) >= HORAS_REQUERIDAS);
     evaluables.forEach(p => {
       this.evaluacionService.getEvaluaciones(p.id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
         next: (resp) => {
@@ -304,10 +309,7 @@ export class DetallePlazaComponent implements OnInit {
   abrirEvidencia(fileName: string): void {
     if (!fileName) return;
     this.actividadEstudianteService.getArchivo(fileName).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: (blob) => {
-        const url = window.URL.createObjectURL(blob);
-        window.open(url);
-      },
+      next: (blob) => openBlob(blob),
       error: (err) => {
         console.error('Error al abrir archivo de evidencia:', err);
         this.messageService.add({
