@@ -1,4 +1,4 @@
-import { Component, inject, signal, computed, OnInit, DestroyRef } from '@angular/core';
+import { Component, inject, signal, OnInit, DestroyRef } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
@@ -46,21 +46,18 @@ export class ModalRegistroActividadComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
 
   readonly postulacion = signal<Postulacion>(this.config.data.postulacion);
-  readonly misActividadesSignal = signal<any>(this.config.data.misActividades); 
+  readonly misActividadesSignal = signal<() => ActividadEstudiante[]>(this.config.data.misActividades);
 
   readonly allActividades = signal<Actividad[]>([]);
   readonly filteredActividades = signal<Actividad[]>([]);
   readonly isSubmitting = signal(false);
 
-  registerForm: FormGroup;
-  selectedFile: File | null = null;
+  readonly registerForm: FormGroup = this.fb.group({
+    actividad: [null, Validators.required],
+    retroalimentacion: ['', [Validators.required, Validators.minLength(10)]]
+  });
 
-  constructor() {
-    this.registerForm = this.fb.group({
-      actividad: [null, Validators.required],
-      retroalimentacion: ['', [Validators.required, Validators.minLength(10)]]
-    });
-  }
+  selectedFile: File | null = null;
 
   ngOnInit(): void {
     this.cargarActividades();
@@ -73,17 +70,13 @@ export class ModalRegistroActividadComponent implements OnInit {
     this.actividadService.getByIdOferta(idOferta).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (actividades) => {
         const hoy = new Date();
-        const misActividadesRegistradas = this.misActividadesSignal()(); 
+        const misActividadesRegistradas = this.misActividadesSignal()();
 
         const disponibles = actividades.filter(a => {
-          
           const inicio = new Date(a.horaInicio);
           const fin = new Date(a.horaFin);
           const estaVigente = hoy >= inicio && hoy <= fin;
-
-          
-          const yaRegistrada = misActividadesRegistradas.some((ma: ActividadEstudiante) => ma.idActividad === a.id);
-
+          const yaRegistrada = misActividadesRegistradas.some((ma) => ma.idActividad === a.id);
           return estaVigente && !yaRegistrada;
         });
 
@@ -100,7 +93,7 @@ export class ModalRegistroActividadComponent implements OnInit {
     );
   }
 
-  onFileSelect(event: any): void {
+  onFileSelect(event: { files: File[] }): void {
     if (event.files && event.files.length > 0) {
       this.selectedFile = event.files[0];
     }
@@ -120,7 +113,7 @@ export class ModalRegistroActividadComponent implements OnInit {
     }
 
     const tokenPayload = this.authService.currentUser();
-    const ssId = (tokenPayload as any)?.['ss-id'];
+    const ssId = (tokenPayload as Record<string, unknown>)?.['ss-id'] as string | undefined;
 
     if (!ssId) {
       this.messageService.add({ severity: 'error', summary: 'Error', detail: 'No se pudo identificar al estudiante.' });
