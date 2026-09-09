@@ -12,6 +12,7 @@ import { TooltipModule } from 'primeng/tooltip';
 import { MessageService } from 'primeng/api';
 
 import { ActividadEstudianteService } from '@services/actividades/actividad-estudiante.service';
+import { openBlob } from '@shared/utils';
 import { ActividadEstudiante, CalificacionActividadEstudiante } from '@models/actividades/actividad-estudiante.model';
 import { Actividad } from '@models/actividades/actividad.model';
 import { Usuario } from '@models/usuarios/usuario.model';
@@ -88,13 +89,10 @@ export class ModalCalificacionComponent implements OnInit {
     this.ref.close(false);
   }
 
-  abrirEvidencia(fileName: string): void {
+abrirEvidencia(fileName: string): void {
     if (!fileName) return;
-    this.actividadEstudianteService.getArchivo(fileName).subscribe({
-      next: (blob) => {
-        const url = window.URL.createObjectURL(blob);
-        window.open(url);
-      },
+    this.actividadEstudianteService.getArchivo(fileName).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: (blob) => openBlob(blob),
       error: (err) => {
         console.error('Error al abrir archivo de evidencia:', err);
         this.messageService.add({
