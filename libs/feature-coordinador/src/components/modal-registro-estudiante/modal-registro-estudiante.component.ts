@@ -1,16 +1,16 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, resource, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { DynamicDialogRef } from 'primeng/dynamicdialog';
 import { ButtonModule } from 'primeng/button';
 import { MessageService } from 'primeng/api';
-import { RegistrationService, TipoIdentificacion, RegisterRequest, AuthService } from 'shared-auth'
+import { RegistrationService, TipoIdentificacion, RegisterRequest, AuthService } from 'shared-auth';
 import { RegisterFormComponent } from 'shared-auth';
 import { CatalogService } from '@services/catalogo/catalog.service';
 import { UsuarioService } from '@services/usuarios/usuario.service';
 import { firstValueFrom, lastValueFrom, of } from 'rxjs';
 import { catchError, timeout } from 'rxjs/operators';
 import { GradoService } from '../../services/grado.service';
-import { resource } from '@angular/core';
+import { Grado } from '../../models/grado.model';
 
 @Component({
   selector: 'app-modal-registro-estudiante',
@@ -37,7 +37,7 @@ export class ModalRegistroEstudianteComponent {
     ))
   });
 
-  readonly gradosResource = resource<any[], unknown>({
+  readonly gradosResource = resource<Grado[], unknown>({
     loader: () => lastValueFrom(this.gradoService.getGrados().pipe(
       timeout(15000),
       catchError(() => of([]))

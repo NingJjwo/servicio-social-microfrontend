@@ -1,6 +1,7 @@
 <div class="px-4 pb-8">
 
-  <div *ngIf="registeredCredentials()" class="flex flex-col items-center gap-6 py-8 animate-in zoom-in duration-500">
+  @if (registeredCredentials()) {
+  <div class="flex flex-col items-center gap-6 py-8 animate-in zoom-in duration-500">
     <div class="w-20 h-20 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center shadow-inner">
       <i class="pi pi-check text-4xl font-bold"></i>
     </div>
@@ -15,7 +16,7 @@
         <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Usuario (Correo)</span>
         <div class="flex items-center justify-between bg-white border border-slate-200 rounded-xl px-4 py-3">
           <span class="font-mono text-slate-700">{{ registeredCredentials()?.username }}</span>
-          <button (click)="copyToClipboard(registeredCredentials()?.username || '', 'Usuario')" 
+          <button (click)="copyToClipboard(registeredCredentials()?.username || '', 'Usuario')"
             class="pi pi-copy text-slate-400 hover:text-purple-500 transition-colors"></button>
         </div>
       </div>
@@ -23,9 +24,8 @@
       <div class="flex flex-col gap-1">
         <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Contraseña Temporal</span>
         <div class="flex items-center justify-between bg-white border border-slate-200 rounded-xl px-4 py-3">
-          <span class="font-mono text-emerald-600 font-bold tracking-wider">{{ registeredCredentials()?.password
-            }}</span>
-          <button (click)="copyToClipboard(registeredCredentials()?.password || '', 'Contraseña')" 
+          <span class="font-mono text-emerald-600 font-bold tracking-wider">{{ registeredCredentials()?.password }}</span>
+          <button (click)="copyToClipboard(registeredCredentials()?.password || '', 'Contraseña')"
             class="pi pi-copy text-slate-400 hover:text-purple-500 transition-colors"></button>
         </div>
       </div>
@@ -39,8 +39,8 @@
         class="w-full !bg-purple-600 !text-white !border-none !rounded-xl !h-12 hover:!bg-purple-700 transition-all shadow-lg shadow-purple-200"></button>
     </div>
   </div>
-
-  <div *ngIf="!registeredCredentials()" class="flex flex-col gap-8">
+  } @else {
+  <div class="flex flex-col gap-8">
     <div class="bg-purple-50 border-l-4 border-purple-400 p-4 rounded-r-xl">
       <p class="text-sm text-purple-700 font-medium">
         <i class="pi pi-info-circle mr-2"></i>
@@ -59,4 +59,5 @@
         class="!bg-purple-600 !text-white !border-none !rounded-xl !h-12 !px-8 shadow-purple-200 shadow-lg hover:!bg-purple-700 transition-all"></button>
     </div>
   </div>
+  }
 </div>
