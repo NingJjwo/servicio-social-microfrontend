@@ -137,7 +137,7 @@ export class ConfiguracionComponent implements OnInit {
 
     this.loading.set(true);
     this.usuarioService.updateUsuario(ssId, {
-      entidadEducativa: { id } as any
+      entidadEducativa: id
     }).pipe(
       takeUntilDestroyed(this.destroyRef)
     ).subscribe({
