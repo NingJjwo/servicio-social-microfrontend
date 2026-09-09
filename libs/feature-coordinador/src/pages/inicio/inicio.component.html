@@ -1,3 +1,5 @@
+<p-toast></p-toast>
+
 <div class="animate-fade-in space-y-8">
 
   <header class="flex flex-col md:flex-row md:items-center justify-between gap-6">
@@ -32,14 +34,16 @@
         <div class="w-11 h-11 rounded-2xl bg-white/20 backdrop-blur flex items-center justify-center mb-4">
           <i class="pi pi-users text-xl text-white"></i>
         </div>
-        <ng-container *ngIf="!loadingResumen(); else skKPI">
-          <div class="text-4xl font-black leading-none mb-1">{{ resumen()?.totalEstudiantes ?? 0 }}</div>
-        </ng-container>
+        @if (!loadingResumen()) {
+        <div class="text-4xl font-black leading-none mb-1">{{ resumen()?.totalEstudiantes ?? 0 }}</div>
+        } @else {
+        <p-skeleton height="2.5rem" styleClass="mb-1 rounded-xl"></p-skeleton>
+        }
         <p class="text-purple-100 font-bold text-[11px] uppercase tracking-wider">Estudiantes Registrados</p>
         <div class="mt-4 h-1 bg-white/20 rounded-full overflow-hidden">
-          <div class="h-full bg-white/60 w-full rounded-full"></div>
+          <div class="h-full bg-white/60 rounded-full" [style.width]="pctRegistrados() + '%'"></div>
         </div>
-        <p class="text-white/60 text-[10px] font-bold uppercase tracking-wider mt-2">100% del total</p>
+        <p class="text-white/60 text-[10px] font-bold uppercase tracking-wider mt-2">{{ pctRegistrados() }}% del total</p>
       </div>
     </div>
 
@@ -52,9 +56,11 @@
         <div class="w-11 h-11 rounded-2xl bg-emerald-50 flex items-center justify-center mb-4">
           <i class="pi pi-check-circle text-xl text-emerald-600"></i>
         </div>
-        <ng-container *ngIf="!loadingResumen(); else skKPI">
-          <div class="text-4xl font-black text-slate-800 leading-none mb-1">{{ resumen()?.completados ?? 0 }}</div>
-        </ng-container>
+        @if (!loadingResumen()) {
+        <div class="text-4xl font-black text-slate-800 leading-none mb-1">{{ resumen()?.completados ?? 0 }}</div>
+        } @else {
+        <p-skeleton height="2.5rem" styleClass="mb-1 rounded-xl"></p-skeleton>
+        }
         <p class="text-slate-400 font-bold text-[11px] uppercase tracking-wider">Completados</p>
         <div class="mt-4 h-1.5 bg-slate-100 rounded-full overflow-hidden">
           <div class="h-full bg-emerald-500 rounded-full transition-all duration-1000"
@@ -74,9 +80,11 @@
         <div class="w-11 h-11 rounded-2xl bg-blue-50 flex items-center justify-center mb-4">
           <i class="pi pi-clock text-xl text-blue-600"></i>
         </div>
-        <ng-container *ngIf="!loadingResumen(); else skKPI">
-          <div class="text-4xl font-black text-slate-800 leading-none mb-1">{{ resumen()?.enProceso ?? 0 }}</div>
-        </ng-container>
+        @if (!loadingResumen()) {
+        <div class="text-4xl font-black text-slate-800 leading-none mb-1">{{ resumen()?.enProceso ?? 0 }}</div>
+        } @else {
+        <p-skeleton height="2.5rem" styleClass="mb-1 rounded-xl"></p-skeleton>
+        }
         <p class="text-slate-400 font-bold text-[11px] uppercase tracking-wider">En Proceso</p>
         <div class="mt-4 h-1.5 bg-slate-100 rounded-full overflow-hidden">
           <div class="h-full bg-blue-500 rounded-full transition-all duration-1000"
@@ -96,9 +104,11 @@
         <div class="w-11 h-11 rounded-2xl bg-amber-50 flex items-center justify-center mb-4">
           <i class="pi pi-exclamation-triangle text-xl text-amber-500"></i>
         </div>
-        <ng-container *ngIf="!loadingResumen(); else skKPI">
-          <div class="text-4xl font-black text-slate-800 leading-none mb-1">{{ resumen()?.sinIniciar ?? 0 }}</div>
-        </ng-container>
+        @if (!loadingResumen()) {
+        <div class="text-4xl font-black text-slate-800 leading-none mb-1">{{ resumen()?.sinIniciar ?? 0 }}</div>
+        } @else {
+        <p-skeleton height="2.5rem" styleClass="mb-1 rounded-xl"></p-skeleton>
+        }
         <p class="text-slate-400 font-bold text-[11px] uppercase tracking-wider">Sin Iniciar</p>
         <div class="mt-4 h-1.5 bg-slate-100 rounded-full overflow-hidden">
           <div class="h-full bg-amber-400 rounded-full transition-all duration-1000"
@@ -125,23 +135,26 @@
         </div>
       </div>
 
-      <ng-container *ngIf="!loadingEstadisticas(); else skChart">
-        <ng-container *ngIf="barData(); else emptyBarChart">
-          <div class="flex-1 min-h-[280px]">
-            <p-chart type="bar" [data]="barData()" [options]="barChartOptions" height="100%"
-              styleClass="w-full h-full"></p-chart>
+      @if (!loadingEstadisticas()) {
+        @if (barData(); as data) {
+        <div class="flex-1 min-h-[280px]">
+          <p-chart type="bar" [data]="data" [options]="barChartOptions" height="100%"
+            styleClass="w-full h-full"></p-chart>
+        </div>
+        } @else {
+        <div class="flex-1 min-h-[280px] flex flex-col items-center justify-center gap-3">
+          <div class="w-16 h-16 rounded-3xl bg-slate-50 flex items-center justify-center">
+            <i class="pi pi-chart-bar text-3xl text-slate-300"></i>
           </div>
-        </ng-container>
-        <ng-template #emptyBarChart>
-          <div class="flex-1 min-h-[280px] flex flex-col items-center justify-center gap-3">
-            <div class="w-16 h-16 rounded-3xl bg-slate-50 flex items-center justify-center">
-              <i class="pi pi-chart-bar text-3xl text-slate-300"></i>
-            </div>
-            <p class="text-slate-400 font-bold uppercase tracking-widest text-[10px]">Sin actividades registradas aún
-            </p>
-          </div>
-        </ng-template>
-      </ng-container>
+          <p class="text-slate-400 font-bold uppercase tracking-widest text-[10px]">Sin actividades registradas aún
+          </p>
+        </div>
+        }
+      } @else {
+        <div class="flex-1 min-h-[280px]">
+          <p-skeleton height="100%" styleClass="rounded-2xl"></p-skeleton>
+        </div>
+      }
     </div>
 
     <div class="bg-white rounded-3xl border border-slate-100 shadow-sm p-8 flex flex-col">
@@ -150,26 +163,29 @@
         <p class="text-slate-400 text-[11px] font-bold uppercase tracking-wider mt-1">Distribución por estado</p>
       </div>
 
-      <ng-container *ngIf="!loadingResumen(); else skChart">
-        <ng-container *ngIf="donutData(); else emptyDonut">
-          <div class="relative w-full max-w-[220px] mx-auto aspect-square flex items-center justify-center mb-6">
-            <p-chart type="doughnut" [data]="donutData()" [options]="donutOptions" styleClass="w-full h-full"></p-chart>
-            <div class="absolute flex flex-col items-center">
-              <span class="text-4xl font-black text-slate-800 leading-none">{{ resumen()?.porcentajeCumplimientoGlobal
-                ?? 0 }}%</span>
-              <span class="text-[9px] font-black text-slate-400 uppercase tracking-widest mt-1">Cumplimiento</span>
-            </div>
+      @if (!loadingResumen()) {
+        @if (donutData(); as data) {
+        <div class="relative w-full max-w-[220px] mx-auto aspect-square flex items-center justify-center mb-6">
+          <p-chart type="doughnut" [data]="data" [options]="donutOptions" styleClass="w-full h-full"></p-chart>
+          <div class="absolute flex flex-col items-center">
+            <span class="text-4xl font-black text-slate-800 leading-none">{{ resumen()?.porcentajeCumplimientoGlobal
+              ?? 0 }}%</span>
+            <span class="text-[9px] font-black text-slate-400 uppercase tracking-widest mt-1">Cumplimiento</span>
           </div>
-        </ng-container>
-        <ng-template #emptyDonut>
-          <div class="flex-1 flex flex-col items-center justify-center gap-3 mb-6">
-            <div class="w-16 h-16 rounded-3xl bg-slate-50 flex items-center justify-center">
-              <i class="pi pi-chart-pie text-3xl text-slate-300"></i>
-            </div>
-            <p class="text-slate-400 font-bold uppercase tracking-widest text-[10px]">Sin datos de periodo</p>
+        </div>
+        } @else {
+        <div class="flex-1 flex flex-col items-center justify-center gap-3 mb-6">
+          <div class="w-16 h-16 rounded-3xl bg-slate-50 flex items-center justify-center">
+            <i class="pi pi-chart-pie text-3xl text-slate-300"></i>
           </div>
-        </ng-template>
-      </ng-container>
+          <p class="text-slate-400 font-bold uppercase tracking-widest text-[10px]">Sin datos de periodo</p>
+        </div>
+        }
+      } @else {
+        <div class="flex-1 min-h-[280px]">
+          <p-skeleton height="100%" styleClass="rounded-2xl"></p-skeleton>
+        </div>
+      }
 
       <div class="space-y-3 mt-auto">
         <div
@@ -209,10 +225,12 @@
         <p class="text-slate-400 text-[11px] font-bold uppercase tracking-wider mt-1">Progreso desagregado por curso</p>
       </div>
 
-      <ng-container *ngIf="!loadingEstadisticas(); else skRows">
-        <ng-container *ngIf="gradoData() && gradoData()!.length > 0; else emptyGrados">
+      @if (!loadingEstadisticas()) {
+        @if (gradoData(); as grados) {
+          @if (grados.length > 0) {
           <div class="space-y-6">
-            <div *ngFor="let g of gradoData()" class="flex flex-col gap-2">
+            @for (g of grados; track g.grado) {
+            <div class="flex flex-col gap-2">
               <div class="flex items-center justify-between">
                 <div class="flex items-center gap-3">
                   <div
@@ -232,16 +250,23 @@
                 </div>
               </div>
             </div>
+            }
           </div>
-        </ng-container>
-        <ng-template #emptyGrados>
+          } @else {
           <div class="py-12 flex flex-col items-center gap-3">
             <i class="pi pi-graduation-cap text-4xl text-slate-200"></i>
             <p class="text-slate-400 font-bold uppercase tracking-widest text-[10px]">Sin datos de cumplimiento por
               grado</p>
           </div>
-        </ng-template>
-      </ng-container>
+          }
+        }
+      } @else {
+        <div class="space-y-4">
+          @for (i of [1,2,3]; track $index) {
+          <p-skeleton height="3rem" styleClass="rounded-xl"></p-skeleton>
+          }
+        </div>
+      }
     </div>
 
     <div class="bg-gradient-to-br from-slate-900 to-indigo-950 rounded-3xl p-8 text-white shadow-xl flex flex-col">
@@ -300,19 +325,3 @@
   </div>
 
 </div>
-
-<ng-template #skKPI>
-  <p-skeleton height="2.5rem" styleClass="mb-1 rounded-xl"></p-skeleton>
-</ng-template>
-
-<ng-template #skChart>
-  <div class="flex-1 min-h-[280px]">
-    <p-skeleton height="100%" styleClass="rounded-2xl"></p-skeleton>
-  </div>
-</ng-template>
-
-<ng-template #skRows>
-  <div class="space-y-4">
-    <p-skeleton *ngFor="let i of [1,2,3]" height="3rem" styleClass="rounded-xl"></p-skeleton>
-  </div>
-</ng-template>

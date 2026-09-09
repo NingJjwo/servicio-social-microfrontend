@@ -1,13 +1,16 @@
-import { Component, OnInit, inject, signal, computed } from '@angular/core';
+import { Component, DestroyRef, OnInit, inject, signal, computed } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { CoordinadorService } from '../../services/coordinador.service';
 import { DashboardResumen, DashboardEstadisticas } from '../../models/coordinador.model';
+import { exportarReporteSeguimiento } from '../../utils/seguimiento-report.util';
+import { downloadBlob, stampedFilename } from '@shared/utils/file.util';
 import { ChartModule } from 'primeng/chart';
 import { ButtonModule } from 'primeng/button';
 import { TooltipModule } from 'primeng/tooltip';
 import { SkeletonModule } from 'primeng/skeleton';
-import { jsPDF } from 'jspdf';
-import autoTable from 'jspdf-autotable';
+import { ToastModule } from 'primeng/toast';
+import { MessageService } from 'primeng/api';
 
 @Component({
   selector: 'app-dashboard-inicio',
@@ -17,13 +20,17 @@ import autoTable from 'jspdf-autotable';
     ChartModule,
     ButtonModule,
     TooltipModule,
-    SkeletonModule
+    SkeletonModule,
+    ToastModule
   ],
+  providers: [MessageService],
   templateUrl: './inicio.component.html',
   styleUrl: './inicio.component.scss'
 })
 export class InicioComponent implements OnInit {
+  private readonly destroyRef = inject(DestroyRef);
   private readonly coordinadorService = inject(CoordinadorService);
+  private readonly messageService = inject(MessageService);
 
   readonly resumen = signal<DashboardResumen | null>(null);
   readonly estadisticas = signal<DashboardEstadisticas | null>(null);
@@ -46,6 +53,11 @@ export class InicioComponent implements OnInit {
     const r = this.resumen();
     if (!r || r.totalEstudiantes === 0) return 0;
     return Math.round((r.sinIniciar / r.totalEstudiantes) * 100);
+  });
+
+  readonly pctRegistrados = computed(() => {
+    const r = this.resumen();
+    return r && r.totalEstudiantes > 0 ? 100 : 0;
   });
 
   readonly donutData = computed(() => {
@@ -151,97 +163,35 @@ export class InicioComponent implements OnInit {
   }
 
   cargarDatos() {
-    this.coordinadorService.getResumen().subscribe({
+    this.coordinadorService.getResumen().pipe(
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe({
       next: (res) => { this.resumen.set(res); this.loadingResumen.set(false); },
       error: () => this.loadingResumen.set(false)
     });
-    this.coordinadorService.getEstadisticas().subscribe({
+    this.coordinadorService.getEstadisticas().pipe(
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe({
       next: (stats) => { this.estadisticas.set(stats); this.loadingEstadisticas.set(false); },
       error: () => this.loadingEstadisticas.set(false)
     });
   }
 
   exportarExcel() {
-    this.coordinadorService.getReporteExcel().subscribe(blob => {
-      const url = window.URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `Reporte_SSO_${new Date().toLocaleDateString('es-CO')}.xlsx`;
-      a.click();
-      window.URL.revokeObjectURL(url);
+    this.coordinadorService.getReporteExcel().pipe(
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe({
+      next: (blob) => downloadBlob(blob, stampedFilename('Reporte_SSO', 'xlsx')),
+      error: () => this.messageService.add({ severity: 'error', summary: 'Error', detail: 'No se pudo generar el reporte de Excel' })
     });
   }
 
   exportarPdf() {
-    this.coordinadorService.getSeguimiento().subscribe(data => {
-      const doc = new jsPDF();
-      const pageWidth = doc.internal.pageSize.width;
-
-      const img = new Image();
-      img.src = '/full-logo.png';
-      img.onload = () => {
-        
-        
-        doc.addImage(img, 'PNG', 15, 10, 50, 30);
-        
-        doc.setFont('times', 'bold');
-        doc.setFontSize(18);
-        doc.setTextColor(124, 58, 237); 
-        doc.text('Reporte de Seguimiento Estudiantil', 70, 28);
-        
-        doc.setFontSize(9);
-        doc.setTextColor(150);
-        doc.text(`Generado el: ${new Date().toLocaleString('es-CO')}`, pageWidth - 70, 20);
-        
-        
-        doc.setDrawColor(230);
-        doc.line(15, 45, pageWidth - 15, 45);
-        
-        const tableData = data.map(est => [
-          est.nombre,
-          est.grado || '—',
-          est.entidadNombre || 'Sin asignar',
-          `${est.horasValidadas}/${est.horasTotales}`,
-          est.estado
-        ]);
-
-        autoTable(doc, {
-          startY: 55,
-          head: [['Estudiante', 'Grado', 'Entidad', 'Progreso de Horas', 'Estado']],
-          body: tableData,
-          theme: 'striped',
-          styles: {
-            font: 'times'
-          },
-          headStyles: { 
-            fillColor: [124, 58, 237], 
-            textColor: [255, 255, 255],
-            fontSize: 10,
-            fontStyle: 'bold',
-            halign: 'center'
-          },
-          bodyStyles: {
-            fontSize: 9,
-            cellPadding: 4
-          },
-          columnStyles: {
-            3: { halign: 'center' },
-            4: { halign: 'center' }
-          },
-          alternateRowStyles: { 
-            fillColor: [250, 245, 255] 
-          },
-          margin: { top: 50 }
-        });
-
-        const finalY = (doc as any).lastAutoTable.finalY + 10;
-        doc.setFont('times', 'italic');
-        doc.setFontSize(8);
-        doc.setTextColor(180);
-        doc.text('Este documento es un reporte informativo generado por la plataforma ServiSocial.', 15, finalY);
-
-        window.open(doc.output('bloburl'), '_blank');
-      };
+    this.coordinadorService.getSeguimiento().pipe(
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe({
+      next: (data) => exportarReporteSeguimiento(data),
+      error: () => this.messageService.add({ severity: 'error', summary: 'Error', detail: 'No se pudo generar el reporte en PDF' })
     });
   }
 }
