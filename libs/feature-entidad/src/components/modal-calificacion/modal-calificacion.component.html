@@ -77,10 +77,10 @@
         [showButtons]="true" buttonLayout="horizontal"
         decrementButtonIcon="pi pi-minus" incrementButtonIcon="pi pi-plus"
         styleClass="w-full"
-        [class.ng-invalid]="isFieldInvalid('calificacion')"
-        [class.ng-dirty]="isFieldInvalid('calificacion')"
+        [class.ng-invalid]="form.get('calificacion') | fieldInvalid"
+        [class.ng-dirty]="form.get('calificacion') | fieldInvalid"
       ></p-inputNumber>
-      @if (isFieldInvalid('calificacion')) {
+      @if (form.get('calificacion') | fieldInvalid) {
         <small class="text-red-500 text-xs">Ingresa una calificación entre 0 y 5.</small>
       }
     </div>
@@ -94,10 +94,10 @@
       <textarea pTextarea rows="3" formControlName="observacion"
         placeholder="Comentarios que verá el estudiante..."
         class="w-full"
-        [class.ng-invalid]="isFieldInvalid('observacion')"
-        [class.ng-dirty]="isFieldInvalid('observacion')"
+        [class.ng-invalid]="form.get('observacion') | fieldInvalid"
+        [class.ng-dirty]="form.get('observacion') | fieldInvalid"
       ></textarea>
-      @if (isFieldInvalid('observacion')) {
+      @if (form.get('observacion') | fieldInvalid) {
         <small class="text-red-500 text-xs">Este campo es requerido.</small>
       }
     </div>
@@ -111,10 +111,10 @@
       <textarea pTextarea rows="3" formControlName="retroalimentacionEnt"
         placeholder="Retroalimentación para la institución educativa..."
         class="w-full"
-        [class.ng-invalid]="isFieldInvalid('retroalimentacionEnt')"
-        [class.ng-dirty]="isFieldInvalid('retroalimentacionEnt')"
+        [class.ng-invalid]="form.get('retroalimentacionEnt') | fieldInvalid"
+        [class.ng-dirty]="form.get('retroalimentacionEnt') | fieldInvalid"
       ></textarea>
-      @if (isFieldInvalid('retroalimentacionEnt')) {
+      @if (form.get('retroalimentacionEnt') | fieldInvalid) {
         <small class="text-red-500 text-xs">Este campo es requerido.</small>
       }
     </div>
