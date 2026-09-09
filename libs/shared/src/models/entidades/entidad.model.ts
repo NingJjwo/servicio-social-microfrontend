@@ -38,7 +38,6 @@ export interface DashboardEntidad {
   totalActividadesPorAprobar: number;
   totalEstudiantesEnCurso: number;
   totalEstudiantesFinalizados: number;
-  totalPostulacionesPendientes: number;
   resumenPorColegio: ResumenColegio[];
 }
 
