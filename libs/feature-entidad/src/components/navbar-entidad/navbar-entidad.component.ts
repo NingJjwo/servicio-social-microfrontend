@@ -4,7 +4,7 @@ import { CommonModule } from '@angular/common';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { RippleModule } from 'primeng/ripple';
 import { TooltipModule } from 'primeng/tooltip';
-import { AuthService, primaryRoleLabel } from 'shared-auth';
+import { AuthService } from 'shared-auth';
 import { UsuarioService } from '@services/usuarios/usuario.service';
 import { Usuario } from '@models/usuarios/usuario.model';
 import { NotificationCenterComponent } from '@shared/components/notification-center/notification-center.component';
@@ -13,7 +13,6 @@ interface NavItem {
   label: string;
   icon: string;
   route: string;
-  badge?: string;
 }
 
 @Component({
@@ -36,11 +35,6 @@ export class NavbarEntidadComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
 
   readonly usuario = signal<Usuario | null>(null);
-
-  readonly nombreCompleto = computed(() => {
-    const usr = this.usuario();
-    return usr ? `${usr.nombres} ${usr.apellidos}` : 'Cargando...';
-  });
 
   readonly iniciales = computed(() => {
     const usr = this.usuario();
