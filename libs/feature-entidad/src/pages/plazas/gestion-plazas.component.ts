@@ -19,6 +19,7 @@ import { AnuncioResponse } from '@models/anuncios/anuncio.model';
 import { DashboardEntidad } from '@models/entidades/entidad.model';
 import { ProgressBarModule } from 'primeng/progressbar';
 import { computed } from '@angular/core';
+import { HORAS_REQUERIDAS } from '../../utils/progreso.utils';
 
 @Component({
   selector: 'app-gestion-plazas',
@@ -42,6 +43,7 @@ export class GestionPlazasComponent implements OnInit {
   readonly anuncios = signal<AnuncioResponse[]>([]);
   readonly resumenEntidad = signal<DashboardEntidad | null>(null);
   readonly cargandoResumen = signal<boolean>(false);
+  readonly horasRequeridas = HORAS_REQUERIDAS;
   private entidadId: string | null = null;
 
   ngOnInit() {
