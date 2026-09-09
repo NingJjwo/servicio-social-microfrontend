@@ -17,9 +17,7 @@ export interface SeguimientoEstudiante {
   horasTotales: number;
   porcentajeProgreso: number;
   estado: SeguimientoEstado;
-  alertaCritica: boolean;
   validado?: boolean;
-  ultimaActividad?: string;
 }
 
 export interface EvolucionMensual {

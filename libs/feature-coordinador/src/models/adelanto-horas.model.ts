@@ -7,7 +7,6 @@ export interface AdelantoHoras {
   idEstudiante: string;
   nombreEstudiante: string;
   identificacionEstudiante: string;
-  idRegistradoPor: string;
 }
 
 export interface AdelantoRequest {
