@@ -124,9 +124,9 @@ export class ModalEvaluacionComponent implements OnInit {
     this.ref.close(true);
   }
 
-  private manejarError(err: any): void {
+  private manejarError(err: unknown): void {
     this.enviando.set(false);
-    const msg = err.error?.mensaje || 'No se pudo enviar la evaluación.';
+    const msg = (err as { error?: { mensaje?: string } })?.error?.mensaje || 'No se pudo enviar la evaluación.';
     this.messageService.add({ severity: 'error', summary: 'Error', detail: msg });
   }
 
