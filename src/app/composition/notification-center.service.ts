@@ -322,7 +322,6 @@ export class AppNotificationCenterService implements NotificationCenterApi {
         error: () => this.cargando.set(false)
       });
     } else {
-      // Coordinador / Admin
       this.anuncioService.getAnuncios().pipe(catchError(() => of([])), takeUntilDestroyed(this.destroyRef)).subscribe({
         next: (anuncios) => {
           const items: NotificacionItem[] = [];
