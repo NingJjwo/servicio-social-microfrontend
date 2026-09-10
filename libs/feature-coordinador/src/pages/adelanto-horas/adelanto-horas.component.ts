@@ -7,7 +7,7 @@ import { AdelantoHorasService } from '../../services/adelanto-horas.service';
 import { SeguimientoEstudiante } from '../../models/coordinador.model';
 import { AdelantoHoras } from '../../models/adelanto-horas.model';
 import { formatShortDate } from '@shared/utils/date-formatter.util';
-import { MessageService } from 'primeng/api';
+import { MessageService, ConfirmationService } from 'primeng/api';
 import { SelectModule } from 'primeng/select';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { InputTextModule } from 'primeng/inputtext';
@@ -17,6 +17,7 @@ import { TableModule } from 'primeng/table';
 import { ToastModule } from 'primeng/toast';
 import { TooltipModule } from 'primeng/tooltip';
 import { SkeletonModule } from 'primeng/skeleton';
+import { ConfirmDialogModule } from 'primeng/confirmdialog';
 
 @Component({
   selector: 'app-adelanto-horas',
@@ -32,9 +33,10 @@ import { SkeletonModule } from 'primeng/skeleton';
     TableModule,
     ToastModule,
     TooltipModule,
-    SkeletonModule
+    SkeletonModule,
+    ConfirmDialogModule
   ],
-  providers: [MessageService],
+  providers: [MessageService, ConfirmationService],
   templateUrl: './adelanto-horas.component.html'
 })
 export class AdelantoHorasComponent implements OnInit {
@@ -42,6 +44,7 @@ export class AdelantoHorasComponent implements OnInit {
   private readonly coordinadorService = inject(CoordinadorService);
   private readonly adelantoHorasService = inject(AdelantoHorasService);
   private readonly messageService = inject(MessageService);
+  private readonly confirmationService = inject(ConfirmationService);
 
   readonly formatShortDate = formatShortDate;
 
@@ -144,6 +147,18 @@ export class AdelantoHorasComponent implements OnInit {
   }
 
   eliminarAdelanto(adelanto: AdelantoHoras): void {
+    this.confirmationService.confirm({
+      message: '¿Estás seguro de eliminar este adelanto de horas? Esta acción no se puede deshacer.',
+      header: 'Confirmar Eliminación',
+      icon: 'pi pi-exclamation-triangle',
+      acceptLabel: 'Sí, eliminar',
+      rejectLabel: 'Cancelar',
+      acceptButtonStyleClass: 'p-button-danger',
+      accept: () => this.ejecutarEliminacion(adelanto),
+    });
+  }
+
+  private ejecutarEliminacion(adelanto: AdelantoHoras): void {
     this.adelantoHorasService.eliminarAdelanto(adelanto.id).pipe(
       takeUntilDestroyed(this.destroyRef)
     ).subscribe({
