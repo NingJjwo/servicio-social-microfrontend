@@ -1,3 +1,5 @@
+import { Postulacion } from '../postulaciones/postulacion.model';
+
 export interface OfertaEntidad {
     id: string;
     nombre: string;
@@ -15,7 +17,7 @@ export interface OfertaEntidad {
     imageUrl?: string;
     dominantColor?: string;
     brandColor?: string;
-    userPostulacion?: any;
+    userPostulacion?: Postulacion | undefined;
     isAcceptedHere?: boolean;
 }
 
