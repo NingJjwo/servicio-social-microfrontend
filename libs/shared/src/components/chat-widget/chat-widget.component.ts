@@ -59,7 +59,7 @@ export class ChatWidgetComponent implements OnInit, OnDestroy {
   @ViewChild('messagesContainer') messagesContainer!: ElementRef;
   @ViewChild('fileInput') fileInput?: ElementRef<HTMLInputElement>;
 
-  currentUserId = '';
+  readonly currentUserId = signal('');
   currentUserRoles: string[] = [];
   ssIdEntEdu = '';  // ID de la entidad educativa asociada al usuario
   idEntSs = '';     // ID de la entidad de servicio social asociada al usuario
@@ -84,7 +84,7 @@ export class ChatWidgetComponent implements OnInit, OnDestroy {
   loadUserData() {
     const payload = this.authService.currentUser();
     const rawId = payload?.['ss-id'];
-    this.currentUserId = Array.isArray(rawId) ? rawId[0] : rawId || '';
+    this.currentUserId.set(Array.isArray(rawId) ? rawId[0] : rawId || '');
     this.currentUserRoles = this.authService.getUserRoles();
   }
 
@@ -208,7 +208,7 @@ export class ChatWidgetComponent implements OnInit, OnDestroy {
   }
 
   getSalaName(sala: SalaChat): string {
-    if (this.currentUserId === sala.estudianteId) {
+    if (this.currentUserId() === sala.estudianteId) {
       return sala.entidadNombre || 'Entidad';
     } else {
       return sala.estudianteNombre || 'Estudiante';

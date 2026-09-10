@@ -110,10 +110,10 @@
         }
 
         @for (msg of mensajes(); track msg.id) {
-        <div class="flex flex-col" [ngClass]="msg.enviadoPorId === currentUserId ? 'items-end' : 'items-start'">
+        <div class="flex flex-col" [ngClass]="msg.enviadoPorId === currentUserId() ? 'items-end' : 'items-start'">
           <div 
             class="max-w-[85%] px-4 py-2 rounded-2xl shadow-sm relative group"
-            [ngClass]="msg.enviadoPorId === currentUserId 
+            [ngClass]="msg.enviadoPorId === currentUserId() 
               ? 'bg-blue-600 text-white rounded-tr-sm' 
               : 'bg-white text-slate-800 border border-slate-100 rounded-tl-sm'"
           >
@@ -125,7 +125,7 @@
               type="button" 
               (click)="abrirArchivo(msg.archivo)" 
               class="text-xs flex items-center gap-1.5 mt-1 font-medium underline text-left cursor-pointer p-0 bg-transparent border-0 transition-opacity hover:opacity-80"
-              [ngClass]="msg.enviadoPorId === currentUserId ? 'text-blue-100 hover:text-white' : 'text-blue-600 hover:text-blue-700'"
+              [ngClass]="msg.enviadoPorId === currentUserId() ? 'text-blue-100 hover:text-white' : 'text-blue-600 hover:text-blue-700'"
             >
               <i class="pi pi-paperclip"></i>
               <span class="truncate max-w-[200px]">{{ getFileName(msg.archivo) || 'Ver archivo' }}</span>
@@ -133,7 +133,7 @@
             }
             <span 
               class="text-[9px] mt-1 block text-right opacity-70"
-              [ngClass]="msg.enviadoPorId === currentUserId ? 'text-blue-100' : 'text-slate-400'"
+              [ngClass]="msg.enviadoPorId === currentUserId() ? 'text-blue-100' : 'text-slate-400'"
             >
               {{ msg.fechaCreacion | date:'shortTime' }}
             </span>
