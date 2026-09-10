@@ -16,6 +16,17 @@ import {
 } from '@models/notificaciones/notificacion.model';
 import { NotificationCenterApi } from '@shared/notifications/notification-center.token';
 
+interface NotificacionLivePayload {
+  tipo?: string;
+  titulo?: string;
+  mensaje?: string;
+  motivo?: string;
+  plaza?: string;
+  estudiante?: string;
+  fecha?: string;
+  estado?: boolean;
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -93,7 +104,7 @@ export class AppNotificationCenterService implements NotificationCenterApi {
 
   cargarNotificaciones(rol: string): void {
     const token = this.authService.currentUser();
-    const ssId = (token as any)?.['ss-id'];
+    const ssId = (token as Record<string, unknown>)?.['ss-id'] as string | undefined;
     if (!ssId) {
       this.notificaciones.set([]);
       return;
@@ -368,7 +379,7 @@ export class AppNotificationCenterService implements NotificationCenterApi {
 
   marcarComoLeida(id: string): void {
     const token = this.authService.currentUser();
-    const ssId = (token as any)?.['ss-id'];
+    const ssId = (token as Record<string, unknown>)?.['ss-id'] as string | undefined;
     if (!ssId) return;
 
     const readIds = this.getReadIds(ssId);
@@ -391,7 +402,7 @@ export class AppNotificationCenterService implements NotificationCenterApi {
 
   marcarTodasComoLeidas(): void {
     const token = this.authService.currentUser();
-    const ssId = (token as any)?.['ss-id'];
+    const ssId = (token as Record<string, unknown>)?.['ss-id'] as string | undefined;
     if (!ssId) return;
 
     const readIds = this.getReadIds(ssId);
@@ -415,11 +426,11 @@ export class AppNotificationCenterService implements NotificationCenterApi {
     this.notificaciones.set(this.notificaciones().filter(n => n.id !== id));
   }
 
-recibirNotificacionLive(payload: any): void {
+recibirNotificacionLive(payload: NotificacionLivePayload): void {
     const id = `live-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`;
     const nuevoItem: NotificacionItem = {
       id,
-      tipo: payload.tipo || 'ANUNCIO_INSTITUCIONAL',
+      tipo: (payload.tipo || 'ANUNCIO_INSTITUCIONAL') as NotificacionItem['tipo'],
       titulo: payload.titulo || 'Nueva Notificación',
       mensaje: payload.mensaje || payload.motivo || payload.plaza || payload.estudiante || 'Actualización en el sistema.',
       detalle: payload.motivo ? `Motivo: "${payload.motivo}"` : undefined,
