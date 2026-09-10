@@ -36,10 +36,6 @@ export class PrivacyService {
     return this.http.post<void>(`${this.apiUrl}/consentimiento`, request);
   }
 
-  descargarMisDatos(): Observable<any> {
-    return this.http.get<any>(`${this.apiUrl}/mis-datos`);
-  }
-
   solicitarAccion(accion: 'RECTIFICACION' | 'ELIMINACION', detalle: string): Observable<void> {
     return this.http.post<void>(`${this.apiUrl}/solicitar-accion`, { accion, detalle });
   }
