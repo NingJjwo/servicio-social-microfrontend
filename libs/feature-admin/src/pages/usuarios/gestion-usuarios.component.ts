@@ -45,15 +45,12 @@ export class GestionUsuariosComponent {
   readonly isLoading = this.usersResource.isLoading;
 
   readonly getRoleSeverity = getRoleSeverity;
-
-  esDesactivado(usuario: UsuarioRole): boolean {
-    return usuario.activo === false;
-  }
+  readonly esDesactivado = (usuario: UsuarioRole): boolean => usuario.activo === false;
 
   editUserRoles(usuario: UsuarioRole) {
     this.ref = abrirModalRolUsuario(this.dialogService, usuario) ?? undefined;
 
-    this.ref?.onClose.subscribe((refresh: boolean) => {
+    this.ref?.onClose.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((refresh: boolean) => {
       if (refresh) this.usersResource.reload();
     });
   }
