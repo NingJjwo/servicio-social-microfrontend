@@ -10,10 +10,11 @@
       [styleClass]="theme() === 'glass' 
         ? '!bg-white/10 !border !border-white/20 !rounded-xl !text-white !h-12 !flex !items-center !px-4 hover:!bg-white/15 focus:!bg-white/20 transition-all shadow-none'
         : '!bg-slate-50 !border !border-slate-200 !rounded-xl !text-slate-900 !h-12 !flex !items-center !px-4 hover:!bg-white transition-all shadow-none'"></p-select>
-    <small [class]="theme() === 'glass' ? 'text-red-300 px-2' : 'text-red-500 px-2'"
-      *ngIf="registerForm.get('idTipoIdentificacion')?.touched && registerForm.get('idTipoIdentificacion')?.invalid">
+    @if (registerForm.get('idTipoIdentificacion')?.touched && registerForm.get('idTipoIdentificacion')?.invalid) {
+    <small [class]="theme() === 'glass' ? 'text-red-300 px-2' : 'text-red-500 px-2'">
       Obligatorio
     </small>
+    }
   </div>
 
   <div class="flex flex-col gap-2">
@@ -25,10 +26,11 @@
       [class]="theme() === 'glass'
         ? '!bg-white/10 !border !border-white/20 !rounded-xl !text-white !px-4 !h-12 hover:!bg-white/15 focus:!bg-white/20 transition-all outline-none w-full shadow-none'
         : '!bg-slate-50 !border !border-slate-200 !rounded-xl !text-slate-900 !px-4 !h-12 hover:!bg-white transition-all outline-none w-full shadow-none'" />
-    <small [class]="theme() === 'glass' ? 'text-red-300 px-2' : 'text-red-500 px-2'"
-      *ngIf="registerForm.get('identificacion')?.touched && registerForm.get('identificacion')?.invalid">
+    @if (registerForm.get('identificacion')?.touched && registerForm.get('identificacion')?.invalid) {
+    <small [class]="theme() === 'glass' ? 'text-red-300 px-2' : 'text-red-500 px-2'">
       Obligatorio
     </small>
+    }
   </div>
 
   <div class="flex flex-col gap-2">
@@ -64,7 +66,8 @@
         : '!bg-slate-50 !border !border-slate-200 !rounded-xl !text-slate-900 !px-4 !h-12 hover:!bg-white transition-all outline-none w-full shadow-none'" />
   </div>
 
-  <div class="flex flex-col gap-2" *ngIf="type() === 'estudiante' || isAdminMode()">
+  @if (type() === 'estudiante' || isAdminMode()) {
+  <div class="flex flex-col gap-2">
     <label for="genero"
       [class]="theme() === 'glass' ? 'text-white/80 text-sm font-medium pl-1' : 'text-slate-600 text-sm font-medium pl-1'">
       Género
@@ -75,8 +78,10 @@
         ? '!bg-white/10 !border !border-white/20 !rounded-xl !text-white !h-12 !flex !items-center !px-4 hover:!bg-white/15 focus:!bg-white/20 transition-all shadow-none'
         : '!bg-slate-50 !border !border-slate-200 !rounded-xl !text-slate-900 !h-12 !flex !items-center !px-4 hover:!bg-white transition-all shadow-none'"></p-select>
   </div>
+  }
 
-  <div class="flex flex-col gap-2" *ngIf="type() === 'estudiante'">
+  @if (type() === 'estudiante') {
+  <div class="flex flex-col gap-2">
     <label for="idGrado"
       [class]="theme() === 'glass' ? 'text-white/80 text-sm font-medium pl-1' : 'text-slate-600 text-sm font-medium pl-1'">
       Grado
@@ -87,6 +92,7 @@
         ? '!bg-white/10 !border !border-white/20 !rounded-xl !text-white !h-12 !flex !items-center !px-4 hover:!bg-white/15 focus:!bg-white/20 transition-all shadow-none'
         : '!bg-slate-50 !border !border-slate-200 !rounded-xl !text-slate-900 !h-12 !flex !items-center !px-4 hover:!bg-white transition-all shadow-none'"></p-select>
   </div>
+  }
 
   <div class="flex flex-col gap-2">
     <label for="telefono"
@@ -120,7 +126,8 @@
         : '!bg-slate-50 !border !border-slate-200 !rounded-xl !text-slate-900 !h-12 !w-full !px-2 transition-all'"></p-datePicker>
   </div>
 
-  <div class="col-span-full flex flex-col gap-2" *ngIf="!isAdminMode()">
+  @if (!isAdminMode()) {
+  <div class="col-span-full flex flex-col gap-2">
     <label for="clave"
       [class]="theme() === 'glass' ? 'text-white/80 text-sm font-medium pl-1' : 'text-slate-600 text-sm font-medium pl-1'">
       Contraseña
@@ -132,8 +139,10 @@
       appendTo="body">
     </p-password>
   </div>
+  }
 
-  <div *ngIf="isMinor()" class="col-span-full flex flex-col gap-2">
+@if (isMinor()) {
+  <div class="col-span-full flex flex-col gap-2">
     <label for="acudienteNombre"
       [class]="theme() === 'glass' ? 'text-white/80 text-sm font-medium pl-1' : 'text-slate-600 text-sm font-medium pl-1'">
       Nombre Completo del Acudiente (Estudiante menor)
@@ -143,6 +152,7 @@
         ? '!bg-white/10 !border !border-white/20 !rounded-xl !text-white !px-4 !h-12 hover:!bg-white/15 focus:!bg-white/20 transition-all outline-none w-full shadow-none'
         : '!bg-slate-50 !border !border-slate-200 !rounded-xl !text-slate-900 !px-4 !h-12 hover:!bg-white transition-all outline-none w-full shadow-none'" />
   </div>
+  }
 
   <div class="col-span-full mt-4 flex items-start gap-3 p-4 rounded-xl border"
     [class]="theme() === 'glass' ? 'bg-white/5 border-white/10' : 'bg-slate-50 border-slate-100'">
