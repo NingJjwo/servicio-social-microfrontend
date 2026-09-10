@@ -17,7 +17,7 @@ import { TooltipModule } from 'primeng/tooltip';
 import { TagModule } from 'primeng/tag';
 import { RippleModule } from 'primeng/ripple';
 import { NOTIFICATION_CENTER } from '../../notifications/notification-center.token';
-import { NotificacionItem, FiltroNotificacion, TipoNotificacion, CategoriaNotificacion } from '../../models/notificaciones/notificacion.model';
+import { NotificacionItem, FiltroNotificacion } from '../../models/notificaciones/notificacion.model';
 
 @Component({
   selector: 'app-notification-center',
@@ -121,82 +121,69 @@ export class NotificationCenterComponent implements OnInit, OnDestroy {
     }
   }
 
-  getRoleColorClasses(): {
+  readonly roleColorMap: Record<string, {
     hoverText: string;
     badgeBg: string;
     activeTab: string;
     btnAction: string;
-  } {
-    switch (this.rol) {
-      case 'Coordinador':
-        return {
-          hoverText: 'hover:text-[var(--p-coordinator-primary)]',
-          badgeBg: 'bg-indigo-600',
-          activeTab: 'bg-indigo-600 text-white shadow-sm',
-          btnAction: 'bg-indigo-600 hover:bg-indigo-700 text-white'
-        };
-      case 'Entidad':
-        return {
-          hoverText: 'hover:text-[var(--p-primary-entidad-600)]',
-          badgeBg: 'bg-teal-600',
-          activeTab: 'bg-teal-600 text-white shadow-sm',
-          btnAction: 'bg-teal-600 hover:bg-teal-700 text-white'
-        };
-      case 'Admin':
-        return {
-          hoverText: 'hover:text-blue-600',
-          badgeBg: 'bg-blue-600',
-          activeTab: 'bg-blue-600 text-white shadow-sm',
-          btnAction: 'bg-blue-600 hover:bg-blue-700 text-white'
-        };
-      case 'Estudiante':
-      default:
-        return {
-          hoverText: 'hover:text-[var(--p-primary-estudiante-600)]',
-          badgeBg: 'bg-purple-600',
-          activeTab: 'bg-purple-600 text-white shadow-sm',
-          btnAction: 'bg-purple-600 hover:bg-purple-700 text-white'
-        };
+  }> = {
+    'Coordinador': {
+      hoverText: 'hover:text-[var(--p-coordinator-primary)]',
+      badgeBg: 'bg-indigo-600',
+      activeTab: 'bg-indigo-600 text-white shadow-sm',
+      btnAction: 'bg-indigo-600 hover:bg-indigo-700 text-white'
+    },
+    'Entidad': {
+      hoverText: 'hover:text-[var(--p-primary-entidad-600)]',
+      badgeBg: 'bg-teal-600',
+      activeTab: 'bg-teal-600 text-white shadow-sm',
+      btnAction: 'bg-teal-600 hover:bg-teal-700 text-white'
+    },
+    'Admin': {
+      hoverText: 'hover:text-blue-600',
+      badgeBg: 'bg-blue-600',
+      activeTab: 'bg-blue-600 text-white shadow-sm',
+      btnAction: 'bg-blue-600 hover:bg-blue-700 text-white'
+    },
+    'Estudiante': {
+      hoverText: 'hover:text-[var(--p-primary-estudiante-600)]',
+      badgeBg: 'bg-purple-600',
+      activeTab: 'bg-purple-600 text-white shadow-sm',
+      btnAction: 'bg-purple-600 hover:bg-purple-700 text-white'
     }
-  }
+  };
 
-  getCategoriaIconConfig(item: NotificacionItem): {
+  readonly roleColors = computed(() => this.roleColorMap[this.rol] ?? this.roleColorMap['Estudiante']);
+
+  readonly categoriaIconMap: Record<string, {
     bg: string;
     text: string;
     border: string;
-  } {
-    switch (item.categoria) {
-      case 'exito':
-        return {
-          bg: 'bg-emerald-50',
-          text: 'text-emerald-600',
-          border: 'border-emerald-200'
-        };
-      case 'urgente':
-        return {
-          bg: 'bg-red-50',
-          text: 'text-red-600',
-          border: 'border-red-200'
-        };
-      case 'alerta':
-        return {
-          bg: 'bg-amber-50',
-          text: 'text-amber-600',
-          border: 'border-amber-200'
-        };
-      case 'academico':
-        return {
-          bg: 'bg-indigo-50',
-          text: 'text-indigo-600',
-          border: 'border-indigo-200'
-        };
-      case 'informativo':
-      default:
-        return {
-          bg: 'bg-blue-50',
-          text: 'text-blue-600',
-          border: 'border-blue-200'
-        };
+  }> = {
+    'exito': {
+      bg: 'bg-emerald-50',
+      text: 'text-emerald-600',
+      border: 'border-emerald-200'
+    },
+    'urgente': {
+      bg: 'bg-red-50',
+      text: 'text-red-600',
+      border: 'border-red-200'
+    },
+    'alerta': {
+      bg: 'bg-amber-50',
+      text: 'text-amber-600',
+      border: 'border-amber-200'
+    },
+    'academico': {
+      bg: 'bg-indigo-50',
+      text: 'text-indigo-600',
+      border: 'border-indigo-200'
+    },
+    'informativo': {
+      bg: 'bg-blue-50',
+      text: 'text-blue-600',
+      border: 'border-blue-200'
     }
-  }
+  };
 }
