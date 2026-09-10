@@ -12,7 +12,7 @@ export class RegistrationService {
   private readonly api = environment.apiUrl;
   private readonly auth = `${this.api}/auth`;
 
-  register(request: RegisterRequest): Observable<any> {
+  register(request: RegisterRequest): Observable<unknown> {
     return this.http.post(`${this.auth}/register`, request).pipe(
       catchError(err => {
         console.error('Registration error details:', err);
