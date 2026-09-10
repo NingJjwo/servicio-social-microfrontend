@@ -12,20 +12,10 @@ import { EntidadService } from '@services/entidades/entidad.service';
 import { NotificationLiveService } from '@services/notificaciones/notification-live.service';
 import {
   NotificacionItem,
-  FiltroNotificacion
+  FiltroNotificacion,
+  NotificacionLivePayload
 } from '@models/notificaciones/notificacion.model';
 import { NotificationCenterApi } from '@shared/notifications/notification-center.token';
-
-interface NotificacionLivePayload {
-  tipo?: string;
-  titulo?: string;
-  mensaje?: string;
-  motivo?: string;
-  plaza?: string;
-  estudiante?: string;
-  fecha?: string;
-  estado?: boolean;
-}
 
 @Injectable({
   providedIn: 'root'
