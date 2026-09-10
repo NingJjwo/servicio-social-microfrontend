@@ -4,6 +4,7 @@ import { forkJoin, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { AuthService } from 'shared-auth';
 import { AnuncioService } from '@services/anuncios/anuncio.service';
+import { AnuncioResponse } from '@models/anuncios/anuncio.model';
 import { PostulacionService } from '@services/postulaciones/postulacion.service';
 import { ActividadEstudianteService } from '@services/actividades/actividad-estudiante.service';
 import { CertificadoService } from '@services/certificados/certificado.service';
@@ -92,6 +93,25 @@ export class AppNotificationCenterService implements NotificationCenterApi {
     }
   }
 
+  private buildAnuncioItem(a: AnuncioResponse, readIds: Set<string>): NotificacionItem {
+    const id = `anuncio-${a.id}`;
+    return {
+      id,
+      tipo: 'ANUNCIO_INSTITUCIONAL',
+      titulo: a.titulo,
+      mensaje: a.contenido,
+      fecha: a.fechaPublicacion,
+      leida: a.leido || readIds.has(id),
+      categoria: a.urgente ? 'urgente' : 'informativo',
+      icono: a.urgente ? 'pi pi-exclamation-triangle' : 'pi pi-megaphone',
+      metadata: { anuncioId: a.id }
+    };
+  }
+
+  private sortChronologically(items: NotificacionItem[]): NotificacionItem[] {
+    return items.sort((a, b) => new Date(b.fecha).getTime() - new Date(a.fecha).getTime());
+  }
+
   cargarNotificaciones(rol: string): void {
     const token = this.authService.currentUser();
     const ssId = (token as Record<string, unknown>)?.['ss-id'] as string | undefined;
@@ -116,22 +136,8 @@ export class AppNotificationCenterService implements NotificationCenterApi {
         next: ({ anuncios, postulaciones, actividades, certificado, ofertas }) => {
           const items: NotificacionItem[] = [];
 
-          // Anuncios institucionales
           if (Array.isArray(anuncios)) {
-            anuncios.forEach(a => {
-              const id = `anuncio-${a.id}`;
-              items.push({
-                id,
-                tipo: 'ANUNCIO_INSTITUCIONAL',
-                titulo: a.titulo,
-                mensaje: a.contenido,
-                fecha: a.fechaPublicacion,
-                leida: a.leido || readIds.has(id),
-                categoria: a.urgente ? 'urgente' : 'informativo',
-                icono: a.urgente ? 'pi pi-exclamation-triangle' : 'pi pi-megaphone',
-                metadata: { anuncioId: a.id }
-              });
-            });
+            anuncios.forEach(a => items.push(this.buildAnuncioItem(a, readIds)));
           }
 
           // Postulaciones (Estado: Aceptada o Rechazada)
@@ -261,9 +267,7 @@ export class AppNotificationCenterService implements NotificationCenterApi {
             });
           }
 
-          // Ordenar cronológicamente
-          items.sort((a, b) => new Date(b.fecha).getTime() - new Date(a.fecha).getTime());
-          this.notificaciones.set(items);
+          this.notificaciones.set(this.sortChronologically(items));
           this.cargando.set(false);
         },
         error: (err) => {
@@ -280,20 +284,7 @@ export class AppNotificationCenterService implements NotificationCenterApi {
           const items: NotificacionItem[] = [];
 
           if (Array.isArray(anuncios)) {
-            anuncios.forEach(a => {
-              const id = `anuncio-${a.id}`;
-              items.push({
-                id,
-                tipo: 'ANUNCIO_INSTITUCIONAL',
-                titulo: a.titulo,
-                mensaje: a.contenido,
-                fecha: a.fechaPublicacion,
-                leida: a.leido || readIds.has(id),
-                categoria: a.urgente ? 'urgente' : 'informativo',
-                icono: a.urgente ? 'pi pi-exclamation-triangle' : 'pi pi-megaphone',
-                metadata: { anuncioId: a.id }
-              });
-            });
+            anuncios.forEach(a => items.push(this.buildAnuncioItem(a, readIds)));
           }
 
           if (resumen && resumen.totalActividadesPorAprobar > 0) {
@@ -325,20 +316,7 @@ export class AppNotificationCenterService implements NotificationCenterApi {
         next: (anuncios) => {
           const items: NotificacionItem[] = [];
           if (Array.isArray(anuncios)) {
-            anuncios.forEach(a => {
-              const id = `anuncio-${a.id}`;
-              items.push({
-                id,
-                tipo: 'ANUNCIO_INSTITUCIONAL',
-                titulo: a.titulo,
-                mensaje: a.contenido,
-                fecha: a.fechaPublicacion,
-                leida: a.leido || readIds.has(id),
-                categoria: a.urgente ? 'urgente' : 'informativo',
-                icono: a.urgente ? 'pi pi-exclamation-triangle' : 'pi pi-megaphone',
-                metadata: { anuncioId: a.id }
-              });
-            });
+            anuncios.forEach(a => items.push(this.buildAnuncioItem(a, readIds)));
           }
 
           if (rol === 'Coordinador' || rol === 'Admin') {
