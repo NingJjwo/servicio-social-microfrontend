@@ -131,8 +131,8 @@ export class IdleService {
       try {
         localStorage.setItem(STORAGE_LOGOUT_KEY, Date.now().toString());
         setTimeout(() => localStorage.removeItem(STORAGE_LOGOUT_KEY), 1000);
-      } catch {
-        // Limpieza best-effort: un fallo aquí no debe romper el logout.
+      } catch (e) {
+        console.warn('Error broadcasting logout signal:', e);
       }
     }
   }
