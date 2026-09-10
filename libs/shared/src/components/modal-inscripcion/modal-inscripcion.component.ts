@@ -1,4 +1,5 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, signal, DestroyRef } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { DynamicDialogConfig, DynamicDialogRef } from 'primeng/dynamicdialog';
 import { ButtonModule } from 'primeng/button';
@@ -53,6 +54,7 @@ export class ModalInscripcionComponent {
   private readonly config = inject(DynamicDialogConfig);
   private readonly ref = inject(DynamicDialogRef);
   private readonly messageService = inject(MessageService);
+  private readonly destroyRef = inject(DestroyRef);
 
   private readonly data = this.config.data as InscripcionData;
   readonly offer = signal<InscripcionOferta>(this.data.offer);
@@ -76,7 +78,7 @@ export class ModalInscripcionComponent {
 
     this.isSubmitting.set(true);
 
-    this.data.submit(this.offer().id, estudianteId).subscribe({
+    this.data.submit(this.offer().id, estudianteId).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: () => {
         this.messageService.add({
           severity: 'success',
