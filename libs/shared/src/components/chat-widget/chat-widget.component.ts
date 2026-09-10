@@ -61,8 +61,6 @@ export class ChatWidgetComponent implements OnInit, OnDestroy {
 
   readonly currentUserId = signal('');
   currentUserRoles: string[] = [];
-  ssIdEntEdu = '';  // ID de la entidad educativa asociada al usuario
-  idEntSs = '';     // ID de la entidad de servicio social asociada al usuario
 
   ngOnInit() {
     this.wsService.connect();
