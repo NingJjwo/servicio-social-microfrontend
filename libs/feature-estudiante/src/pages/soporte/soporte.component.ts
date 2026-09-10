@@ -14,8 +14,9 @@ import { TagModule } from 'primeng/tag';
 import { TooltipModule } from 'primeng/tooltip';
 import { MessageService } from 'primeng/api';
 import { TicketService } from '@services/tickets/ticket.service';
-import { Ticket, TicketState } from '@models/tickets/ticket.model';
+import { Ticket } from '@models/tickets/ticket.model';
 import { AuthService } from 'shared-auth';
+import { formatShortDate } from '@shared/utils';
 
 @Component({
   selector: 'app-soporte',
@@ -51,6 +52,9 @@ export class SoporteComponent implements OnInit {
   readonly detailVisible = signal(false);
   readonly justCreated = signal<Ticket | null>(null);
   readonly createdVisible = signal(false);
+  readonly selectedPriority = signal('MEDIA');
+
+  readonly formatShortDate = formatShortDate;
 
   readonly problemTypes = signal([
     { label: 'Problema Técnico', value: 'TECNICO' },
@@ -91,6 +95,14 @@ export class SoporteComponent implements OnInit {
 
   readonly openTickets = computed(() =>
     this.myTickets().filter(t => t.state === 'ABIERTO' || t.state === 'EN_PROGRESO' || t.state === 'ESCALADO').length
+  );
+
+  readonly priorityButtons = computed(() =>
+    this.priorities().map(p => ({
+      ...p,
+      className: this.getPriorityClass(p.value, this.selectedPriority()),
+      iconClass: this.priorityIconMap[p.value] ?? 'pi pi-arrow-down'
+    }))
   );
 
   reportForm!: FormGroup;
@@ -134,6 +146,7 @@ export class SoporteComponent implements OnInit {
       next: (ticket) => {
         this.submitting.set(false);
         this.reportForm.reset({ priority: 'MEDIA' });
+        this.selectedPriority.set('MEDIA');
         this.justCreated.set(ticket);
         this.createdVisible.set(true);
         this.loadMyTickets();
@@ -164,13 +177,18 @@ export class SoporteComponent implements OnInit {
     this.location.back();
   }
 
-  private readonly priorityIconMap: Record<string, string> = {
+  selectPriority(value: string) {
+    this.selectedPriority.set(value);
+    this.reportForm.patchValue({ priority: value });
+  }
+
+  readonly priorityIconMap: Record<string, string> = {
     'ALTA': 'pi pi-arrow-up',
     'MEDIA': 'pi pi-minus',
     'BAJA': 'pi pi-arrow-down'
   };
 
-  private readonly stateSeverityMap: Record<TicketState, 'success' | 'secondary' | 'info' | 'warn' | 'danger' | 'contrast'> = {
+  readonly stateSeverityMap: Record<string, 'success' | 'secondary' | 'info' | 'warn' | 'danger' | 'contrast'> = {
     'ABIERTO': 'info',
     'EN_PROGRESO': 'warn',
     'RESUELTO': 'success',
@@ -178,13 +196,13 @@ export class SoporteComponent implements OnInit {
     'ESCALADO': 'danger'
   };
 
-  private readonly prioritySeverityMap: Record<string, 'success' | 'secondary' | 'info' | 'warn' | 'danger' | 'contrast'> = {
+  readonly prioritySeverityMap: Record<string, 'success' | 'secondary' | 'info' | 'warn' | 'danger' | 'contrast'> = {
     'ALTA': 'danger',
     'MEDIA': 'warn',
     'BAJA': 'secondary'
   };
 
-  private readonly stateLabelMap: Record<TicketState, string> = {
+  readonly stateLabelMap: Record<string, string> = {
     'ABIERTO': 'Abierto',
     'EN_PROGRESO': 'En Progreso',
     'RESUELTO': 'Resuelto',
@@ -192,35 +210,14 @@ export class SoporteComponent implements OnInit {
     'ESCALADO': 'Escalado'
   };
 
-  getPriorityClass(value: string): string {
-    const selected = this.reportForm.get('priority')?.value === value;
+  private getPriorityClass(value: string, selected: string): string {
+    const isSelected = value === selected;
     const base = 'h-11 rounded-xl font-bold text-sm border-2 transition-all duration-150 flex items-center justify-center gap-1.5 ';
-    if (!selected) return base + 'border-slate-100 text-slate-400 hover:border-slate-200 hover:text-slate-500';
+    if (!isSelected) return base + 'border-slate-100 text-slate-400 hover:border-slate-200 hover:text-slate-500';
     switch (value) {
       case 'ALTA':  return base + 'border-rose-300 bg-rose-50 text-rose-600 shadow-sm shadow-rose-100';
       case 'MEDIA': return base + 'border-amber-300 bg-amber-50 text-amber-600 shadow-sm shadow-amber-100';
       default:      return base + 'border-slate-300 bg-slate-50 text-slate-600 shadow-sm';
     }
-  }
-
-  getPriorityIcon(value: string): string {
-    return this.priorityIconMap[value] ?? 'pi pi-arrow-down';
-  }
-
-  stateSeverity(state: TicketState): 'success' | 'secondary' | 'info' | 'warn' | 'danger' | 'contrast' {
-    return this.stateSeverityMap[state] ?? 'secondary';
-  }
-
-  prioritySeverity(priority: string): 'success' | 'secondary' | 'info' | 'warn' | 'danger' | 'contrast' {
-    return this.prioritySeverityMap[priority] ?? 'secondary';
-  }
-
-  stateLabel(state: TicketState): string {
-    return this.stateLabelMap[state] ?? state;
-  }
-
-  formatDate(iso?: string): string {
-    if (!iso) return '';
-    return new Date(iso).toLocaleDateString('es-CO', { day: '2-digit', month: 'short', year: 'numeric' });
   }
 }
