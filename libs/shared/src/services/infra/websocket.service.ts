@@ -117,11 +117,11 @@ export class WebsocketService {
     this.subscriptions.set(salaId, subscription);
   }
 
-  private notificationSubjects = new Map<string, Subject<any>>();
+  private notificationSubjects = new Map<string, Subject<unknown>>();
 
-  subscribeTopic(topic: string): Observable<any> {
+  subscribeTopic(topic: string): Observable<unknown> {
     if (!this.notificationSubjects.has(topic)) {
-      this.notificationSubjects.set(topic, new Subject<any>());
+      this.notificationSubjects.set(topic, new Subject<unknown>());
     }
 
     if (this.connected() && !this.subscriptions.has(topic)) {

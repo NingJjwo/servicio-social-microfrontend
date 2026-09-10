@@ -48,7 +48,7 @@ export class NotificationCenterComponent implements OnInit, OnDestroy {
   readonly cargando = this.notificacionService.cargando;
   readonly totalNotificaciones = computed(() => this.notificacionService.notificaciones().length);
 
-  private refreshInterval: any;
+  private refreshInterval: ReturnType<typeof setInterval> | undefined;
 
   ngOnInit(): void {
     this.cargar();
