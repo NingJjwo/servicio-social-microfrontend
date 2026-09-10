@@ -15,9 +15,10 @@ import { ButtonModule } from 'primeng/button';
 import { TableModule } from 'primeng/table';
 import { DialogModule } from 'primeng/dialog';
 import { ToastModule } from 'primeng/toast';
-import { MessageService } from 'primeng/api';
+import { MessageService, ConfirmationService } from 'primeng/api';
 import { TooltipModule } from 'primeng/tooltip';
 import { SelectModule } from 'primeng/select';
+import { ConfirmDialogModule } from 'primeng/confirmdialog';
 
 @Component({
   selector: 'app-configuracion',
@@ -33,9 +34,10 @@ import { SelectModule } from 'primeng/select';
     ToastModule,
     TooltipModule,
     SelectModule,
-    FormsModule
+    FormsModule,
+    ConfirmDialogModule
   ],
-  providers: [MessageService],
+  providers: [MessageService, ConfirmationService],
   templateUrl: './configuracion.component.html',
   styleUrl: './configuracion.component.scss'
 })
@@ -47,6 +49,7 @@ export class ConfiguracionComponent implements OnInit {
   private readonly catalogService = inject(CatalogService);
   private readonly authService = inject(AuthService);
   private readonly messageService = inject(MessageService);
+  private readonly confirmationService = inject(ConfirmationService);
 
   readonly usuario = signal<Usuario | null>(null);
   readonly grados = signal<Grado[]>([]);
@@ -201,7 +204,19 @@ export class ConfiguracionComponent implements OnInit {
 
   deleteGrado(grado: Grado) {
     if (!grado.id) return;
-    this.gradoService.deleteGrado(grado.id).pipe(
+    this.confirmationService.confirm({
+      message: `¿Estás seguro de eliminar el grado <strong>${grado.nombre}</strong>? Esta acción no se puede deshacer.`,
+      header: 'Confirmar Eliminación',
+      icon: 'pi pi-exclamation-triangle',
+      acceptLabel: 'Sí, eliminar',
+      rejectLabel: 'Cancelar',
+      acceptButtonStyleClass: 'p-button-danger',
+      accept: () => this.ejecutarEliminacionGrado(grado),
+    });
+  }
+
+  private ejecutarEliminacionGrado(grado: Grado) {
+    this.gradoService.deleteGrado(grado.id!).pipe(
       takeUntilDestroyed(this.destroyRef)
     ).subscribe({
       next: () => {
