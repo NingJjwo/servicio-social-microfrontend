@@ -11,17 +11,18 @@
     <i class="pi pi-bell text-lg"></i>
 
     <!-- UNREAD BADGE COUNTER -->
+    @if (noLeidasCount() > 0) {
     <span
-      *ngIf="noLeidasCount() > 0"
       [class]="'absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 text-[10px] text-white font-extrabold rounded-full flex items-center justify-center shadow-md animate-pulse ' + getRoleColorClasses().badgeBg"
     >
       {{ noLeidasCount() > 9 ? '9+' : noLeidasCount() }}
     </span>
+    }
   </button>
 
   <!-- NOTIFICATION POPOVER PANEL -->
+  @if (isOpen()) {
   <div
-    *ngIf="isOpen()"
     class="fixed sm:absolute right-2 sm:right-0 top-14 sm:top-full mt-2 w-[calc(100vw-1rem)] sm:w-[420px] max-h-[580px] bg-white rounded-2xl shadow-2xl border border-slate-100 flex flex-col z-50 overflow-hidden animate-fade-in"
     style="transform-origin: top right;"
   >
@@ -29,17 +30,18 @@
     <div class="px-4 py-3.5 bg-slate-50/90 backdrop-blur-md border-b border-slate-100 flex items-center justify-between">
       <div class="flex items-center gap-2">
         <h3 class="text-sm font-bold text-slate-800 tracking-tight">Notificaciones</h3>
+        @if (noLeidasCount() > 0) {
         <span
-          *ngIf="noLeidasCount() > 0"
           [class]="'text-[10px] font-bold px-2 py-0.5 rounded-full text-white ' + getRoleColorClasses().badgeBg"
         >
           {{ noLeidasCount() }} nuevas
         </span>
+        }
       </div>
 
       <div class="flex items-center gap-1.5">
+        @if (noLeidasCount() > 0) {
         <button
-          *ngIf="noLeidasCount() > 0"
           (click)="marcarTodasComoLeidas()"
           class="text-[11px] font-semibold text-slate-500 hover:text-slate-800 hover:bg-slate-200/60 px-2 py-1 rounded-lg transition-colors flex items-center gap-1"
           pTooltip="Marcar todas como leídas"
@@ -48,6 +50,7 @@
           <i class="pi pi-check-double text-xs"></i>
           <span>Leer todas</span>
         </button>
+        }
 
         <button
           (click)="cargar()"
@@ -83,9 +86,11 @@
         [class]="'px-2.5 py-1 text-xs font-semibold rounded-lg transition-all flex items-center gap-1.5 ' + (filtroActual() === 'no_leidas' ? getRoleColorClasses().activeTab : 'text-slate-500 hover:bg-slate-100')"
       >
         <span>No leídas</span>
-        <span *ngIf="noLeidasCount() > 0" class="text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-slate-200/80 text-slate-700">
+        @if (noLeidasCount() > 0) {
+        <span class="text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-slate-200/80 text-slate-700">
           {{ noLeidasCount() }}
         </span>
+        }
       </button>
 
       <button
@@ -106,13 +111,15 @@
     <!-- NOTIFICATION LIST -->
     <div class="flex-1 overflow-y-auto max-h-[420px] custom-scrollbar divide-y divide-slate-100">
       <!-- LOADING STATE -->
-      <div *ngIf="cargando() && notificaciones().length === 0" class="py-12 flex flex-col items-center justify-center gap-2 text-slate-400">
+      @if (cargando() && notificaciones().length === 0) {
+      <div class="py-12 flex flex-col items-center justify-center gap-2 text-slate-400">
         <i class="pi pi-spin pi-spinner text-2xl text-slate-500"></i>
         <span class="text-xs font-medium">Cargando notificaciones...</span>
       </div>
+      }
 
-      <!-- EMPTY STATE -->
-      <div *ngIf="!cargando() && notificaciones().length === 0" class="py-12 px-6 flex flex-col items-center justify-center text-center">
+      @if (!cargando() && notificaciones().length === 0) {
+      <div class="py-12 px-6 flex flex-col items-center justify-center text-center">
         <div class="w-12 h-12 rounded-2xl bg-slate-100 flex items-center justify-center text-slate-400 mb-3 shadow-inner">
           <i class="pi pi-inbox text-xl"></i>
         </div>
@@ -121,18 +128,18 @@
           No tienes notificaciones pendientes en esta categoría.
         </p>
       </div>
+      }
 
-      <!-- NOTIFICATION ITEMS -->
+      @for (item of notificaciones(); track item.id) {
       <div
-        *ngFor="let item of notificaciones()"
         (click)="ejecutarAccion(item)"
         [class]="'p-3.5 transition-all relative group cursor-pointer hover:bg-slate-50 ' + (!item.leida ? 'bg-slate-50/50' : 'bg-white')"
       >
-        <!-- UNREAD INDICATOR BAR -->
+        @if (!item.leida) {
         <div
-          *ngIf="!item.leida"
           [class]="'absolute left-0 top-0 bottom-0 w-1 rounded-r ' + getRoleColorClasses().badgeBg"
         ></div>
+        }
 
         <div class="flex items-start gap-3">
           <!-- ICON BADGE -->
@@ -158,15 +165,16 @@
             </p>
 
             <!-- DETALLE / OBSERVACIÓN / MOTIVO -->
+            @if (item.detalle) {
             <div
-              *ngIf="item.detalle"
               class="mt-1.5 p-2 rounded-lg bg-slate-100/80 border border-slate-200/60 text-[11px] text-slate-700 italic"
             >
               {{ item.detalle }}
             </div>
+            }
 
-            <!-- ACTION CTA BUTTON -->
-            <div *ngIf="item.textoAccion" class="mt-2.5 flex items-center justify-between gap-2">
+            @if (item.textoAccion) {
+            <div class="mt-2.5 flex items-center justify-between gap-2">
               <span
                 [class]="'inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-bold rounded-lg shadow-sm transition-transform group-hover:translate-x-0.5 ' + getRoleColorClasses().btnAction"
               >
@@ -174,10 +182,9 @@
                 <i class="pi pi-arrow-right text-[9px]"></i>
               </span>
 
-              <!-- DISMISS / READ ACTIONS ON HOVER -->
               <div class="flex items-center gap-1 opacity-80 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
+                @if (!item.leida) {
                 <button
-                  *ngIf="!item.leida"
                   (click)="marcarComoLeida(item, $event)"
                   class="w-6 h-6 rounded-md text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 flex items-center justify-center transition-colors"
                   pTooltip="Marcar leída"
@@ -185,6 +192,7 @@
                 >
                   <i class="pi pi-check text-[10px]"></i>
                 </button>
+                }
                 <button
                   (click)="eliminarNotificacion(item, $event)"
                   class="w-6 h-6 rounded-md text-slate-400 hover:text-red-600 hover:bg-red-50 flex items-center justify-center transition-colors"
@@ -195,9 +203,11 @@
                 </button>
               </div>
             </div>
+            }
           </div>
         </div>
       </div>
+      }
     </div>
 
     <!-- PANEL FOOTER -->
@@ -211,4 +221,5 @@
       </button>
     </div>
   </div>
+  }
 </div>
