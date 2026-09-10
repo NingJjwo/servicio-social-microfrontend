@@ -7,7 +7,7 @@ import { InputTextModule } from 'primeng/inputtext';
 import { PasswordModule } from 'primeng/password';
 import { SelectModule } from 'primeng/select';
 import { DividerModule } from 'primeng/divider';
-import { RegisterType, TipoIdentificacion } from '../../models/auth.model';
+import { RegisterType, TipoIdentificacion, RegisterRequest } from '../../models/auth.model';
 
 @Component({
   selector: 'feature-auth-register-form',
@@ -30,11 +30,11 @@ export class RegisterFormComponent implements OnInit {
   readonly type = input.required<RegisterType>();
   readonly theme = input<'glass' | 'light'>('glass');
   readonly idTypes = input.required<TipoIdentificacion[]>();
-  readonly grados = input<any[]>([]);
+  readonly grados = input<{ id?: string; nombre: string }[]>([]);
   readonly isLoading = input<boolean>(false);
   readonly isAdminMode = input<boolean>(false);
 
-  readonly formSubmitted = output<any>();
+  readonly formSubmitted = output<RegisterRequest>();
 
   readonly generoOptions = [
     { label: 'Masculino', value: 'Masculino' },
@@ -91,10 +91,42 @@ export class RegisterFormComponent implements OnInit {
 
   submit() {
     if (this.registerForm.valid) {
-      this.formSubmitted.emit(this.registerForm.getRawValue());
+      this.formSubmitted.emit(this.toRegisterRequest(this.registerForm.getRawValue()));
     } else {
       this.registerForm.markAllAsTouched();
     }
+  }
+
+  private toRegisterRequest(raw: {
+    identificacion: string;
+    idTipoIdentificacion: string;
+    nombres: string;
+    apellidos: string;
+    telefono: string;
+    direccion: string;
+    correo: string;
+    clave: string;
+    genero: string;
+    idGrado: string | null;
+    fechaNacimiento: Date | null;
+    aceptaTerminos: boolean;
+    acudienteNombre: string;
+  }): RegisterRequest {
+    return {
+      identificacion: raw.identificacion,
+      idTipoIdentificacion: raw.idTipoIdentificacion,
+      nombres: raw.nombres,
+      apellidos: raw.apellidos,
+      telefono: raw.telefono,
+      direccion: raw.direccion,
+      correo: raw.correo,
+      clave: raw.clave,
+      genero: raw.genero,
+      idGrado: raw.idGrado ?? undefined,
+      fechaNacimiento: raw.fechaNacimiento ? raw.fechaNacimiento.toISOString() : undefined,
+      aceptaTerminos: raw.aceptaTerminos,
+      acudienteNombre: raw.acudienteNombre || undefined
+    };
   }
 
   reset() {
