@@ -1,4 +1,5 @@
-import { Component, OnInit, inject, signal, computed } from '@angular/core';
+import { Component, OnInit, inject, signal, computed, DestroyRef } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { DynamicDialogRef, DynamicDialogConfig } from 'primeng/dynamicdialog';
@@ -27,6 +28,7 @@ export class ModalEvaluacionComponent implements OnInit {
   private readonly config = inject(DynamicDialogConfig);
   private readonly evaluacionService = inject(EvaluacionService);
   private readonly messageService = inject(MessageService);
+  private readonly destroyRef = inject(DestroyRef);
 
   tipo = signal<'estudiante' | 'entidad'>('estudiante');
   postulacionId = '';
@@ -96,7 +98,7 @@ export class ModalEvaluacionComponent implements OnInit {
         aprendizaje: formValue.criterio2,
         logistica: formValue.criterio3,
         comentario: formValue.comentario
-      }).subscribe({
+      }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
         next: () => this.finalizarExito(),
         error: (err) => this.manejarError(err)
       });
@@ -106,7 +108,7 @@ export class ModalEvaluacionComponent implements OnInit {
         puntualidad: formValue.criterio2,
         desempenio: formValue.criterio3,
         comentario: formValue.comentario
-      }).subscribe({
+      }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
         next: () => this.finalizarExito(),
         error: (err) => this.manejarError(err)
       });
