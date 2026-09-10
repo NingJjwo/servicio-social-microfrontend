@@ -1,4 +1,4 @@
-import { Component, inject, signal, OnInit, DestroyRef } from '@angular/core';
+import { Component, inject, signal, OnInit, DestroyRef, Signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
@@ -46,7 +46,7 @@ export class ModalRegistroActividadComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
 
   readonly postulacion = signal<Postulacion>(this.config.data.postulacion);
-  readonly misActividadesSignal = signal<() => ActividadEstudiante[]>(this.config.data.misActividades);
+  readonly misActividades = this.config.data.misActividades as Signal<ActividadEstudiante[]>;
 
   readonly allActividades = signal<Actividad[]>([]);
   readonly filteredActividades = signal<Actividad[]>([]);
@@ -70,20 +70,21 @@ export class ModalRegistroActividadComponent implements OnInit {
     this.actividadService.getByIdOferta(idOferta).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (actividades) => {
         const hoy = new Date();
-        const misActividadesRegistradas = this.misActividadesSignal()();
-
-        const disponibles = actividades.filter(a => {
-          const inicio = new Date(a.horaInicio);
-          const fin = new Date(a.horaFin);
-          const estaVigente = hoy >= inicio && hoy <= fin;
-          const yaRegistrada = misActividadesRegistradas.some((ma) => ma.idActividad === a.id);
-          return estaVigente && !yaRegistrada;
-        });
-
-        this.allActividades.set(disponibles);
+        const misActividadesRegistradas = this.misActividades();
+        this.allActividades.set(actividades.filter(a => this.estaVigente(a, hoy) && !this.yaRegistrada(a, misActividadesRegistradas)));
       },
       error: (err) => console.error('Error fetching activities:', err)
     });
+  }
+
+  private estaVigente(a: Actividad, hoy: Date): boolean {
+    const inicio = new Date(a.horaInicio);
+    const fin = new Date(a.horaFin);
+    return hoy >= inicio && hoy <= fin;
+  }
+
+  private yaRegistrada(a: Actividad, registradas: ActividadEstudiante[]): boolean {
+    return registradas.some((ma) => ma.idActividad === a.id);
   }
 
   filterActividades(event: AutoCompleteCompleteEvent): void {
@@ -112,41 +113,51 @@ export class ModalRegistroActividadComponent implements OnInit {
       return;
     }
 
-    const tokenPayload = this.authService.currentUser();
-    const ssId = (tokenPayload as Record<string, unknown>)?.['ss-id'] as string | undefined;
-
+    const ssId = this.getSsId();
     if (!ssId) {
       this.messageService.add({ severity: 'error', summary: 'Error', detail: 'No se pudo identificar al estudiante.' });
       return;
     }
 
+    this.isSubmitting.set(true);
+    this.actividadEstudianteService.create(this.buildFormData(ssId)).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: () => this.onSubmitSuccess(),
+      error: (err) => this.onSubmitError(err)
+    });
+  }
+
+  private getSsId(): string | undefined {
+    const tokenPayload = this.authService.currentUser();
+    return (tokenPayload as Record<string, unknown>)?.['ss-id'] as string | undefined;
+  }
+
+  private buildFormData(ssId: string): FormData {
     const formData = new FormData();
     formData.append('idActividad', this.registerForm.get('actividad')?.value.id);
     formData.append('idEstudiante', ssId);
     formData.append('retroalimentacionEst', this.registerForm.get('retroalimentacion')?.value);
-    formData.append('archivoEvidencia', this.selectedFile);
+    formData.append('archivoEvidencia', this.selectedFile as File);
+    return formData;
+  }
 
-    this.isSubmitting.set(true);
-    this.actividadEstudianteService.create(formData).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: () => {
-        this.messageService.add({
-          severity: 'success',
-          summary: 'Reporte Enviado',
-          detail: 'Tu reporte de horas ha sido enviado correctamente.'
-        });
-        this.isSubmitting.set(false);
-        this.ref.close(true);
-      },
-      error: (err) => {
-        console.error('Error creating activity record:', err);
-        this.messageService.add({
-          severity: 'error',
-          summary: 'Error',
-          detail: 'Hubo un problema al enviar el reporte. Inténtalo de nuevo.'
-        });
-        this.isSubmitting.set(false);
-      }
+  private onSubmitSuccess(): void {
+    this.messageService.add({
+      severity: 'success',
+      summary: 'Reporte Enviado',
+      detail: 'Tu reporte de horas ha sido enviado correctamente.'
     });
+    this.isSubmitting.set(false);
+    this.ref.close(true);
+  }
+
+  private onSubmitError(err: unknown): void {
+    console.error('Error creating activity record:', err);
+    this.messageService.add({
+      severity: 'error',
+      summary: 'Error',
+      detail: 'Hubo un problema al enviar el reporte. Inténtalo de nuevo.'
+    });
+    this.isSubmitting.set(false);
   }
 
   close(): void {
