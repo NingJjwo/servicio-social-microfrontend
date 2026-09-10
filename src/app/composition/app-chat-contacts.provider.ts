@@ -7,6 +7,9 @@ import { PostulacionService } from '@services/postulaciones/postulacion.service'
 import { EstudianteService } from '@services/estudiantes/estudiante.service';
 import { OfertaEntidadService } from '@services/ofertas/oferta-entidad.service';
 import { EntidadService } from '@services/entidades/entidad.service';
+import { Usuario } from '@models/usuarios/usuario.model';
+import { Postulacion } from '@models/postulaciones/postulacion.model';
+import { OfertaEntidad } from '@models/ofertas/oferta-entidad.model';
 import {
   CHAT_CONTACTS,
   ChatContact,
@@ -42,7 +45,7 @@ export class AppChatContactsProvider implements ChatContactsProvider {
     );
   }
 
-  private estudianteContacts(user: any, currentUserId: string): Observable<ChatContact[]> {
+  private estudianteContacts(user: Usuario, currentUserId: string): Observable<ChatContact[]> {
     const entEduId = user.entidadEducativa;
     const entEdu$: Observable<ChatContact | null> = entEduId
       ? this.entidadService.getById(entEduId).pipe(
@@ -63,7 +66,7 @@ export class AppChatContactsProvider implements ChatContactsProvider {
 
     const ss$: Observable<ChatContact | null> = this.postulacionService.getByEstudiante(currentUserId).pipe(
       catchError(() => of([])),
-      switchMap((posts: any[]) => {
+      switchMap((posts: Postulacion[]) => {
         const aceptada = posts.find((p) => p.estado === true);
         if (!aceptada?.idOfertaEntSs) return of(null);
         return this.ofertaEntidadService.getById(aceptada.idOfertaEntSs).pipe(
@@ -87,7 +90,7 @@ export class AppChatContactsProvider implements ChatContactsProvider {
     );
   }
 
-  private entidadContacts(user: any): Observable<ChatContact[]> {
+  private entidadContacts(user: Usuario): Observable<ChatContact[]> {
     const entidadSsId = user.idEntidadSs;
     if (!entidadSsId) {
       console.warn('[ChatContacts] ENTIDAD: No se encontró idEntidadSs en el usuario');
@@ -96,31 +99,31 @@ export class AppChatContactsProvider implements ChatContactsProvider {
 
     return this.ofertaEntidadService.getByEntidadSs(entidadSsId).pipe(
       catchError(() => of([])),
-      switchMap((ofertas: any[]) => {
+      switchMap((ofertas: OfertaEntidad[]) => {
         if (ofertas.length === 0) return of([]);
         const queries = ofertas.map((oferta) =>
           this.postulacionService.getByOfertaId(oferta.id).pipe(
             catchError(() => of([])),
-            switchMap((posts: any[]) => {
+            switchMap((posts: Postulacion[]) => {
               const aceptados = posts.filter(
                 (p) => p.estado === true && p.idEstudiante
               );
               if (aceptados.length === 0) return of([]);
               const seen = new Set<string>();
               const uniq = aceptados.filter((p) =>
-                seen.has(p.idEstudiante) ? false : (seen.add(p.idEstudiante), true)
+                seen.has(p.idEstudiante!) ? false : (seen.add(p.idEstudiante!), true)
               );
               return forkJoin(
                 uniq.map((p) =>
-                  this.usuarioService.getUsuario(p.idEstudiante).pipe(
-                    map((u: any) => ({
-                      id: p.idEstudiante,
+                  this.usuarioService.getUsuario(p.idEstudiante!).pipe(
+                    map((u: Usuario) => ({
+                      id: p.idEstudiante!,
                       name: `${u.nombres} ${u.apellidos}`,
                       type: 'ESTUDIANTE',
                       entidadId: entidadSsId,
                     })),
                     catchError(() =>
-                      of({ id: p.idEstudiante, name: 'Estudiante', type: 'ESTUDIANTE', entidadId: entidadSsId })
+                      of({ id: p.idEstudiante!, name: 'Estudiante', type: 'ESTUDIANTE', entidadId: entidadSsId })
                     )
                   )
                 )
@@ -133,7 +136,7 @@ export class AppChatContactsProvider implements ChatContactsProvider {
     );
   }
 
-  private coordinadorContacts(user: any): Observable<ChatContact[]> {
+  private coordinadorContacts(user: Usuario): Observable<ChatContact[]> {
     const entEduId = user.entidadEducativa;
     if (!entEduId) {
       console.warn('[ChatContacts] COORDINADOR: No se encontró entidadEducativa en el usuario');
@@ -141,9 +144,9 @@ export class AppChatContactsProvider implements ChatContactsProvider {
     }
 
     return this.estudianteService.getAllEstudiantes(entEduId).pipe(
-      map((estudiantes: any[]) =>
+      map((estudiantes) =>
         estudiantes.map((e) => ({
-          id: e.id,
+          id: String(e.id),
           name: `${e.nombres} ${e.apellidos}`,
           type: 'ESTUDIANTE',
           entidadId: entEduId,
