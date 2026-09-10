@@ -1,4 +1,5 @@
-import { Component, signal, computed, inject, OnInit, OnDestroy, ElementRef, ViewChild } from '@angular/core';
+import { Component, signal, computed, inject, OnInit, OnDestroy, DestroyRef, ElementRef, ViewChild } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { ChatService } from '../../services/chat/chat.service';
 import { WebsocketService } from '../../services/infra/websocket.service';
@@ -40,6 +41,7 @@ export class ChatWidgetComponent implements OnInit, OnDestroy {
   private authService = inject(AuthService);
   private contactsProvider = inject(CHAT_CONTACTS);
   private messageService = inject(MessageService);
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly isOpen = signal(false);
   readonly activeView = signal<'LIST' | 'CHAT'>('LIST');
@@ -87,10 +89,9 @@ export class ChatWidgetComponent implements OnInit, OnDestroy {
   }
 
   loadSalas() {
-    this.chatService.getSalas().subscribe({
+    this.chatService.getSalas().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (salas) => {
         this.salas.set(salas);
-        // Subscribe to all rooms for notifications
         salas.forEach(sala => this.subscribeToSala(sala.id));
       },
       error: (err) => console.error('Error cargando salas', err)
@@ -98,7 +99,7 @@ export class ChatWidgetComponent implements OnInit, OnDestroy {
   }
 
   subscribeToSala(salaId: string) {
-    this.wsService.subscribeSala(salaId).subscribe(msg => {
+    this.wsService.subscribeSala(salaId).pipe(takeUntilDestroyed(this.destroyRef)).subscribe(msg => {
       // If we are in this room, append message
       if (this.currentSala()?.id === salaId) {
         this.mensajes.update(msgs => [...msgs, msg]);
@@ -124,7 +125,7 @@ export class ChatWidgetComponent implements OnInit, OnDestroy {
   }
 
   loadMensajes(salaId: string) {
-    this.chatService.getMensajes(salaId).subscribe({
+    this.chatService.getMensajes(salaId).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (msgs) => {
         this.mensajes.set(msgs);
         this.scrollToBottom();
@@ -145,7 +146,7 @@ export class ChatWidgetComponent implements OnInit, OnDestroy {
     if (!salaId) return;
 
     if (this.selectedFile) {
-      this.chatService.enviarMensajeArchivo(salaId, this.selectedFile, text).subscribe({
+      this.chatService.enviarMensajeArchivo(salaId, this.selectedFile, text).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
         next: () => {
           this.newMessage.set('');
           this.removeFile();
@@ -156,7 +157,7 @@ export class ChatWidgetComponent implements OnInit, OnDestroy {
         }
       });
     } else {
-      this.chatService.enviarMensajeTexto(salaId, text).subscribe({
+      this.chatService.enviarMensajeTexto(salaId, text).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
         next: () => {
           this.newMessage.set('');
         },
@@ -184,7 +185,7 @@ export class ChatWidgetComponent implements OnInit, OnDestroy {
 
   abrirArchivo(fileName: string) {
     if (!fileName) return;
-    this.chatService.getArchivo(fileName).subscribe({
+    this.chatService.getArchivo(fileName).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (blob) => {
         const url = window.URL.createObjectURL(blob);
         window.open(url, '_blank');
@@ -218,7 +219,7 @@ export class ChatWidgetComponent implements OnInit, OnDestroy {
     this.selectedContact.set(null);
     this.availableContacts.set([]);
 
-    this.contactsProvider.loadContacts().subscribe({
+    this.contactsProvider.loadContacts().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (contacts) => this.availableContacts.set(contacts),
       error: () => this.availableContacts.set([]),
     });
@@ -232,7 +233,7 @@ export class ChatWidgetComponent implements OnInit, OnDestroy {
     const estudianteId: string = contact.estudianteId || contact.id;
     const entidadId: string = contact.entidadId || contact.id;
 
-    this.chatService.crearSala(estudianteId, entidadId).subscribe({
+    this.chatService.crearSala(estudianteId, entidadId).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (sala) => {
         this.showNewRoomModal.set(false);
         const existing = this.salas().find(s => s.id === sala.id);
