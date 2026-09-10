@@ -36,7 +36,8 @@ export class NotificationLiveService {
     } else if (rol === 'Entidad') {
       topics.push('/topic/notificaciones/entidad');
       const token = this.authService.currentUser();
-      const entidadId = (token as any)?.['id_ent_ss'] || (token as any)?.['ss-id-ent-edu'];
+      const entidadId = (token as Record<string, unknown>)?.['id_ent_ss'] as string | undefined
+        || (token as Record<string, unknown>)?.['ss-id-ent-edu'] as string | undefined;
       if (entidadId) {
         topics.push(`/topic/notificaciones/entidad/${entidadId}`);
       }
