@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '@env/environment';
 import { Observable } from 'rxjs';
-import { OfertaEntidad } from '../../models/ofertas/oferta-entidad.model';
+import { OfertaEntidad, OfertaEntidadRequest } from '../../models/ofertas/oferta-entidad.model';
 
 
 @Injectable({
@@ -25,11 +25,11 @@ export class OfertaEntidadService {
         return this.http.get<OfertaEntidad>(`${this.base}/${id}`);
     }
 
-    create(data: any): Observable<OfertaEntidad> {
+    create(data: OfertaEntidadRequest): Observable<OfertaEntidad> {
         return this.http.post<OfertaEntidad>(this.base, data);
     }
 
-    update(id: string, data: any): Observable<OfertaEntidad> {
+    update(id: string, data: OfertaEntidadRequest): Observable<OfertaEntidad> {
         return this.http.put<OfertaEntidad>(`${this.base}/${id}`, data);
     }
 
