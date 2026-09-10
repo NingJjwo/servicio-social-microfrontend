@@ -1,4 +1,5 @@
-import { Injectable, inject, signal, computed } from '@angular/core';
+import { Injectable, inject, signal, computed, DestroyRef } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { forkJoin, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { AuthService } from 'shared-auth';
@@ -27,6 +28,7 @@ export class AppNotificationCenterService implements NotificationCenterApi {
   private readonly ofertaEntidadService = inject(OfertaEntidadService);
   private readonly entidadService = inject(EntidadService);
   private readonly liveService = inject(NotificationLiveService);
+  private readonly destroyRef = inject(DestroyRef);
 
   private liveSubscribed = false;
 
@@ -109,7 +111,7 @@ export class AppNotificationCenterService implements NotificationCenterApi {
         actividades: this.actividadEstudianteService.getByIdEstudiante(ssId).pipe(catchError(() => of([]))),
         certificado: this.certificadoService.getEstado().pipe(catchError(() => of(null))),
         ofertas: this.ofertaEntidadService.getAll().pipe(catchError(() => of([])))
-      }).subscribe({
+      }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
         next: ({ anuncios, postulaciones, actividades, certificado, ofertas }) => {
           const items: NotificacionItem[] = [];
 
@@ -272,7 +274,7 @@ export class AppNotificationCenterService implements NotificationCenterApi {
       forkJoin({
         anuncios: this.anuncioService.getAnuncios().pipe(catchError(() => of([]))),
         resumen: this.entidadService.getDashboardResumen().pipe(catchError(() => of(null)))
-      }).subscribe({
+      }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
         next: ({ anuncios, resumen }) => {
           const items: NotificacionItem[] = [];
 
@@ -318,7 +320,7 @@ export class AppNotificationCenterService implements NotificationCenterApi {
       });
     } else {
       // Coordinador / Admin
-      this.anuncioService.getAnuncios().pipe(catchError(() => of([]))).subscribe({
+      this.anuncioService.getAnuncios().pipe(catchError(() => of([])), takeUntilDestroyed(this.destroyRef)).subscribe({
         next: (anuncios) => {
           const items: NotificacionItem[] = [];
           if (Array.isArray(anuncios)) {
@@ -377,7 +379,7 @@ export class AppNotificationCenterService implements NotificationCenterApi {
     const item = actual.find(n => n.id === id);
 
     if (item && item.tipo === 'ANUNCIO_INSTITUCIONAL' && item.metadata?.['anuncioId']) {
-      this.anuncioService.marcarComoLeido(item.metadata['anuncioId']).subscribe({
+      this.anuncioService.marcarComoLeido(item.metadata['anuncioId']).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
         error: (e) => console.warn('[Notificaciones] Error en marcarComoLeido backend:', e)
       });
     }
@@ -398,7 +400,7 @@ export class AppNotificationCenterService implements NotificationCenterApi {
     actual.forEach(n => {
       readIds.add(n.id);
       if (n.tipo === 'ANUNCIO_INSTITUCIONAL' && n.metadata?.['anuncioId'] && !n.leida) {
-        this.anuncioService.marcarComoLeido(n.metadata['anuncioId']).subscribe({
+        this.anuncioService.marcarComoLeido(n.metadata['anuncioId']).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
           error: (e) => console.warn('[Notificaciones] Error backend en marcar anuncio:', e)
         });
       }
@@ -440,7 +442,7 @@ recibirNotificacionLive(payload: any): void {
     if (this.liveSubscribed) return;
     this.liveSubscribed = true;
 
-    this.liveService.connectNotifications(ssId, rol).subscribe({
+    this.liveService.connectNotifications(ssId, rol).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (payload) => {
         if (payload) {
           this.recibirNotificacionLive(payload);
