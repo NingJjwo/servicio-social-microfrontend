@@ -25,3 +25,14 @@ export interface NotificacionItem {
 }
 
 export type FiltroNotificacion = 'todas' | 'no_leidas' | 'academicas' | 'alertas';
+
+export interface NotificacionLivePayload {
+  tipo?: string;
+  titulo?: string;
+  mensaje?: string;
+  motivo?: string;
+  plaza?: string;
+  estudiante?: string;
+  fecha?: string;
+  estado?: boolean;
+}

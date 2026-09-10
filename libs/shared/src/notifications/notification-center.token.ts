@@ -1,5 +1,5 @@
 import { InjectionToken, Signal } from '@angular/core';
-import { FiltroNotificacion, NotificacionItem } from '../models/notificaciones/notificacion.model';
+import { FiltroNotificacion, NotificacionItem, NotificacionLivePayload } from '../models/notificaciones/notificacion.model';
 
 /**
  * Contrato del centro de notificaciones (libs/shared).
@@ -19,7 +19,7 @@ export interface NotificationCenterApi {
   marcarTodasComoLeidas(): void;
   eliminarNotificacion(id: string): void;
   setFiltro(filtro: FiltroNotificacion): void;
-  recibirNotificacionLive(payload: any): void;
+  recibirNotificacionLive(payload: NotificacionLivePayload): void;
 }
 
 export const NOTIFICATION_CENTER = new InjectionToken<NotificationCenterApi>(
