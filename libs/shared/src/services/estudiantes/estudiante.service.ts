@@ -23,12 +23,12 @@ export class EstudianteService {
   private readonly endpoint = `${this.api}/usuarios/entidad-educativa`;
 
   getAllEstudiantes(entidadId: string): Observable<EstudianteRow[]> {
-    return this.http.get<any[]>(`${this.endpoint}/${entidadId}`).pipe(
+    return this.http.get<Usuario[]>(`${this.endpoint}/${entidadId}`).pipe(
       map(estudiantes => estudiantes.map(est => this.mapToEstudianteRow(est)))
     );
   }
 
-  private mapToEstudianteRow(est: any): EstudianteRow {
+  private mapToEstudianteRow(est: Usuario): EstudianteRow {
     return {
       ...est,
       nombres: `${est.nombres} ${est.apellidos}`,
