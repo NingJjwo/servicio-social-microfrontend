@@ -5,6 +5,10 @@ import { catchError } from 'rxjs/operators';
 import { AuthService } from 'shared-auth';
 import { AnuncioService } from '@services/anuncios/anuncio.service';
 import { AnuncioResponse } from '@models/anuncios/anuncio.model';
+import { Postulacion } from '@models/postulaciones/postulacion.model';
+import { ActividadEstudiante } from '@models/actividades/actividad-estudiante.model';
+import { CertificadoEstado } from '@models/certificados/certificado.model';
+import { OfertaEntidad } from '@models/ofertas/oferta-entidad.model';
 import { PostulacionService } from '@services/postulaciones/postulacion.service';
 import { ActividadEstudianteService } from '@services/actividades/actividad-estudiante.service';
 import { CertificadoService } from '@services/certificados/certificado.service';
@@ -112,6 +116,138 @@ export class AppNotificationCenterService implements NotificationCenterApi {
     return items.sort((a, b) => new Date(b.fecha).getTime() - new Date(a.fecha).getTime());
   }
 
+  private buildPostulacionItems(postulaciones: Postulacion[], readIds: Set<string>): NotificacionItem[] {
+    const items: NotificacionItem[] = [];
+    postulaciones.forEach(p => {
+      const isAccepted = p.estado === true || String(p.estado) === 'true';
+      const isRejected = p.rechazado === true || String(p.rechazado) === 'true';
+
+      if (isAccepted || isRejected) {
+        const id = `postulacion-${p.id}`;
+        const plazaNombre = p.nombreOferta || 'Plaza de Servicio Social';
+
+        items.push({
+          id,
+          tipo: 'POSTULACION_ESTADO',
+          titulo: isAccepted ? '¡Postulación Aceptada!' : 'Postulación No Seleccionada',
+          mensaje: isAccepted
+            ? `Tu postulación para "${plazaNombre}" ha sido aprobada.`
+            : `Tu postulación para "${plazaNombre}" no fue seleccionada en esta ocasión.`,
+          detalle: isAccepted
+            ? 'Coordina el inicio de tus actividades con la entidad en la plataforma.'
+            : 'Puedes revisar nuevas plazas en el catálogo de ofertas.',
+          fecha: p.fechaAceptado || new Date().toISOString(),
+          leida: readIds.has(id),
+          categoria: isAccepted ? 'exito' : 'alerta',
+          icono: isAccepted ? 'pi pi-check-circle' : 'pi pi-times-circle',
+          rutaAccion: '/estudiante',
+          textoAccion: 'Ver mis postulaciones',
+          metadata: { postulacionId: p.id, estado: isAccepted }
+        });
+      }
+    });
+    return items;
+  }
+
+  private buildActividadItems(actividades: ActividadEstudiante[], readIds: Set<string>): NotificacionItem[] {
+    const items: NotificacionItem[] = [];
+    actividades.forEach(ae => {
+      const esRechazada = ae.asistencia === false && !!ae.observacion;
+
+      if (esRechazada) {
+        const id = `actividad-rechazada-${ae.id}`;
+        const motivo = ae.observacion;
+
+        items.push({
+          id,
+          tipo: 'BITACORA_RECHAZADA',
+          titulo: 'Evidencia de Actividad Observada',
+          mensaje: 'Tu bitácora registrada tiene observaciones del evaluador.',
+          detalle: `Motivo: "${motivo}"`,
+          fecha: new Date().toISOString(),
+          leida: readIds.has(id),
+          categoria: 'alerta',
+          icono: 'pi pi-exclamation-circle',
+          rutaAccion: '/estudiante',
+          textoAccion: 'Corregir bitácora',
+          metadata: { actividadEstudianteId: ae.id, motivo }
+        });
+      }
+    });
+    return items;
+  }
+
+  private buildCertificadoItems(certificado: CertificadoEstado | null, ssId: string, readIds: Set<string>): NotificacionItem[] {
+    const items: NotificacionItem[] = [];
+    if (certificado && certificado.horasValidadas !== undefined) {
+      const requeridas = certificado.horasRequeridas || 80;
+      const validadas = certificado.horasValidadas || 0;
+
+      if (validadas < requeridas) {
+        const id = `recordatorio-cierre-periodo`;
+        const faltantes = requeridas - validadas;
+
+        items.push({
+          id,
+          tipo: 'PERIODO_RECORDATORIO',
+          titulo: 'Recordatorio de Cierre de Periodo',
+          mensaje: `Tienes ${validadas} de ${requeridas} horas completadas (${faltantes} horas restantes).`,
+          detalle: 'Asegúrate de registrar y subir todas tus bitácoras antes de la fecha límite.',
+          fecha: new Date().toISOString(),
+          leida: readIds.has(id),
+          categoria: 'alerta',
+          icono: 'pi pi-clock',
+          rutaAccion: '/estudiante',
+          textoAccion: 'Ver mi progreso'
+        });
+      }
+
+      if (certificado.habilitado) {
+        const id = `certificado-disponible-${ssId}`;
+        items.push({
+          id,
+          tipo: 'CERTIFICADO_DISPONIBLE',
+          titulo: '¡Certificado de Servicio Social Disponible!',
+          mensaje: 'Has completado el 100% de las horas requeridas de Servicio Social.',
+          detalle: 'Tu certificado oficial está listo para descarga en formato PDF.',
+          fecha: new Date().toISOString(),
+          leida: readIds.has(id),
+          categoria: 'exito',
+          icono: 'pi pi-file-pdf',
+          rutaAccion: '/estudiante',
+          textoAccion: 'Descargar certificado'
+        });
+      }
+    }
+    return items;
+  }
+
+  private buildOfertaItems(ofertas: OfertaEntidad[], readIds: Set<string>): NotificacionItem[] {
+    const items: NotificacionItem[] = [];
+    const ultimasOfertas = ofertas
+      .filter(o => o.cupos > 0)
+      .slice(0, 3);
+
+    ultimasOfertas.forEach(o => {
+      const id = `nueva-plaza-${o.id}`;
+      const entidadNombre = o.nombreEntidad || 'Entidad';
+      items.push({
+        id,
+        tipo: 'NUEVA_PLAZA',
+        titulo: 'Nueva Plaza Publicada',
+        mensaje: `"${o.nombre}" con ${entidadNombre}`,
+        detalle: `${o.cupos} cupos disponibles · ${o.municipio || 'Nariño'}`,
+        fecha: o.fechaInicio || new Date().toISOString(),
+        leida: readIds.has(id),
+        categoria: 'informativo',
+        icono: 'pi pi-briefcase',
+        rutaAccion: '/catalogo-entidades',
+        textoAccion: 'Ver oferta'
+      });
+    });
+    return items;
+  }
+
   cargarNotificaciones(rol: string): void {
     const token = this.authService.currentUser();
     const ssId = (token as Record<string, unknown>)?.['ss-id'] as string | undefined;
@@ -134,138 +270,13 @@ export class AppNotificationCenterService implements NotificationCenterApi {
         ofertas: this.ofertaEntidadService.getAll().pipe(catchError(() => of([])))
       }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
         next: ({ anuncios, postulaciones, actividades, certificado, ofertas }) => {
-          const items: NotificacionItem[] = [];
-
-          if (Array.isArray(anuncios)) {
-            anuncios.forEach(a => items.push(this.buildAnuncioItem(a, readIds)));
-          }
-
-          // Postulaciones (Estado: Aceptada o Rechazada)
-          if (Array.isArray(postulaciones)) {
-            postulaciones.forEach(p => {
-              const isAccepted = p.estado === true || String(p.estado) === 'true';
-              const isRejected = p.rechazado === true || String(p.rechazado) === 'true';
-
-              if (isAccepted || isRejected) {
-                const id = `postulacion-${p.id}`;
-                const plazaNombre = p.nombreOferta || 'Plaza de Servicio Social';
-
-                items.push({
-                  id,
-                  tipo: 'POSTULACION_ESTADO',
-                  titulo: isAccepted ? '¡Postulación Aceptada!' : 'Postulación No Seleccionada',
-                  mensaje: isAccepted
-                    ? `Tu postulación para "${plazaNombre}" ha sido aprobada.`
-                    : `Tu postulación para "${plazaNombre}" no fue seleccionada en esta ocasión.`,
-                  detalle: isAccepted
-                    ? 'Coordina el inicio de tus actividades con la entidad en la plataforma.'
-                    : 'Puedes revisar nuevas plazas en el catálogo de ofertas.',
-                  fecha: p.fechaAceptado || new Date().toISOString(),
-                  leida: readIds.has(id),
-                  categoria: isAccepted ? 'exito' : 'alerta',
-                  icono: isAccepted ? 'pi pi-check-circle' : 'pi pi-times-circle',
-                  rutaAccion: '/estudiante',
-                  textoAccion: 'Ver mis postulaciones',
-                  metadata: { postulacionId: p.id, estado: isAccepted }
-                });
-              }
-            });
-          }
-
-          // Bitácoras / Actividades Rechazadas u Observadas
-          if (Array.isArray(actividades)) {
-            actividades.forEach(ae => {
-              const esRechazada = ae.asistencia === false && !!ae.observacion;
-
-              if (esRechazada) {
-                const id = `actividad-rechazada-${ae.id}`;
-                const motivo = ae.observacion;
-
-                items.push({
-                  id,
-                  tipo: 'BITACORA_RECHAZADA',
-                  titulo: 'Evidencia de Actividad Observada',
-                  mensaje: 'Tu bitácora registrada tiene observaciones del evaluador.',
-                  detalle: `Motivo: "${motivo}"`,
-                  fecha: new Date().toISOString(),
-                  leida: readIds.has(id),
-                  categoria: 'alerta',
-                  icono: 'pi pi-exclamation-circle',
-                  rutaAccion: '/estudiante',
-                  textoAccion: 'Corregir bitácora',
-                  metadata: { actividadEstudianteId: ae.id, motivo }
-                });
-              }
-            });
-          }
-
-          // Recordatorio de cierre de periodo (si faltan horas o < 80h)
-          if (certificado && certificado.horasValidadas !== undefined) {
-            const requeridas = certificado.horasRequeridas || 80;
-            const validadas = certificado.horasValidadas || 0;
-
-            if (validadas < requeridas) {
-              const id = `recordatorio-cierre-periodo`;
-              const faltantes = requeridas - validadas;
-
-              items.push({
-                id,
-                tipo: 'PERIODO_RECORDATORIO',
-                titulo: 'Recordatorio de Cierre de Periodo',
-                mensaje: `Tienes ${validadas} de ${requeridas} horas completadas (${faltantes} horas restantes).`,
-                detalle: 'Asegúrate de registrar y subir todas tus bitácoras antes de la fecha límite.',
-                fecha: new Date().toISOString(),
-                leida: readIds.has(id),
-                categoria: 'alerta',
-                icono: 'pi pi-clock',
-                rutaAccion: '/estudiante',
-                textoAccion: 'Ver mi progreso'
-              });
-            }
-
-            // Certificado Disponible
-            if (certificado.habilitado) {
-              const id = `certificado-disponible-${ssId}`;
-              items.push({
-                id,
-                tipo: 'CERTIFICADO_DISPONIBLE',
-                titulo: '¡Certificado de Servicio Social Disponible!',
-                mensaje: 'Has completado el 100% de las horas requeridas de Servicio Social.',
-                detalle: 'Tu certificado oficial está listo para descarga en formato PDF.',
-                fecha: new Date().toISOString(),
-                leida: readIds.has(id),
-                categoria: 'exito',
-                icono: 'pi pi-file-pdf',
-                rutaAccion: '/estudiante',
-                textoAccion: 'Descargar certificado'
-              });
-            }
-          }
-
-          // Nuevas Plazas en oferta
-          if (Array.isArray(ofertas) && ofertas.length > 0) {
-            const ultimasOfertas = ofertas
-              .filter(o => o.cupos > 0)
-              .slice(0, 3);
-
-            ultimasOfertas.forEach(o => {
-              const id = `nueva-plaza-${o.id}`;
-              const entidadNombre = o.nombreEntidad || 'Entidad';
-              items.push({
-                id,
-                tipo: 'NUEVA_PLAZA',
-                titulo: 'Nueva Plaza Publicada',
-                mensaje: `"${o.nombre}" con ${entidadNombre}`,
-                detalle: `${o.cupos} cupos disponibles · ${o.municipio || 'Nariño'}`,
-                fecha: o.fechaInicio || new Date().toISOString(),
-                leida: readIds.has(id),
-                categoria: 'informativo',
-                icono: 'pi pi-briefcase',
-                rutaAccion: '/catalogo-entidades',
-                textoAccion: 'Ver oferta'
-              });
-            });
-          }
+          const items: NotificacionItem[] = [
+            ...anuncios.map(a => this.buildAnuncioItem(a, readIds)),
+            ...this.buildPostulacionItems(postulaciones, readIds),
+            ...this.buildActividadItems(actividades, readIds),
+            ...this.buildCertificadoItems(certificado, ssId, readIds),
+            ...this.buildOfertaItems(ofertas, readIds)
+          ];
 
           this.notificaciones.set(this.sortChronologically(items));
           this.cargando.set(false);
