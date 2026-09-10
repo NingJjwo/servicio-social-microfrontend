@@ -1,4 +1,5 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, inject, OnInit, signal, DestroyRef } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { PrivacyService, PoliticaPrivacidad } from '../../services/privacidad/privacy.service';
 import { ButtonModule } from 'primeng/button';
@@ -59,13 +60,14 @@ import { MessageService } from 'primeng/api';
 export class PrivacyModalComponent implements OnInit {
   private readonly privacyService = inject(PrivacyService);
   private readonly messageService = inject(MessageService);
+  private readonly destroyRef = inject(DestroyRef);
 
   visible = true;
   aceptado = signal(false);
   politica = signal<PoliticaPrivacidad | null>(null);
 
   ngOnInit(): void {
-    this.privacyService.getPoliticaActual().subscribe({
+    this.privacyService.getPoliticaActual().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (p) => this.politica.set(p),
       error: () => this.messageService.add({ severity: 'error', summary: 'Error', detail: 'No se pudo cargar la política de privacidad.' })
     });
@@ -77,7 +79,7 @@ export class PrivacyModalComponent implements OnInit {
       this.privacyService.registrarConsentimiento({
         idPolitica: p.id,
         esMenor: false 
-      }).subscribe({
+      }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
         next: () => {
           this.visible = false;
           window.location.reload(); 
