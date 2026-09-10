@@ -4,7 +4,7 @@ import { CommonModule } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { RippleModule } from 'primeng/ripple';
 import { TooltipModule } from 'primeng/tooltip';
-import { AuthService, primaryRoleLabel } from 'shared-auth';
+import { AuthService } from 'shared-auth';
 import { UsuarioService } from '@services/usuarios/usuario.service';
 import { Usuario } from '@models/usuarios/usuario.model';
 import { IconFieldModule } from 'primeng/iconfield';
@@ -29,7 +29,7 @@ import { NotificationCenterComponent } from '@shared/components/notification-cen
   styleUrl: './navbar-estudiante.component.scss'
 })
 export class NavbarEstudianteComponent implements OnInit {
-  readonly authService = inject(AuthService);
+  private readonly authService = inject(AuthService);
   private readonly usuarioService = inject(UsuarioService);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
@@ -56,7 +56,7 @@ export class NavbarEstudianteComponent implements OnInit {
     if (ssId) {
       this.usuarioService.getUsuario(ssId).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
         next: (usr: Usuario) => this.usuario.set(usr),
-        error: (err: any) => console.error('Error fetching usuario in Navbar:', err)
+        error: (err: unknown) => console.error('Error fetching usuario in Navbar:', err)
       });
     }
   }
