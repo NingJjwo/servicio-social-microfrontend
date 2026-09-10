@@ -32,16 +32,16 @@ export class AnuncioService {
         );
     }
 
-    marcarComoLeido(id: string): Observable<any> {
-        return this.http.post(`${this.apiUrl}/${id}/leer`, {});
+    marcarComoLeido(id: string): Observable<void> {
+        return this.http.post<void>(`${this.apiUrl}/${id}/leer`, {});
     }
 
-    archivar(id: string): Observable<any> {
-        return this.http.put(`${this.apiUrl}/${id}/archivar`, {});
+    archivar(id: string): Observable<void> {
+        return this.http.put<void>(`${this.apiUrl}/${id}/archivar`, {});
     }
 
-    desarchivar(id: string): Observable<any> {
-        return this.http.put(`${this.apiUrl}/${id}/desarchivar`, {});
+    desarchivar(id: string): Observable<void> {
+        return this.http.put<void>(`${this.apiUrl}/${id}/desarchivar`, {});
     }
 
     actualizarAnuncio(id: string, request: AnuncioRequest): Observable<AnuncioResponse> {
@@ -50,7 +50,7 @@ export class AnuncioService {
         );
     }
 
-    eliminarAnuncio(id: string): Observable<any> {
-        return this.http.delete(`${this.apiUrl}/${id}`);
+    eliminarAnuncio(id: string): Observable<void> {
+        return this.http.delete<void>(`${this.apiUrl}/${id}`);
     }
 }
