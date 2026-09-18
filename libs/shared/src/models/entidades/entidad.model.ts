@@ -17,6 +17,8 @@ export interface Entidad {
   representanteLegal: string;
   urlConvenio: string;
   urlCertificados: string;
+  imageUrl?: string;
+  image?: string;
   estado: EstadoEntidad;
   municipio?: {
     id: string;

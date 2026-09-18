@@ -55,4 +55,10 @@ export class EntidadService {
   getByTipoNot(tipo: string): Observable<Entidad[]> {
     return this.http.get<Entidad[]>(`${this.base}/no-tipo/${tipo}`);
   }
+
+  guardarImagen(id: string, file: File): Observable<Entidad> {
+    const formData = new FormData();
+    formData.append('file', file);
+    return this.http.post<Entidad>(`${this.base}/${id}/image`, formData);
+  }
 }

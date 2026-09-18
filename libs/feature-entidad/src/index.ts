@@ -6,6 +6,7 @@ export * from './models/asistencia.model';
 export * from './pages/dashboard/dashboard-entidad.component';
 export * from './pages/detalle-plaza/detalle-plaza.component';
 export * from './pages/plazas/gestion-plazas.component';
+export * from './pages/configuracion/configuracion-entidad.component';
 export * from './services/asistencia.service';
 
 export * from './routes';
