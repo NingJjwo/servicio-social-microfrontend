@@ -12,7 +12,7 @@
         <button [routerLink]="item.route" routerLinkActive="!text-teal-600 !bg-teal-50/50"
           class="flex items-center gap-2 px-3 py-2 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-50 transition-all group relative">
           <i [class]="item.icon + ' text-sm group-hover:scale-110 transition-transform'"></i>
-          <span class="text-[11px] font-bold tracking-tight hidden xl:block">{{ item.label }}</span>
+          <span class="text-[11px] font-bold tracking-tight hidden sm:block">{{ item.label }}</span>
         </button>
       }
     </div>
@@ -21,23 +21,26 @@
     <app-notification-center rol="Entidad"></app-notification-center>
 
     <div class="w-px h-5 bg-slate-200"></div>
-    <div class="flex items-center gap-3 pl-1">
-      <div class="flex flex-col text-right hidden lg:flex">
-        <span class="text-[11px] font-bold text-slate-700 leading-none">
-          {{ currentUserName() }}
+
+    <!-- User Profile -->
+    <div class="flex items-center gap-2 cursor-pointer group" routerLink="/entidad/configuracion">
+      <div
+        class="w-7 h-7 rounded-full bg-gradient-to-br from-teal-500 to-teal-700 flex items-center justify-center text-white text-xs font-bold shadow-sm transition-transform group-hover:scale-105">
+        {{ iniciales() }}
+      </div>
+      <div class="flex flex-col hidden sm:flex">
+        <span class="text-[11px] font-bold text-slate-700 group-hover:text-slate-900 transition-colors leading-none">
+          {{ nombreCompleto() }}
         </span>
         <span class="text-[9px] font-medium text-slate-400 uppercase tracking-wide mt-0.5">{{ primaryRole }}</span>
       </div>
-      <div class="w-8 h-8 rounded-full bg-gradient-to-br from-teal-500 to-teal-700 flex items-center justify-center text-white text-xs font-bold shadow-sm overflow-hidden">
-        @if (iniciales()) {
-          <span>{{ iniciales() }}</span>
-        } @else {
-          <i class="pi pi-user text-xs"></i>
-        }
-      </div>
-      <button (click)="onLogout()" class="w-8 h-8 rounded-lg bg-red-50 text-red-500 hover:bg-red-500 hover:text-white transition-all duration-300 flex items-center justify-center group" pTooltip="Cerrar Sesión" tooltipPosition="bottom">
-        <i class="pi pi-sign-out text-sm group-hover:translate-x-0.5 transition-transform"></i>
-      </button>
+      <i class="pi pi-chevron-down text-slate-400 text-[10px]"></i>
     </div>
+
+    <div class="h-6 w-px bg-slate-200 mx-1"></div>
+
+    <button (click)="onLogout()" class="w-8 h-8 rounded-lg bg-red-50 text-red-500 hover:bg-red-500 hover:text-white transition-all duration-300 flex items-center justify-center group" pTooltip="Cerrar Sesión" tooltipPosition="bottom">
+      <i class="pi pi-sign-out text-sm group-hover:translate-x-0.5 transition-transform"></i>
+    </button>
   </div>
 </div>
