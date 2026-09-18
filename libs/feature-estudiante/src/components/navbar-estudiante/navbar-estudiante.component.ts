@@ -1,7 +1,7 @@
 import { Component, OnInit, inject, signal, computed, DestroyRef } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
-import { Router, RouterLink } from '@angular/router';
+import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { RippleModule } from 'primeng/ripple';
 import { TooltipModule } from 'primeng/tooltip';
 import { AuthService } from 'shared-auth';
@@ -18,6 +18,7 @@ import { NotificationCenterComponent } from '@shared/components/notification-cen
   imports: [
     CommonModule,
     RouterLink,
+    RouterLinkActive,
     RippleModule,
     TooltipModule,
     IconFieldModule,
@@ -35,6 +36,7 @@ export class NavbarEstudianteComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
 
   readonly primaryRole = 'Estudiante';
+  readonly isUserLoggedIn = computed(() => !!this.authService.currentUser());
 
   readonly usuario = signal<Usuario | null>(null);
 

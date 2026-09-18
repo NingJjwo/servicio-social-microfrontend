@@ -1,3 +1,4 @@
+<app-navbar-estudiante></app-navbar-estudiante>
 <p-toast />
 <div class="min-h-screen bg-[var(--p-surface-50)] font-sans">
 
@@ -28,7 +29,7 @@
             <p class="text-xs font-bold text-[var(--p-primary-estudiante-500)] uppercase tracking-widest mb-1">Servicio
                 Social</p>
             <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight text-slate-900 leading-none">
-                Ofertas de Entidades <span class="text-[var(--p-primary-estudiante-600)]">Disponibles</span>
+                Convocatorias de entidad <span class="text-[var(--p-primary-estudiante-600)]">Disponibles</span>
             </h1>
             <p class="text-slate-500 mt-1.5 text-sm">Encuentra el lugar perfecto para realizar tu servicio social.</p>
         </header>
@@ -107,8 +108,7 @@
         </div>
 
         @if (filteredOffers().length === 0) {
-        <div
-            class="text-center py-20 bg-white rounded-3xl border border-dashed border-slate-200">
+        <div class="text-center py-20 bg-white rounded-3xl border border-dashed border-slate-200">
             <div class="w-20 h-20 rounded-full bg-slate-50 flex items-center justify-center mx-auto mb-4">
                 <i class="pi pi-search text-3xl text-slate-300"></i>
             </div>

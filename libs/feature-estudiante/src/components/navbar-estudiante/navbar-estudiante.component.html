@@ -1,6 +1,6 @@
 <div
   class="sticky top-0 z-20 bg-white/80 backdrop-blur-md border-b border-slate-100 px-4 md:px-6 py-3 flex items-center justify-between shadow-sm">
-  
+
   <!-- BRAND & SEARCH -->
   <div class="flex items-center gap-4 lg:gap-8">
     <div class="flex items-center gap-3 cursor-pointer" routerLink="/estudiante">
@@ -10,22 +10,44 @@
       <span class="text-sm font-bold text-slate-700 tracking-tight hidden sm:block">Servicio Social</span>
     </div>
 
-    <!-- Ofertas de Entidades (Simplified Navigation) -->
-    <div class="flex items-center gap-4">
-        <div class="h-6 w-px bg-slate-200 hidden lg:block"></div>
-        <div class="flex items-center gap-2 cursor-pointer group/nav" routerLink="/catalogo-entidades">
-            <i class="pi pi-search text-slate-400 group-hover/nav:text-[var(--p-primary-estudiante-600)] transition-colors text-sm"></i>
-            <span class="text-sm font-bold text-slate-400 group-hover/nav:text-slate-700 transition-colors tracking-tight">Ofertas de entidades</span>
-        </div>
-        <div class="flex items-center gap-2 cursor-pointer group/nav" routerLink="/soporte">
-            <i class="pi pi-headphones text-slate-400 group-hover/nav:text-[var(--p-primary-estudiante-600)] transition-colors text-sm"></i>
-            <span class="text-sm font-bold text-slate-400 group-hover/nav:text-slate-700 transition-colors tracking-tight">Soporte</span>
-        </div>
+    <!-- Navigation Items -->
+    <div class="flex items-center gap-2 sm:gap-4">
+      <div class="h-6 w-px bg-slate-200 hidden lg:block"></div>
+      <div
+        class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg cursor-pointer group/nav transition-colors hover:bg-slate-50"
+        routerLink="/estudiante"
+        routerLinkActive="!bg-[var(--p-primary-estudiante-50)] text-[var(--p-primary-estudiante-600)]"
+        [routerLinkActiveOptions]="{ exact: true }">
+        <i
+          class="pi pi-th-large text-slate-400 group-hover/nav:text-[var(--p-primary-estudiante-600)] transition-colors text-sm"></i>
+        <span
+          class="text-sm font-bold text-slate-500 group-hover/nav:text-slate-700 transition-colors tracking-tight">Dashboard</span>
+      </div>
+      <div
+        class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg cursor-pointer group/nav transition-colors hover:bg-slate-50"
+        routerLink="/catalogo-entidades"
+        routerLinkActive="!bg-[var(--p-primary-estudiante-50)] text-[var(--p-primary-estudiante-600)]">
+        <i
+          class="pi pi-search text-slate-400 group-hover/nav:text-[var(--p-primary-estudiante-600)] transition-colors text-sm"></i>
+        <span
+          class="text-sm font-bold text-slate-500 group-hover/nav:text-slate-700 transition-colors tracking-tight">Convocatorias
+          de entidad</span>
+      </div>
+      <div
+        class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg cursor-pointer group/nav transition-colors hover:bg-slate-50"
+        routerLink="/soporte"
+        routerLinkActive="!bg-[var(--p-primary-estudiante-50)] text-[var(--p-primary-estudiante-600)]">
+        <i
+          class="pi pi-headphones text-slate-400 group-hover/nav:text-[var(--p-primary-estudiante-600)] transition-colors text-sm"></i>
+        <span
+          class="text-sm font-bold text-slate-500 group-hover/nav:text-slate-700 transition-colors tracking-tight">Soporte</span>
+      </div>
     </div>
   </div>
 
   <!-- USER ACTIONS -->
   <div class="flex items-center gap-3">
+    @if (isUserLoggedIn()) {
     <app-notification-center rol="Estudiante"></app-notification-center>
 
     <div class="w-px h-5 bg-slate-200"></div>
@@ -38,7 +60,7 @@
       </div>
       <div class="flex flex-col hidden sm:flex">
         <span class="text-[11px] font-bold text-slate-700 group-hover:text-slate-900 transition-colors leading-none">
-            {{ nombreCompleto() }}
+          {{ nombreCompleto() }}
         </span>
         <span class="text-[9px] font-medium text-slate-400 uppercase tracking-wide mt-0.5">{{ primaryRole }}</span>
       </div>
@@ -52,5 +74,11 @@
       pTooltip="Cerrar Sesión" tooltipPosition="bottom">
       <i class="pi pi-sign-out text-sm group-hover:translate-x-0.5 transition-transform"></i>
     </button>
+    } @else {
+    <button routerLink="/login" [queryParams]="{ role: 'estudiante' }"
+      class="px-4 py-2 rounded-xl bg-[var(--p-primary-estudiante-600)] text-white text-xs font-bold hover:bg-[var(--p-primary-estudiante-700)] transition-all shadow-sm">
+      Iniciar Sesión
+    </button>
+    }
   </div>
 </div>

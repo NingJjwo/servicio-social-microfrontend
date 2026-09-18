@@ -18,6 +18,7 @@ import { DialogService, DynamicDialogModule } from 'primeng/dynamicdialog';
 import { MessageService } from 'primeng/api';
 import { ToastModule } from 'primeng/toast';
 import { ModalInscripcionComponent } from '@shared/components/modal-inscripcion/modal-inscripcion.component';
+import { NavbarEstudianteComponent } from 'feature-estudiante';
 import { environment } from '@env/environment';
 import { firstValueFrom } from 'rxjs';
 import { OfertaEntidadService } from '@services/ofertas/oferta-entidad.service';
@@ -37,7 +38,18 @@ export interface FilteredOffer extends OfertaEntidad {
 @Component({
   selector: 'app-catalogo-entidades',
   standalone: true,
-  imports: [CommonModule, FormsModule, SelectModule, ButtonModule, CardModule, BadgeModule, TagModule, DynamicDialogModule, ToastModule],
+  imports: [
+    CommonModule,
+    FormsModule,
+    SelectModule,
+    ButtonModule,
+    CardModule,
+    BadgeModule,
+    TagModule,
+    DynamicDialogModule,
+    ToastModule,
+    NavbarEstudianteComponent
+  ],
   providers: [DialogService, MessageService],
   templateUrl: './catalogo-entidades.component.html',
 })
