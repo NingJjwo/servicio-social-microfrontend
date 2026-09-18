@@ -279,7 +279,7 @@ export class ConfiguracionEntidadComponent implements OnInit {
 
         const imgUrl = entidadActualizada.imageUrl || entidadActualizada.image;
         if (imgUrl) {
-          const authUrl = await this.fetchAuthenticatedImage(imgUrl);
+          const authUrl = await this.fetchAuthenticatedImage("api/images/" + imgUrl);
           this.entidadLogoUrl.set(authUrl);
         } else if (this.previewUrl()) {
           this.entidadLogoUrl.set(this.previewUrl());
