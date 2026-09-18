@@ -118,17 +118,17 @@ export class GestionPlazasComponent implements OnInit {
       return;
     }
     this.abrirDialogPlaza(
-      'Nueva Plaza',
+      'Nueva Convocatoria',
       { entidadId: this.entidadId },
-      'Plaza creada exitosamente'
+      'Convocatoria creada exitosamente'
     );
   }
 
   openEditarPlaza(oferta: OfertaEntidad) {
     this.abrirDialogPlaza(
-      'Editar Plaza',
+      'Actualizar Convocatoria',
       { oferta, entidadId: this.entidadId },
-      'Plaza actualizada exitosamente'
+      'Convocatoria actualizada exitosamente'
     );
   }
 
