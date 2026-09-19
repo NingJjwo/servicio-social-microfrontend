@@ -1,7 +1,6 @@
 import { Component, signal, computed, OnInit, inject, DestroyRef } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
-import { NavbarEstudianteComponent } from '../../components/navbar-estudiante/navbar-estudiante.component';
 import { AuthService } from 'shared-auth';
 import { UsuarioService } from '@services/usuarios/usuario.service';
 import { PostulacionService } from '@services/postulaciones/postulacion.service';
@@ -14,10 +13,8 @@ import { CertificadoEstado } from '@models/certificados/certificado.model';
 import { ActividadEstudiante } from '@models/actividades/actividad-estudiante.model';
 import { Actividad as ActividadModel } from '@models/actividades/actividad.model';
 import { PrivacyService } from '@services/privacidad/privacy.service';
-import { PrivacyModalComponent } from '@shared/components/privacy-modal/privacy-modal.component';
 import { ModalRegistroActividadComponent } from '../../components/modal-registro-actividad/modal-registro-actividad.component';
 import { ModalEvaluacionComponent } from '@shared/components/modal-evaluacion/modal-evaluacion.component';
-import { ChatWidgetComponent } from '@shared/components/chat-widget/chat-widget.component';
 import { EvaluacionService } from '@services/evaluaciones/evaluacion.service';
 import { AnuncioService } from '@services/anuncios/anuncio.service';
 import { AnuncioResponse } from '@models/anuncios/anuncio.model';
@@ -32,8 +29,6 @@ import { TableModule } from 'primeng/table';
 import { TooltipModule } from 'primeng/tooltip';
 import { DialogService, DynamicDialogModule } from 'primeng/dynamicdialog';
 import { MessageService, ConfirmationService } from 'primeng/api';
-import { ToastModule } from 'primeng/toast';
-import { ConfirmDialogModule } from 'primeng/confirmdialog';
 
 export interface Notificacion {
   icono: string;
@@ -58,14 +53,8 @@ export interface StatProgreso {
     BadgeModule,
     TableModule,
     TooltipModule,
-    ToastModule,
-    DynamicDialogModule,
-    ConfirmDialogModule,
-    PrivacyModalComponent,
-    NavbarEstudianteComponent,
-    ChatWidgetComponent
+    DynamicDialogModule
   ],
-  providers: [DialogService, MessageService, ConfirmationService],
   templateUrl: './dashboard-estudiante.component.html',
   styleUrl: './dashboard-estudiante.component.scss',
 })
@@ -86,7 +75,6 @@ export class DashboardEstudianteComponent implements OnInit {
 
 
   readonly usuario = signal<Usuario | null>(null);
-  readonly necesitaAceptarPrivacidad = signal(false);
   readonly certificadoEstado = signal<CertificadoEstado | null>(null);
   readonly misActividades = signal<ActividadEstudiante[]>([]);
   readonly actividadesOferta = signal<ActividadModel[]>([]);
@@ -186,7 +174,6 @@ export class DashboardEstudianteComponent implements OnInit {
           this.cargarPostulaciones(ssId);
           this.cargarEstadoCertificado();
           this.cargarMisActividades(ssId);
-          this.verificarPrivacidad();
           this.cargarAnuncios();
         },
         error: (err) => console.error('Error fetching usuario:', err)
@@ -251,13 +238,6 @@ export class DashboardEstudianteComponent implements OnInit {
         }
       },
       error: (err) => console.error('Error fetching postulaciones:', err)
-    });
-  }
-
-  private verificarPrivacidad(): void {
-    this.privacyService.necesitaReaceptacion().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: (necesita) => this.necesitaAceptarPrivacidad.set(necesita),
-      error: (err) => console.error('Error verificando privacidad:', err)
     });
   }
 
