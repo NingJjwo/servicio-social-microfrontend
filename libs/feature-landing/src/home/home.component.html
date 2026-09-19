@@ -21,9 +21,6 @@
     <a routerLink="/" class="flex items-center gap-3" aria-label="ServiSocial">
       <img [src]="content.logoUrl" [alt]="content.brandName" class="h-14 drop-shadow-[0_10px_24px_rgba(2,6,23,0.45)]" />
     </a>
-    <p-button label="Ver catálogo" icon="pi pi-building" iconPos="right"
-      styleClass="!bg-white/10 !backdrop-blur-md !border !border-white/20 !text-white !rounded-full !px-5 !py-2.5 !text-sm hover:!bg-white/20 !transition-all"
-      (onClick)="goToCatalog()" />
   </header>
 
   <main class="relative z-10 flex-1 flex items-center justify-center px-4 pb-20 pt-8">
@@ -80,13 +77,6 @@
               (onClick)="goToLogin()" />
 
             <div class="w-full h-px my-7 bg-white/15"></div>
-
-            <a routerLink="/catalogo-entidades"
-              class="inline-flex items-center gap-2 text-sm font-medium text-white/60 hover:text-white transition-colors duration-300">
-              <i class="pi pi-building text-base"></i>
-              {{ content.catalogLink }}
-              <i class="pi pi-arrow-right text-xs"></i>
-            </a>
           </div>
         </div>
       </div>

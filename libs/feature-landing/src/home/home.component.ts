@@ -40,13 +40,9 @@ export class HomeComponent {
   protected readonly content = PAGE_CONTENT;
   protected readonly roleGroups = ROLE_GROUPS;
 
-  constructor(private readonly router: Router) {}
+  constructor(private readonly router: Router) { }
 
   goToLogin(): void {
     this.router.navigate(['/login']);
-  }
-
-  goToCatalog(): void {
-    this.router.navigate(['/catalogo-entidades']);
   }
 }
