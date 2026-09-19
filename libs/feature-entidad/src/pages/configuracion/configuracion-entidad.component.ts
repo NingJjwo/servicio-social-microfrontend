@@ -10,7 +10,6 @@ import { Entidad } from '@models/entidades/entidad.model';
 import { CardModule } from 'primeng/card';
 import { InputTextModule } from 'primeng/inputtext';
 import { ButtonModule } from 'primeng/button';
-import { ToastModule } from 'primeng/toast';
 import { MessageService } from 'primeng/api';
 import { TooltipModule } from 'primeng/tooltip';
 import { TagModule } from 'primeng/tag';
@@ -27,11 +26,9 @@ import { firstValueFrom } from 'rxjs';
     CardModule,
     InputTextModule,
     ButtonModule,
-    ToastModule,
     TooltipModule,
     TagModule
   ],
-  providers: [MessageService],
   templateUrl: './configuracion-entidad.component.html'
 })
 export class ConfiguracionEntidadComponent implements OnInit {
