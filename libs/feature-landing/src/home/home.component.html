@@ -1,53 +1,94 @@
-<section class="min-h-screen w-full flex flex-col items-center justify-center px-4 py-12"
+<section class="relative min-h-screen w-full overflow-hidden flex flex-col"
   style="background: linear-gradient(160deg, #0d1b4b 0%, #0f4c8a 55%, #1a7fbf 100%)">
-  <header class="flex flex-col items-center gap-3 mb-16 text-center mt-8">
 
-    <div class="flex flex-row items-center justify-center gap-4">
-      <img [src]="content().logoUrl" [alt]="content().appName" class="h-32 drop-shadow-md"
-        aria-label="ServiSocial logo" />
-    </div>
+  <div class="absolute -top-40 -left-40 w-[38rem] h-[38rem] rounded-full opacity-30 blur-[150px] pointer-events-none aurora-1"
+    style="background: radial-gradient(circle at center, #3b82f6 0%, transparent 70%)"></div>
+  <div class="absolute -bottom-48 -right-32 w-[42rem] h-[42rem] rounded-full opacity-25 blur-[150px] pointer-events-none aurora-2"
+    style="background: radial-gradient(circle at center, #22d3ee 0%, transparent 70%)"></div>
+  <div class="absolute top-[55%] left-1/2 -translate-x-1/2 -translate-y-1/2 w-[64rem] h-[64rem] rounded-full opacity-[0.07] blur-[120px] pointer-events-none bg-white"></div>
 
-    <p class="text-2xl text-blue-50/95 font-medium tracking-wide mt-2">
-      {{ content().tagline }}
-      <em class="italic text-[#a5f3fc]">
-        {{ content().taglineEmphasis }}
-      </em>
-    </p>
+  <div class="absolute inset-0 pointer-events-none"
+    style="background-image: radial-gradient(rgba(255,255,255,0.16) 1px, transparent 1px); background-size: 34px 34px; -webkit-mask-image: radial-gradient(ellipse 72% 62% at 50% 42%, black 18%, transparent 74%); mask-image: radial-gradient(ellipse 72% 62% at 50% 42%, black 18%, transparent 74%);"></div>
+
+  <div class="absolute inset-0 pointer-events-none opacity-[0.05] mix-blend-overlay grain-overlay"></div>
+
+  <header class="relative z-10 flex items-center justify-between px-6 md:px-10 py-6 animate-fade-in">
+    <a routerLink="/" class="flex items-center gap-3" aria-label="ServiSocial">
+      <img [src]="content.logoUrl" [alt]="content.brandName"
+        class="h-14 drop-shadow-[0_10px_24px_rgba(2,6,23,0.45)]" />
+    </a>
+    <p-button label="Ver catálogo" icon="pi pi-building" iconPos="right"
+      styleClass="!bg-white/10 !backdrop-blur-md !border !border-white/20 !text-white !rounded-full !px-5 !py-2.5 !text-sm hover:!bg-white/20 !transition-all"
+      (onClick)="goToCatalog()" />
   </header>
 
-  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 w-full max-w-6xl">
-    @for (card of cards(); track card.id) {
-    <article
-      class="relative flex flex-col items-center text-center p-8 rounded-2xl border transition-transform duration-300 ease-out cursor-pointer"
-      [class.scale-105]="hoveredCard() === card.id" style="
-          background: rgba(255, 255, 255, 0.10);
-          backdrop-filter: blur(16px);
-          -webkit-backdrop-filter: blur(16px);
-          border-color: rgba(255, 255, 255, 0.20);
-          box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
-        " (mouseenter)="setHovered(card.id)" (mouseleave)="setHovered(null)"
-      [attr.aria-label]="'Ingresar como ' + card.title">
-      <i class="pi pi-user text-2xl text-white/60 mb-4"></i>
+  <main class="relative z-10 flex-1 flex items-center justify-center px-4 pb-20 pt-8">
+    <div class="w-full max-w-6xl grid lg:grid-cols-[1.15fr_1fr] gap-12 lg:gap-16 items-center">
 
-      <div class="flex items-center justify-center w-16 h-16 rounded-xl mb-5 shadow-lg" [ngClass]="card.iconBg">
-        <i [class]="card.iconClass + ' text-3xl text-white'"></i>
+      <div class="text-center lg:text-left animate-fade-in">
+        <div
+          class="inline-flex items-center gap-3 rounded-full border border-white/20 bg-white/10 backdrop-blur-md px-4 py-2">
+          <span class="w-2 h-2 rounded-full bg-[#a5f3fc] shadow-[0_0_12px_rgba(165,243,252,0.9)]"></span>
+          <span class="text-[11px] font-bold uppercase tracking-[0.28em] text-blue-50/90">
+            {{ content.kicker }}
+          </span>
+        </div>
+
+        <h1 class="mt-7 text-4xl md:text-5xl text-white font-black leading-[1.04] tracking-[-0.03em]">
+          {{ content.tagline }}
+          <em class="italic text-gradient-cyan">{{ content.taglineEmphasis }}</em>
+        </h1>
+
+        <p class="mt-6 max-w-xl mx-auto lg:mx-0 text-blue-100/80 text-base md:text-lg leading-relaxed">
+          {{ content.heroSubtitle }}
+        </p>
+
+        <div class="mt-9 flex flex-wrap gap-3 justify-center lg:justify-start">
+          @for (group of roleGroups; track group.label) {
+            <p-chip styleClass="!bg-white/10 !backdrop-blur-md !border !border-white/20 !text-white">
+              <span class="flex items-center gap-2 text-sm">
+                <span class="w-2 h-2 rounded-full" [class]="group.dotClass"></span>
+                {{ group.label }}
+              </span>
+            </p-chip>
+          }
+        </div>
       </div>
 
-      <h2 class="text-2xl font-semibold text-white mb-3">
-        {{ card.title }}
-      </h2>
+      <div class="animate-fade-in" style="animation-delay: 180ms">
+        <div
+          class="relative overflow-hidden rounded-[2.5rem] border border-white/20 bg-white/10 backdrop-blur-[28px] p-8 md:p-10 shadow-[0_32px_80px_-24px_rgba(2,6,23,0.6)]">
+          <div class="absolute -top-14 -right-14 w-44 h-44 rounded-full pointer-events-none blur-[56px]"
+            style="background: rgba(96, 165, 250, 0.35)"></div>
 
-      <p class="text-sm text-blue-100/80 leading-relaxed mb-8 flex-1">
-        {{ card.description }}
-      </p>
+          <div class="relative flex flex-col items-center text-center">
+            <div class="w-16 h-16 rounded-2xl flex items-center justify-center shadow-[0_12px_30px_-8px_rgba(2,6,23,0.6)]"
+              style="background: linear-gradient(135deg, var(--p-primary-estudiante-400), var(--p-primary-estudiante-600))">
+              <i class="pi pi-user text-white text-3xl"></i>
+            </div>
 
-      <button
-        class="w-full py-3 px-6 rounded-xl text-white font-medium text-sm transition-all duration-200 ease-out flex items-center justify-center gap-2 shadow-md active:scale-95"
-        [ngClass]="card.buttonClass" (click)="navigate(card.route)" [attr.id]="'btn-' + card.id" pRipple>
-        {{ content().enterButton }}
-        <i class="pi pi-sign-in font-bold text-lg"></i>
-      </button>
-    </article>
-    }
-  </div>
+            <h2 class="mt-6 text-2xl font-semibold text-white tracking-tight">{{ content.loginTitle }}</h2>
+            <p class="mt-2 text-sm text-white/60">{{ content.loginSubtitle }}</p>
+
+            <p-button [label]="content.enterButton" icon="pi pi-arrow-right" iconPos="right" class="w-full mt-8"
+              styleClass="!w-full !flex !items-center !justify-center !gap-2 !py-3.5 !rounded-full !text-base !font-semibold !border-transparent transition-all !bg-[#2563eb] hover:!bg-[#3b82f6] !shadow-[0_14px_34px_-10px_rgba(37,99,235,0.8)]"
+              (onClick)="goToLogin()" />
+
+            <div class="w-full h-px my-7 bg-white/15"></div>
+
+            <a routerLink="/catalogo-entidades"
+              class="inline-flex items-center gap-2 text-sm font-medium text-white/60 hover:text-white transition-colors duration-300">
+              <i class="pi pi-building text-base"></i>
+              {{ content.catalogLink }}
+              <i class="pi pi-arrow-right text-xs"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="relative z-10 pb-8 text-center animate-fade-in" style="animation-delay: 260ms">
+    <p class="text-white/40 text-xs font-light uppercase tracking-[0.18em]">{{ content.homeFooter }}</p>
+  </footer>
 </section>

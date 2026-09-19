@@ -1,84 +1,52 @@
-import { Component, signal } from '@angular/core';
-import { NgClass, CommonModule } from '@angular/common';
-import { Router } from '@angular/router';
+import { Component } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
-import { RippleModule } from 'primeng/ripple';
+import { ChipModule } from 'primeng/chip';
 
-import { RoleCard } from '@models/role-card.model';
-
-export const ROLE_CARDS: RoleCard[] = [
-  {
-    id: 'coordinador',
-    title: 'Coordinador',
-    description:
-      'Gestionar todos los procesos del servicio social, supervisando estudiantes y generando reportes institucionales',
-    route: '/coordinador',
-    iconClass: 'pi pi-chart-bar',
-    iconBg: 'bg-[var(--p-primary-coordinador-700)]',
-    buttonClass: 'bg-[var(--p-primary-coordinador-900)] hover:bg-[var(--p-primary-coordinador-800)]',
-    badgeClass: 'text-[var(--p-primary-coordinador-300)]',
-  },
-  {
-    id: 'estudiante',
-    title: 'Estudiante',
-    description:
-      'Inscríbete, explora entidades, registra tus horas y obtén tu certificado de cumplimiento',
-    route: '/estudiante',
-    iconClass: 'pi pi-book',
-    iconBg: 'bg-[var(--p-primary-estudiante-500)]',
-    buttonClass: 'bg-[var(--p-primary-estudiante-600)] hover:bg-[var(--p-primary-estudiante-500)]',
-    badgeClass: 'text-[var(--p-primary-estudiante-300)]',
-  },
-  {
-    id: 'entidad',
-    title: 'Entidad',
-    description:
-      'Publicar cupos disponibles, validar las horas de servicio y evaluar el desempeño de los estudiantes',
-    route: '/entidad',
-    iconClass: 'pi pi-briefcase',
-    iconBg: 'bg-[var(--p-primary-entidad-600)]',
-    buttonClass: 'bg-[var(--p-primary-entidad-700)] hover:bg-[var(--p-primary-entidad-600)]',
-    badgeClass: 'text-[var(--p-primary-entidad-300)]',
-  },
-  {
-    id: 'admin',
-    title: 'Administrador',
-    description:
-      'Supervisión global del sistema, gestión de usuarios, roles y seguridad perimetral',
-    route: '/admin',
-    iconClass: 'pi pi-shield',
-    iconBg: 'bg-slate-700',
-    buttonClass: 'bg-slate-800 hover:bg-slate-700',
-    badgeClass: 'text-slate-300',
-  },
-];
 export const PAGE_CONTENT = {
-  appName: 'ServiSocial',
+  brandName: 'ServiSocial',
   logoUrl: 'full-logo.png',
+  kicker: 'Servicio Social Estudiantil',
   tagline: 'Gestiona el servicio social con',
-  taglineEmphasis: 'propósito',
+  taglineEmphasis: 'propósito.',
+  heroSubtitle:
+    'Organiza inscripciones, publica cupos y da seguimiento a las horas de servicio desde una sola plataforma institucional.',
+  loginTitle: 'Inicia sesión',
+  loginSubtitle: 'Accede a tu cuenta institucional.',
   enterButton: 'Ingresar',
+  catalogButton: 'Ver catálogo',
+  catalogLink: 'Explorar entidades disponibles',
+  homeFooter: 'Acceso exclusivo para la comunidad institucional.',
 } as const;
+
+export interface RoleGroup {
+  label: string;
+  dotClass: string;
+}
+
+export const ROLE_GROUPS: RoleGroup[] = [
+  { label: 'Coordinadores', dotClass: 'bg-[var(--p-primary-coordinador-400)]' },
+  { label: 'Estudiantes', dotClass: 'bg-[var(--p-primary-estudiante-400)]' },
+  { label: 'Entidades', dotClass: 'bg-[var(--p-primary-entidad-400)]' },
+];
 
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [CommonModule, RippleModule],
+  imports: [RouterLink, ButtonModule, ChipModule],
   templateUrl: './home.component.html',
 })
 export class HomeComponent {
-  protected readonly cards = signal(ROLE_CARDS);
-  protected readonly content = signal(PAGE_CONTENT);
-  protected readonly hoveredCard = signal<string | null>(null);
+  protected readonly content = PAGE_CONTENT;
+  protected readonly roleGroups = ROLE_GROUPS;
 
-  constructor(private readonly router: Router) { }
+  constructor(private readonly router: Router) {}
 
-  navigate(route: string): void {
-    const roleId = route.replace(/^\/+/, '');
-    this.router.navigate(['/login'], { queryParams: { role: roleId } });
+  goToLogin(): void {
+    this.router.navigate(['/login']);
   }
 
-  setHovered(cardId: string | null): void {
-    this.hoveredCard.set(cardId);
+  goToCatalog(): void {
+    this.router.navigate(['/catalogo-entidades']);
   }
 }
