@@ -1,19 +1,15 @@
-<p-toast></p-toast>
-
-<app-auth-shell title="Inicio de sesión" [iconClass]="iconClass()" [accent]="accent()">
-
-  <p authShellExtra class="text-white/60 font-light text-base md:text-lg tracking-wide uppercase">
-    Accediendo como <span class="font-medium text-white transition-all duration-300">{{ roleContext() }}</span>
-  </p>
+<app-auth-shell title="Bienvenido de vuelta" subtitle="Accede con tu cuenta institucional" [iconClass]="iconClass"
+  [accent]="accent" [highlights]="highlights">
 
   <div class="flex flex-col gap-2">
-    <label for="username" class="text-white/80 text-sm font-medium pl-1">Usuario</label>
+    <label for="username" class="text-blue-50 text-sm font-medium pl-1">Usuario</label>
     <input id="username" type="text" pInputText [ngModel]="email()" (ngModelChange)="email.set($event)"
-      class="!bg-white/10 !border !border-white/25 !rounded-full !text-white !px-6 !h-14 hover:!bg-white/20 focus:!bg-white/20 focus:!border-white/40 transition-all outline-none w-full shadow-none" />
+      class="!bg-white/10 !border !border-white/25 !rounded-full !text-white !px-6 !h-14 hover:!bg-white/20 focus:!bg-white/20 focus:!border-white/40 transition-all outline-none w-full shadow-none"
+      autocomplete="username" />
   </div>
 
   <div class="flex flex-col gap-2">
-    <label for="password" class="text-white/80 text-sm font-medium pl-1">Contraseña</label>
+    <label for="password" class="text-blue-50 text-sm font-medium pl-1">Contraseña</label>
     <p-password inputId="password" [feedback]="false" [toggleMask]="true" [ngModel]="password()"
       (ngModelChange)="password.set($event)" [class]="'w-full block'"
       [inputStyleClass]="'!bg-white/10 !border !border-white/25 !rounded-full !text-white !pl-6 !pr-[3.5rem] !h-14 hover:!bg-white/20 focus:!bg-white/20 focus:!border-white/40 transition-all outline-none w-full block shadow-none'" />
@@ -27,7 +23,7 @@
 
   <button
     class="w-full mt-4 py-4 border border-white/25 rounded-full text-white text-lg font-semibold flex items-center justify-center gap-3 transition-all duration-300 shadow-[0_8px_32px_rgba(0,0,0,0.3)] hover:-translate-y-1 hover:brightness-110 disabled:opacity-50 disabled:cursor-not-allowed"
-    [style.background]="'var(--p-' + accent() + '-500)'"
+    style="background: var(--p-blue-500)"
     pRipple [disabled]="loading() || !email() || !password()" (click)="onSubmit()">
     {{ loading() ? 'Verificando...' : 'Ingresar' }}
     <i class="pi font-bold text-lg" [class.pi-sign-in]="!loading()" [class.pi-spinner]="loading()"
@@ -41,15 +37,9 @@
   }
 
   <ng-container authShellFooter>
-    @if (roleContext() === 'admin') {
-      <p class="text-white/60 text-base font-light tracking-wide">
-        El acceso de administradores es gestionado por el sistema.
-      </p>
-    } @else {
-      <p class="text-white/60 text-base font-light tracking-wide">
-        Si aún no tienes cuenta, contacta a tu coordinador.
-      </p>
-    }
+    <p class="text-white/60 text-base font-light tracking-wide">
+      No tendrás acceso hasta que un coordinador cree tu cuenta.
+    </p>
   </ng-container>
 
 </app-auth-shell>
