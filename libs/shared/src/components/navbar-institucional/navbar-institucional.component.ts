@@ -5,15 +5,15 @@ import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { RippleModule } from 'primeng/ripple';
 import { TooltipModule } from 'primeng/tooltip';
 import { AuthService } from 'shared-auth';
-import { UsuarioService } from '@services/usuarios/usuario.service';
-import { Usuario } from '@models/usuarios/usuario.model';
+import { UsuarioService } from '../../services/usuarios/usuario.service';
+import { Usuario } from '../../models/usuarios/usuario.model';
 import { IconFieldModule } from 'primeng/iconfield';
 import { InputIconModule } from 'primeng/inputicon';
 import { InputTextModule } from 'primeng/inputtext';
-import { NotificationCenterComponent } from '@shared/components/notification-center/notification-center.component';
+import { NotificationCenterComponent } from '../notification-center/notification-center.component';
 
 @Component({
-  selector: 'app-navbar-estudiante',
+  selector: 'app-navbar-institucional',
   standalone: true,
   imports: [
     CommonModule,
@@ -26,10 +26,10 @@ import { NotificationCenterComponent } from '@shared/components/notification-cen
     InputTextModule,
     NotificationCenterComponent
   ],
-  templateUrl: './navbar-estudiante.component.html',
-  styleUrl: './navbar-estudiante.component.scss'
+  templateUrl: './navbar-institucional.component.html',
+  styleUrl: './navbar-institucional.component.scss'
 })
-export class NavbarEstudianteComponent implements OnInit {
+export class NavbarInstitucionalComponent implements OnInit {
   private readonly authService = inject(AuthService);
   private readonly usuarioService = inject(UsuarioService);
   private readonly router = inject(Router);
