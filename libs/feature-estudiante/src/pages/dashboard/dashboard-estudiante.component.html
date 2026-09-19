@@ -1,10 +1,4 @@
-<app-navbar-estudiante></app-navbar-estudiante>
-<div class="min-h-screen bg-[var(--p-surface-50)] font-sans">
-  <p-toast />
-  <div class="p-5 md:p-7 space-y-6 max-w-[1400px] mx-auto">
-
-    <!-- WELCOME HEADER -->
-    <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+<header class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       <div>
         <p class="text-xs font-bold text-[var(--p-primary-estudiante-500)] uppercase tracking-widest mb-1">Panel del
           estudiante</p>
@@ -463,11 +457,3 @@
           </div>
         </div>
       </div>
-
-    </div>
-  </div>
-  <p-confirmDialog></p-confirmDialog>
-  @if (necesitaAceptarPrivacidad()) {
-    <app-privacy-modal></app-privacy-modal>
-  }
-  <app-chat-widget></app-chat-widget>
