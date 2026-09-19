@@ -9,6 +9,7 @@ import { ConveniosComponent } from './pages/convenios/convenios.component';
 import { RetroalimentacionComponent } from './pages/retroalimentacion/retroalimentacion.component';
 import { GestionAnunciosComponent } from './pages/gestion-anuncios/gestion-anuncios.component';
 import { AdelantoHorasComponent } from './pages/adelanto-horas/adelanto-horas.component';
+import { SoporteComponent } from '@shared/components/soporte/soporte.component';
 
 export const COORDINADOR_ROUTES: Routes = [
   {
@@ -25,6 +26,7 @@ export const COORDINADOR_ROUTES: Routes = [
       { path: 'retroalimentacion', component: RetroalimentacionComponent },
       { path: 'anuncios', component: GestionAnunciosComponent },
       { path: 'adelanto-horas', component: AdelantoHorasComponent },
+      { path: 'soporte', component: SoporteComponent },
     ],
   },
 ];
