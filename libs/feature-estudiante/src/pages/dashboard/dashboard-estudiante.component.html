@@ -1,459 +1,469 @@
 <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-      <div>
-        <p class="text-xs font-bold text-[var(--p-primary-estudiante-500)] uppercase tracking-widest mb-1">Panel del
-          estudiante</p>
-        <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight text-slate-900 leading-none">
-          Bienvenido/a, <span class="text-[var(--p-primary-estudiante-600)]">{{ nombreCompleto() }}</span>
-        </h1>
-        <p class="text-slate-500 mt-1.5 text-sm">¡Estás muy cerca de completar tu servicio social!</p>
-      </div>
-      <div class="flex items-center gap-3">
-        @if (certificadoEstado()?.habilitado) {
-          <p-button 
-            label="Descargar Certificado" 
-            icon="pi pi-file-pdf"
-            (onClick)="descargarCertificado()"
-            styleClass="!bg-emerald-600 !border-emerald-600 hover:!bg-emerald-700 hover:!border-emerald-700 !rounded-xl !px-5 !py-2.5 !text-sm !font-bold shadow-lg shadow-emerald-200 transition-all duration-200 hover:shadow-emerald-300 hover:-translate-y-0.5">
-          </p-button>
-        }
-        @if (postulacionAceptada()) {
-          <p-button label="Registrar Horas" icon="pi pi-plus"
-            (onClick)="abrirModalRegistro()"
-            styleClass="!bg-[var(--p-primary-estudiante-600)] !border-[var(--p-primary-estudiante-600)] hover:!bg-[var(--p-primary-estudiante-700)] hover:!border-[var(--p-primary-estudiante-700)] !rounded-xl !px-5 !py-1.5 md:!py-2.5 !text-xs md:!text-sm !font-bold shadow-lg shadow-blue-200 transition-all duration-200 hover:shadow-blue-300 hover:-translate-y-0.5">
-          </p-button>
-        }
-      </div>
-    </header>
-    
-    <!-- URGENT ANNOUNCEMENT BANNER -->
-    @if (unreadUrgentAnuncio(); as urgent) {
-      <div class="bg-gradient-to-r from-red-600 to-orange-500 rounded-2xl p-4 shadow-lg shadow-red-100 flex items-center justify-between animate-pulse">
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center border border-white/30">
-            <i class="pi pi-exclamation-triangle text-white text-lg"></i>
-          </div>
-          <div>
-            <h3 class="text-white font-black text-sm uppercase tracking-wider">Anuncio Urgente</h3>
-            <p class="text-white/90 text-xs font-bold">{{ urgent.titulo }}</p>
-          </div>
-        </div>
-        <button (click)="marcarAnuncioLeido(urgent)" 
-                class="px-4 py-2 bg-white/20 hover:bg-white/30 border border-white/40 rounded-xl text-white text-[10px] font-black uppercase tracking-widest transition-all">
-          Entendido
-        </button>
-      </div>
-    }
-
-    <!-- PROGRESS HERO BANNER -->
-    <section class="relative overflow-hidden rounded-2xl shadow-xl">
-      <!-- Background gradient -->
-      <div
-        class="absolute inset-0 bg-gradient-to-br from-[var(--p-primary-estudiante-900)] via-[var(--p-primary-estudiante-700)] to-[var(--p-primary-estudiante-50)]">
-      </div>
-      <!-- Decorative circles -->
-      <div class="absolute -top-12 -right-12 w-56 h-56 rounded-full bg-white/5 blur-2xl pointer-events-none"></div>
-      <div
-        class="absolute bottom-0 left-1/3 w-40 h-40 rounded-full bg-[var(--p-primary-estudiante-400)]/20 blur-3xl pointer-events-none">
-      </div>
-      <!-- Grid overlay -->
-      <div class="absolute inset-0 opacity-[0.04]"
-        style="background-image: linear-gradient(rgba(255,255,255,.5) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.5) 1px, transparent 1px); background-size: 32px 32px;">
-      </div>
-
-      <div class="relative z-10 flex flex-col lg:flex-row">
-
-        <!-- Main Progress -->
-        <div class="flex-1 p-6 md:p-8 flex flex-col justify-center lg:border-r border-white/10">
-          <div class="flex items-center gap-2 mb-3">
-            <div class="px-2 py-0.5 rounded-md bg-white/10 border border-white/15">
-              <span class="text-[10px] font-bold text-white/80 uppercase tracking-widest">Mi Progreso Total</span>
-            </div>
-            <div
-              class="w-4 h-4 rounded-full bg-emerald-400/20 border border-emerald-400/40 flex items-center justify-center">
-              <i class="pi pi-check text-emerald-300 text-[8px]"></i>
-            </div>
-          </div>
-
-          <div class="flex items-end gap-2 mb-1.5">
-            <span class="text-white text-5xl md:text-6xl font-black tracking-tight leading-none">{{ horasCompletadas() }}</span>
-            <span class="text-[var(--p-primary-estudiante-200)] text-xl font-medium mb-1">/ {{ horasTotales() }}h</span>
-          </div>
-          <p class="text-white/50 text-xs mb-5">horas de servicio completadas</p>
-
-          <!-- Custom Progress Bar -->
-          <div class="relative w-full">
-            <div class="w-full h-2.5 bg-black/25 rounded-full overflow-hidden backdrop-blur-sm shadow-inner flex">
-              <!-- Real Progress (Validated) -->
-              <div
-                class="h-full bg-gradient-to-r from-emerald-400 to-emerald-300 transition-all duration-1000 ease-out shadow-sm"
-                [style.width.%]="progresoRealPorcentaje()"></div>
-              <!-- Pending Progress (Not yet validated) -->
-              <div class="h-full bg-white/30 transition-all duration-1000 ease-out"
-                [style.width.%]="porcentajePendiente()"></div>
-            </div>
-            <!-- Percentage label -->
-            <div class="absolute -top-6 text-white/70 text-xs font-bold" [style.left]="progresoPorcentaje() + '%'"
-              style="transform: translateX(-50%)">
-              {{ progresoPorcentaje() | number:'1.0-0' }}%
-            </div>
-          </div>
-
-          <div class="flex items-center gap-1.5 mt-4">
-            <div class="w-1.5 h-1.5 rounded-full" [ngClass]="horasCompletadas() >= horasTotales() ? 'bg-emerald-400 animate-pulse' : 'bg-blue-400 animate-pulse'"></div>
-            <span class="text-xs font-semibold" [ngClass]="horasCompletadas() >= horasTotales() ? 'text-emerald-300' : 'text-blue-300'">
-              {{ horasCompletadas() >= horasTotales() ? '¡Horas Completadas!' : 'En curso · Etapa ' + etapaActual() + ' activa' }}
-            </span>
-          </div>
-        </div>
-
-        <!-- Stats Grid -->
-        <div class="grid grid-cols-2 lg:grid-cols-4 lg:w-auto lg:min-w-[480px]">
-          @for (stat of statsProgreso(); track stat.label) {
-          <div
-            class="p-5 flex flex-col items-center justify-center border-b border-r border-white/5 hover:bg-white/5 transition-all duration-200 cursor-default group last:border-r-0 even:border-r-0 lg:even:border-r lg:[&:nth-child(4n)]:border-r-0">
-            <div
-              class="w-8 h-8 rounded-xl bg-white/10 flex items-center justify-center mb-2.5 group-hover:bg-white/15 transition-colors">
-              <i [class]="stat.icon + ' text-[var(--p-primary-estudiante-200)] text-sm'"></i>
-            </div>
-            <span class="text-white text-2xl font-black leading-none mb-1">{{ stat.value }}</span>
-            <span
-              class="text-[var(--p-primary-estudiante-200)] text-[10px] font-bold uppercase tracking-widest text-center leading-tight">{{
-              stat.label }}</span>
-          </div>
-          }
-        </div>
-      </div>
-    </section>
-
-    <!-- EVALUATION SECTION -->
+  <div>
+    <p class="text-xs font-bold text-[var(--p-primary-estudiante-500)] uppercase tracking-widest mb-1">Panel del
+      estudiante</p>
+    <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight text-slate-900 leading-none">
+      Bienvenido/a, <span class="text-[var(--p-primary-estudiante-600)]">{{ nombreCompleto() }}</span>
+    </h1>
+    <p class="text-slate-500 mt-1.5 text-sm">¡Estás muy cerca de completar tu servicio social!</p>
+  </div>
+  <div class="flex items-center gap-3">
     @if (certificadoEstado()?.habilitado) {
-      <section class="bg-white rounded-2xl border-2 border-dashed border-[var(--p-primary-estudiante-200)] p-5 md:p-6 shadow-sm overflow-hidden relative">
-        <div class="absolute -right-4 -top-4 w-24 h-24 bg-[var(--p-primary-estudiante-50)] rounded-full flex items-center justify-center opacity-50">
-          <i class="pi pi-star-fill text-[var(--p-primary-estudiante-100)] text-5xl"></i>
-        </div>
-        
-        <div class="relative z-10 flex flex-col md:flex-row items-center justify-between gap-6">
-          <div class="flex items-center gap-4 md:gap-5">
-            <div class="w-12 h-12 md:w-14 md:h-14 rounded-2xl bg-gradient-to-br from-yellow-400 to-orange-400 flex items-center justify-center shadow-lg shrink-0">
-              <i class="pi pi-sparkles text-white text-xl md:text-2xl"></i>
-            </div>
-            <div>
-              <h2 class="text-lg md:text-xl font-black text-slate-800 leading-tight">¡Servicio Social Finalizado!</h2>
-              <p class="text-slate-500 text-xs md:text-sm mt-1">Tu experiencia es valiosa. Ayúdanos a mejorar evaluando a la entidad <strong>{{ postulacionFinalizada()?.nombreOferta || postulacionAceptada()?.nombreOferta }}</strong>.</p>
-            </div>
-          </div>
-
-          <div class="flex items-center gap-3 shrink-0">
-            @if (!yaEvaluado()) {
-              <p-button 
-                label="Evaluar Entidad ahora" 
-                icon="pi pi-star"
-                (onClick)="abrirModalEvaluacion()"
-                styleClass="!bg-[var(--p-primary-estudiante-600)] !border-[var(--p-primary-estudiante-600)] hover:!bg-[var(--p-primary-estudiante-700)] hover:!border-[var(--p-primary-estudiante-700)] !rounded-xl !px-5 md:!px-6 !py-2.5 md:!py-3 !text-xs md:!text-sm !font-bold shadow-lg transition-all duration-200 hover:-translate-y-0.5">
-              </p-button>
-            } @else {
-              <div class="flex items-center gap-2 px-4 py-2 bg-emerald-50 text-emerald-700 rounded-xl border border-emerald-100 font-bold text-[11px] md:text-sm">
-                <i class="pi pi-check-circle"></i>
-                ¡Gracias! Ya has enviado tu evaluación.
-              </div>
-            }
-          </div>
-        </div>
-      </section>
+    <p-button label="Descargar Certificado" icon="pi pi-file-pdf" (onClick)="descargarCertificado()"
+      styleClass="!bg-emerald-600 !text-white !border-emerald-600 hover:!bg-emerald-700 hover:!border-emerald-700 !rounded-xl !px-5 !py-2.5 !text-sm !font-bold shadow-lg shadow-emerald-200 transition-all duration-200 hover:shadow-emerald-300 hover:-translate-y-0.5">
+    </p-button>
     }
+    @if (postulacionAceptada()) {
+    <p-button label="Registrar Horas" icon="pi pi-plus" (onClick)="abrirModalRegistro()"
+      styleClass="!bg-[var(--p-primary-estudiante-600)] !border-[var(--p-primary-estudiante-600)] hover:!bg-[var(--p-primary-estudiante-700)] hover:!border-[var(--p-primary-estudiante-700)] !rounded-xl !px-5 !py-1.5 md:!py-2.5 !text-xs md:!text-sm !font-bold shadow-lg shadow-blue-200 transition-all duration-200 hover:shadow-blue-300 hover:-translate-y-0.5 !text-white">
+    </p-button>
+    }
+  </div>
+</header>
 
-    <!-- MIDDLE ROW -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+<!-- URGENT ANNOUNCEMENT BANNER -->
+@if (unreadUrgentAnuncio(); as urgent) {
+<div
+  class="bg-gradient-to-r from-red-600 to-orange-500 rounded-2xl p-4 shadow-lg shadow-red-100 flex items-center justify-between animate-pulse">
+  <div class="flex items-center gap-3">
+    <div class="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center border border-white/30">
+      <i class="pi pi-exclamation-triangle text-white text-lg"></i>
+    </div>
+    <div>
+      <h3 class="text-white font-black text-sm uppercase tracking-wider">Anuncio Urgente</h3>
+      <p class="text-white/90 text-xs font-bold">{{ urgent.titulo }}</p>
+    </div>
+  </div>
+  <button (click)="marcarAnuncioLeido(urgent)"
+    class="px-4 py-2 bg-white/20 hover:bg-white/30 border border-white/40 rounded-xl text-white text-[10px] font-black uppercase tracking-widest transition-all">
+    Entendido
+  </button>
+</div>
+}
 
-      <!-- STAGES CARD -->
-      <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
-        <div class="px-5 pt-5 pb-4 border-b border-slate-50 flex items-center justify-between">
-          <div class="flex items-center gap-2">
-            <div class="w-7 h-7 rounded-lg bg-[var(--p-primary-estudiante-50)] flex items-center justify-center">
-              <i class="pi pi-map text-[var(--p-primary-estudiante-600)] text-sm"></i>
-            </div>
-            <h2 class="text-sm font-bold text-slate-800">Mis etapas del proceso</h2>
-          </div>
-          <span
-            class="text-[10px] font-bold text-[var(--p-primary-estudiante-600)] bg-[var(--p-primary-estudiante-50)] px-2 py-0.5 rounded-full border border-[var(--p-primary-estudiante-100)]">{{
-            etapaActual() }}
-            / 4</span>
+<!-- PROGRESS HERO BANNER -->
+<section class="relative overflow-hidden rounded-2xl shadow-xl">
+  <!-- Background gradient -->
+  <div
+    class="absolute inset-0 bg-gradient-to-br from-[var(--p-primary-estudiante-900)] via-[var(--p-primary-estudiante-700)] to-[var(--p-primary-estudiante-50)]">
+  </div>
+  <!-- Decorative circles -->
+  <div class="absolute -top-12 -right-12 w-56 h-56 rounded-full bg-white/5 blur-2xl pointer-events-none"></div>
+  <div
+    class="absolute bottom-0 left-1/3 w-40 h-40 rounded-full bg-[var(--p-primary-estudiante-400)]/20 blur-3xl pointer-events-none">
+  </div>
+  <!-- Grid overlay -->
+  <div class="absolute inset-0 opacity-[0.04]"
+    style="background-image: linear-gradient(rgba(255,255,255,.5) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.5) 1px, transparent 1px); background-size: 32px 32px;">
+  </div>
+
+  <div class="relative z-10 flex flex-col lg:flex-row">
+
+    <!-- Main Progress -->
+    <div class="flex-1 p-6 md:p-8 flex flex-col justify-center lg:border-r border-white/10">
+      <div class="flex items-center gap-2 mb-3">
+        <div class="px-2 py-0.5 rounded-md bg-white/10 border border-white/15">
+          <span class="text-[10px] font-bold text-white/80 uppercase tracking-widest">Mi Progreso Total</span>
         </div>
+        <div
+          class="w-4 h-4 rounded-full bg-emerald-400/20 border border-emerald-400/40 flex items-center justify-center">
+          <i class="pi pi-check text-emerald-300 text-[8px]"></i>
+        </div>
+      </div>
 
-        <div class="p-5">
-          <ol class="space-y-0">
-            @for (etapa of etapas(); track etapa.numero) {
-            <li class="flex gap-3 group">
-              <div class="flex flex-col items-center shrink-0">
-                <!-- Step circle -->
-                <div
-                  class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-black transition-all duration-300 shrink-0 shadow-sm"
-                  [ngClass]="{
+      <div class="flex items-end gap-2 mb-1.5">
+        <span class="text-white text-5xl md:text-6xl font-black tracking-tight leading-none">{{ horasCompletadas()
+          }}</span>
+        <span class="text-[var(--p-primary-estudiante-200)] text-xl font-medium mb-1">/ {{ horasTotales() }}h</span>
+      </div>
+      <p class="text-white/50 text-xs mb-5">horas de servicio completadas</p>
+
+      <!-- Custom Progress Bar -->
+      <div class="relative w-full">
+        <div class="w-full h-2.5 bg-black/25 rounded-full overflow-hidden backdrop-blur-sm shadow-inner flex">
+          <!-- Real Progress (Validated) -->
+          <div
+            class="h-full bg-gradient-to-r from-emerald-400 to-emerald-300 transition-all duration-1000 ease-out shadow-sm"
+            [style.width.%]="progresoRealPorcentaje()"></div>
+          <!-- Pending Progress (Not yet validated) -->
+          <div class="h-full bg-white/30 transition-all duration-1000 ease-out" [style.width.%]="porcentajePendiente()">
+          </div>
+        </div>
+        <!-- Percentage label -->
+        <div class="absolute -top-6 text-white/70 text-xs font-bold" [style.left]="progresoPorcentaje() + '%'"
+          style="transform: translateX(-50%)">
+          {{ progresoPorcentaje() | number:'1.0-0' }}%
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 mt-4">
+        <div class="w-1.5 h-1.5 rounded-full"
+          [ngClass]="horasCompletadas() >= horasTotales() ? 'bg-emerald-400 animate-pulse' : 'bg-blue-400 animate-pulse'">
+        </div>
+        <span class="text-xs font-semibold"
+          [ngClass]="horasCompletadas() >= horasTotales() ? 'text-emerald-300' : 'text-blue-300'">
+          {{ horasCompletadas() >= horasTotales() ? '¡Horas Completadas!' : 'En curso · Etapa ' + etapaActual() + '
+          activa' }}
+        </span>
+      </div>
+    </div>
+
+    <!-- Stats Grid -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 lg:w-auto lg:min-w-[480px]">
+      @for (stat of statsProgreso(); track stat.label) {
+      <div
+        class="p-5 flex flex-col items-center justify-center border-b border-r border-white/5 hover:bg-white/5 transition-all duration-200 cursor-default group last:border-r-0 even:border-r-0 lg:even:border-r lg:[&:nth-child(4n)]:border-r-0">
+        <div
+          class="w-8 h-8 rounded-xl bg-white/10 flex items-center justify-center mb-2.5 group-hover:bg-white/15 transition-colors">
+          <i [class]="stat.icon + ' text-[var(--p-primary-estudiante-200)] text-sm'"></i>
+        </div>
+        <span class="text-white text-2xl font-black leading-none mb-1">{{ stat.value }}</span>
+        <span
+          class="text-[var(--p-primary-estudiante-200)] text-[10px] font-bold uppercase tracking-widest text-center leading-tight">{{
+          stat.label }}</span>
+      </div>
+      }
+    </div>
+  </div>
+</section>
+
+<!-- EVALUATION SECTION -->
+@if (certificadoEstado()?.habilitado) {
+<section
+  class="bg-white rounded-2xl border-2 border-dashed border-[var(--p-primary-estudiante-200)] p-5 md:p-6 shadow-sm overflow-hidden relative">
+  <div
+    class="absolute -right-4 -top-4 w-24 h-24 bg-[var(--p-primary-estudiante-50)] rounded-full flex items-center justify-center opacity-50">
+    <i class="pi pi-star-fill text-[var(--p-primary-estudiante-100)] text-5xl"></i>
+  </div>
+
+  <div class="relative z-10 flex flex-col md:flex-row items-center justify-between gap-6">
+    <div class="flex items-center gap-4 md:gap-5">
+      <div
+        class="w-12 h-12 md:w-14 md:h-14 rounded-2xl bg-gradient-to-br from-yellow-400 to-orange-400 flex items-center justify-center shadow-lg shrink-0">
+        <i class="pi pi-sparkles text-white text-xl md:text-2xl"></i>
+      </div>
+      <div>
+        <h2 class="text-lg md:text-xl font-black text-slate-800 leading-tight">¡Servicio Social Finalizado!</h2>
+        <p class="text-slate-500 text-xs md:text-sm mt-1">Tu experiencia es valiosa. Ayúdanos a mejorar evaluando a la
+          entidad <strong>{{ postulacionFinalizada()?.nombreOferta || postulacionAceptada()?.nombreOferta }}</strong>.
+        </p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-3 shrink-0">
+      @if (!yaEvaluado()) {
+      <p-button label="Evaluar Entidad ahora" icon="pi pi-star" (onClick)="abrirModalEvaluacion()"
+        styleClass="!bg-[var(--p-primary-estudiante-600)] !text-white !border-[var(--p-primary-estudiante-600)] hover:!bg-[var(--p-primary-estudiante-700)] hover:!border-[var(--p-primary-estudiante-700)] !rounded-xl !px-5 md:!px-6 !py-2.5 md:!py-3 !text-xs md:!text-sm !font-bold shadow-lg transition-all duration-200 hover:-translate-y-0.5">
+      </p-button>
+      } @else {
+      <div
+        class="flex items-center gap-2 px-4 py-2 bg-emerald-50 text-emerald-700 rounded-xl border border-emerald-100 font-bold text-[11px] md:text-sm">
+        <i class="pi pi-check-circle"></i>
+        ¡Gracias! Ya has enviado tu evaluación.
+      </div>
+      }
+    </div>
+  </div>
+</section>
+}
+
+<!-- MIDDLE ROW -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+  <!-- STAGES CARD -->
+  <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+    <div class="px-5 pt-5 pb-4 border-b border-slate-50 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <div class="w-7 h-7 rounded-lg bg-[var(--p-primary-estudiante-50)] flex items-center justify-center">
+          <i class="pi pi-map text-[var(--p-primary-estudiante-600)] text-sm"></i>
+        </div>
+        <h2 class="text-sm font-bold text-slate-800">Mis etapas del proceso</h2>
+      </div>
+      <span
+        class="text-[10px] font-bold text-[var(--p-primary-estudiante-600)] bg-[var(--p-primary-estudiante-50)] px-2 py-0.5 rounded-full border border-[var(--p-primary-estudiante-100)]">{{
+        etapaActual() }}
+        / 4</span>
+    </div>
+
+    <div class="p-5">
+      <ol class="space-y-0">
+        @for (etapa of etapas(); track etapa.numero) {
+        <li class="flex gap-3 group">
+          <div class="flex flex-col items-center shrink-0">
+            <!-- Step circle -->
+            <div
+              class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-black transition-all duration-300 shrink-0 shadow-sm"
+              [ngClass]="{
                     'bg-[var(--p-primary-estudiante-400)] text-white ring-4 ring-[var(--p-primary-estudiante-50)]': etapa.estado === 'completada',
                     'bg-[var(--p-primary-estudiante-600)] text-white ring-4 ring-[var(--p-primary-estudiante-200)] shadow-[0_0_0_2px_var(--p-primary-estudiante-600)]': etapa.estado === 'activa',
                     'bg-slate-100 text-slate-400 ring-0': etapa.estado === 'pendiente'
                   }">
-                  @if (etapa.estado === 'completada') {
-                  <i class="pi pi-check text-[11px] text-white"></i>
-                  } @else if (etapa.estado === 'activa') {
-                  <span class="relative flex h-2 w-2"><span
-                      class="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span><span
-                      class="relative inline-flex rounded-full h-2 w-2 bg-white"></span></span>
-                  } @else {
-                  <span class="text-[11px] text-slate-400">{{ etapa.numero }}</span>
-                  }
-                </div>
-                <!-- Connector line -->
-                @if (!$last) {
-                <div class="w-px flex-1 mt-1 mb-1 min-h-[1.5rem] rounded-full" [ngClass]="{
+              @if (etapa.estado === 'completada') {
+              <i class="pi pi-check text-[11px] text-white"></i>
+              } @else if (etapa.estado === 'activa') {
+              <span class="relative flex h-2 w-2"><span
+                  class="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span><span
+                  class="relative inline-flex rounded-full h-2 w-2 bg-white"></span></span>
+              } @else {
+              <span class="text-[11px] text-slate-400">{{ etapa.numero }}</span>
+              }
+            </div>
+            <!-- Connector line -->
+            @if (!$last) {
+            <div class="w-px flex-1 mt-1 mb-1 min-h-[1.5rem] rounded-full" [ngClass]="{
                     'bg-[var(--p-primary-estudiante-200)]': etapa.estado === 'completada',
                     'bg-gradient-to-b from-[var(--p-primary-estudiante-400)] to-slate-200': etapa.estado === 'activa',
                     'bg-slate-150': etapa.estado === 'pendiente'
                   }">
-                </div>
-                }
-              </div>
+            </div>
+            }
+          </div>
 
-              <!-- Content -->
-              <div class="pb-5 flex-1 min-w-0 pt-1">
-                <div class="flex items-center gap-2">
-                  <p class="text-sm font-semibold leading-tight transition-colors truncate"
-                    [ngClass]="etapa.estado === 'pendiente' ? 'text-slate-400' : 'text-slate-800'">
-                    {{ etapa.titulo }}
-                  </p>
-                  @if (etapa.estado === 'activa') {
-                  <span
-                    class="shrink-0 px-1.5 py-0.5 rounded text-[9px] font-bold bg-[var(--p-primary-estudiante-100)] text-[var(--p-primary-estudiante-700)] uppercase tracking-wide">Activa</span>
-                  }
-                </div>
-                <p class="text-[11px] font-medium mt-0.5 truncate"
-                  [ngClass]="{
+          <!-- Content -->
+          <div class="pb-5 flex-1 min-w-0 pt-1">
+            <div class="flex items-center gap-2">
+              <p class="text-sm font-semibold leading-tight transition-colors truncate"
+                [ngClass]="etapa.estado === 'pendiente' ? 'text-slate-400' : 'text-slate-800'">
+                {{ etapa.titulo }}
+              </p>
+              @if (etapa.estado === 'activa') {
+              <span
+                class="shrink-0 px-1.5 py-0.5 rounded text-[9px] font-bold bg-[var(--p-primary-estudiante-100)] text-[var(--p-primary-estudiante-700)] uppercase tracking-wide">Activa</span>
+              }
+            </div>
+            <p class="text-[11px] font-medium mt-0.5 truncate" [ngClass]="{
                     'text-[var(--p-primary-estudiante-600)]': etapa.estado === 'activa',
                     'text-[var(--p-primary-estudiante-400)]': etapa.estado === 'completada',
                     'text-slate-400': etapa.estado === 'pendiente'
                   }">
-                  {{ etapa.subtitulo }}
-                </p>
-              </div>
-            </li>
-            }
-          </ol>
+              {{ etapa.subtitulo }}
+            </p>
+          </div>
+        </li>
+        }
+      </ol>
+    </div>
+  </div>
+
+  <!-- ACTIVITIES TABLE (MOVED HERE) -->
+  <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+    <div
+      class="px-5 pt-5 pb-4 border-b border-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="flex items-center gap-2">
+        <div class="w-7 h-7 rounded-lg bg-[var(--p-primary-estudiante-50)] flex items-center justify-center">
+          <i class="pi pi-list text-[var(--p-primary-estudiante-600)] text-sm"></i>
         </div>
+        <h2 class="text-sm font-bold text-slate-800">Mis actividades registradas</h2>
       </div>
-
-      <!-- ACTIVITIES TABLE (MOVED HERE) -->
-      <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
-        <div
-          class="px-5 pt-5 pb-4 border-b border-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div class="flex items-center gap-2">
-            <div class="w-7 h-7 rounded-lg bg-[var(--p-primary-estudiante-50)] flex items-center justify-center">
-              <i class="pi pi-list text-[var(--p-primary-estudiante-600)] text-sm"></i>
-            </div>
-            <h2 class="text-sm font-bold text-slate-800">Mis actividades registradas</h2>
-          </div>
-          <div class="flex items-center gap-2">
-            <button pButton label="Buscar" icon="pi pi-search"
-              class="!bg-[var(--p-primary-estudiante-50)] !text-[var(--p-primary-estudiante-700)] !border !border-[var(--p-primary-estudiante-100)] hover:!bg-[var(--p-primary-estudiante-100)] !text-xs !font-semibold !rounded-lg !px-3 !py-1.5 !shadow-none transition-colors"></button>
-            <button pButton icon="pi pi-filter"
-              class="!bg-slate-50 !text-slate-500 !border !border-slate-200 hover:!bg-slate-100 !rounded-lg !w-8 !h-8 !p-0 !shadow-none transition-colors"></button>
-          </div>
-        </div>
-
-        <!-- Table -->
-        <div class="overflow-x-auto min-h-[220px] flex flex-col">
-          @if (postulacionAceptada()) {
-            <p-table [value]="tablaActividades()" [paginator]="true"
-              [rows]="4" [showCurrentPageReport]="false" styleClass="p-datatable-sm"
-              [tableStyle]="{ 'min-width': '100%' }">
-              <ng-template pTemplate="header">
-                <tr class="bg-slate-50/80">
-                  <th
-                    class="!text-[10px] !font-black !text-slate-400 !py-3 !px-5 uppercase tracking-wider !border-b !border-slate-100">
-                    Semana</th>
-                  <th
-                    class="!text-[10px] !font-black !text-slate-400 !py-3 !px-5 uppercase tracking-wider !border-b !border-slate-100">
-                    Fecha</th>
-                  <th
-                    class="!text-[10px] !font-black !text-slate-400 !py-3 !px-5 uppercase tracking-wider !border-b !border-slate-100">
-                    Actividad</th>
-                  <th
-                    class="!text-[10px] !font-black !text-slate-400 !py-3 !px-5 uppercase tracking-wider !border-b !border-slate-100 text-center">
-                    Horas</th>
-                  <th
-                    class="!text-[10px] !font-black !text-slate-400 !py-3 !px-5 uppercase tracking-wider !border-b !border-slate-100 text-center">
-                    Evidencia</th>
-                  <th
-                    class="!text-[10px] !font-black !text-slate-400 !py-3 !px-5 uppercase tracking-wider !border-b !border-slate-100 text-center">
-                    Estado</th>
-                </tr>
-              </ng-template>
-              <ng-template pTemplate="body" let-act>
-                <tr class="border-b border-slate-50 hover:bg-[var(--p-primary-estudiante-50)]/30 transition-colors group">
-                  <td class="!py-3.5 !px-5">
-                    <span class="text-[12px] font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md">{{ act.semana
-                      }}</span>
-                  </td>
-                  <td class="!py-3.5 !px-5 !text-[12px] !text-slate-500 whitespace-nowrap font-medium">
-                    {{ act.fecha | date:'dd · MMM' }}
-                  </td>
-                  <td class="!py-3.5 !px-5 max-w-[220px]">
-                    <span pTooltip="{{ act.actividad }}" tooltipPosition="top"
-                      class="text-[13px] font-semibold text-slate-800 truncate block cursor-default">{{ act.actividad
-                      }}</span>
-                  </td>
-                  <td class="!py-3.5 !px-5 text-center">
-                    <div
-                      class="inline-flex items-baseline justify-center gap-0.5 px-2.5 py-1 rounded-lg bg-[var(--p-primary-estudiante-50)] border border-[var(--p-primary-estudiante-100)]">
-                      <span class="text-[14px] font-black text-[var(--p-primary-estudiante-700)]">{{ act.horas }}</span>
-                      <span class="text-[10px] font-bold text-[var(--p-primary-estudiante-400)]">h</span>
-                    </div>
-                  </td>
-                  <td class="!py-3.5 !px-5 text-center whitespace-nowrap">
-                    @if (act.archivoEvidencia) {
-                      <button (click)="abrirEvidencia(act.archivoEvidencia)"
-                        class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-blue-50 border border-blue-100 text-blue-600 hover:bg-blue-100 text-[11px] font-bold transition-all">
-                        <i class="pi pi-eye"></i> Ver archivo
-                      </button>
-                    } @else {
-                      <span class="text-xs text-slate-300">—</span>
-                    }
-                  </td>
-                  <td class="!py-3.5 !px-5 text-center">
-                    <p-tag [severity]="estadoSeverityMap[act.estado]"
-                      styleClass="!rounded-lg !text-[10px] !font-black uppercase tracking-wider !px-2.5 !py-1">{{
-                      act.estado }}</p-tag>
-                  </td>
-                </tr>
-              </ng-template>
-            </p-table>
-          } @else {
-            <div class="flex-1 flex flex-col items-center justify-center p-10 text-center">
-              <div class="w-16 h-16 rounded-full bg-slate-50 flex items-center justify-center mb-4">
-                <i class="pi pi-info-circle text-slate-300 text-3xl"></i>
-              </div>
-              <p class="text-slate-500 font-medium max-w-[280px]">
-                Registrate a una oferta para cumplir tu servicio social y registrar tus horas.
-              </p>
-            </div>
-          }
-        </div>
+      <div class="flex items-center gap-2">
+        <button pButton label="Buscar" icon="pi pi-search"
+          class="!bg-[var(--p-primary-estudiante-50)] !text-[var(--p-primary-estudiante-700)] !border !border-[var(--p-primary-estudiante-100)] hover:!bg-[var(--p-primary-estudiante-100)] !text-xs !font-semibold !rounded-lg !px-3 !py-1.5 !shadow-none transition-colors"></button>
+        <button pButton icon="pi pi-filter"
+          class="!bg-slate-50 !text-slate-500 !border !border-slate-200 hover:!bg-slate-100 !rounded-lg !w-8 !h-8 !p-0 !shadow-none transition-colors"></button>
       </div>
     </div>
 
-      <!-- BOTTOM ROW (ANUNCIOS & PRIVACY) -->
-      <div class="lg:col-span-8 flex flex-col gap-5">
-
-        <!-- ANUNCIOS INSTITUCIONALES (Using the premium "Tip" design) -->
-        <div
-          class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[var(--p-primary-estudiante-900)] to-[var(--p-primary-estudiante-700)] shadow-lg p-6 flex flex-col min-h-[350px] border border-[var(--p-primary-estudiante-700)]">
-          <!-- Decoration -->
-          <div class="absolute -bottom-10 -right-10 w-40 h-40 rounded-full bg-white/5 blur-2xl pointer-events-none"></div>
-          <div class="absolute top-0 right-0 w-full h-full opacity-[0.03]"
-            style="background-image: radial-gradient(circle at 80% 20%, white 0%, transparent 60%);"></div>
-          
-          <div class="relative z-10 flex flex-col h-full">
-            <div class="flex items-center justify-between mb-6">
-              <div class="inline-flex items-center gap-2">
-                <div class="px-3 py-1 rounded-xl bg-white/10 border border-white/15 flex items-center gap-2">
-                  <i class="pi pi-megaphone text-yellow-300 text-xs"></i>
-                  <span class="text-[11px] font-black text-white uppercase tracking-widest">Anuncios de Coordinación</span>
-                </div>
+    <!-- Table -->
+    <div class="overflow-x-auto min-h-[220px] flex flex-col">
+      @if (postulacionAceptada()) {
+      <p-table [value]="tablaActividades()" [paginator]="true" [rows]="4" [showCurrentPageReport]="false"
+        styleClass="p-datatable-sm" [tableStyle]="{ 'min-width': '100%' }">
+        <ng-template pTemplate="header">
+          <tr class="bg-slate-50/80">
+            <th
+              class="!text-[10px] !font-black !text-slate-400 !py-3 !px-5 uppercase tracking-wider !border-b !border-slate-100">
+              Semana</th>
+            <th
+              class="!text-[10px] !font-black !text-slate-400 !py-3 !px-5 uppercase tracking-wider !border-b !border-slate-100">
+              Fecha</th>
+            <th
+              class="!text-[10px] !font-black !text-slate-400 !py-3 !px-5 uppercase tracking-wider !border-b !border-slate-100">
+              Actividad</th>
+            <th
+              class="!text-[10px] !font-black !text-slate-400 !py-3 !px-5 uppercase tracking-wider !border-b !border-slate-100 text-center">
+              Horas</th>
+            <th
+              class="!text-[10px] !font-black !text-slate-400 !py-3 !px-5 uppercase tracking-wider !border-b !border-slate-100 text-center">
+              Evidencia</th>
+            <th
+              class="!text-[10px] !font-black !text-slate-400 !py-3 !px-5 uppercase tracking-wider !border-b !border-slate-100 text-center">
+              Estado</th>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-act>
+          <tr class="border-b border-slate-50 hover:bg-[var(--p-primary-estudiante-50)]/30 transition-colors group">
+            <td class="!py-3.5 !px-5">
+              <span class="text-[12px] font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md">{{ act.semana
+                }}</span>
+            </td>
+            <td class="!py-3.5 !px-5 !text-[12px] !text-slate-500 whitespace-nowrap font-medium">
+              {{ act.fecha | date:'dd · MMM' }}
+            </td>
+            <td class="!py-3.5 !px-5 max-w-[220px]">
+              <span pTooltip="{{ act.actividad }}" tooltipPosition="top"
+                class="text-[13px] font-semibold text-slate-800 truncate block cursor-default">{{ act.actividad
+                }}</span>
+            </td>
+            <td class="!py-3.5 !px-5 text-center">
+              <div
+                class="inline-flex items-baseline justify-center gap-0.5 px-2.5 py-1 rounded-lg bg-[var(--p-primary-estudiante-50)] border border-[var(--p-primary-estudiante-100)]">
+                <span class="text-[14px] font-black text-[var(--p-primary-estudiante-700)]">{{ act.horas }}</span>
+                <span class="text-[10px] font-bold text-[var(--p-primary-estudiante-400)]">h</span>
               </div>
-              @if (notificacionesPendientes() > 0) {
-                <span 
-                      class="text-[10px] font-bold text-blue-300 bg-white/10 px-2.5 py-1 rounded-lg border border-white/10 animate-pulse tracking-tight">
-                  {{ notificacionesPendientes() }} NUEVOS
-                </span>
+            </td>
+            <td class="!py-3.5 !px-5 text-center whitespace-nowrap">
+              @if (act.archivoEvidencia) {
+              <button (click)="abrirEvidencia(act.archivoEvidencia)"
+                class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-blue-50 border border-blue-100 text-blue-600 hover:bg-blue-100 text-[11px] font-bold transition-all">
+                <i class="pi pi-eye"></i> Ver archivo
+              </button>
+              } @else {
+              <span class="text-xs text-slate-300">—</span>
               }
-            </div>
+            </td>
+            <td class="!py-3.5 !px-5 text-center">
+              <p-tag [severity]="estadoSeverityMap[act.estado]"
+                styleClass="!rounded-lg !text-[10px] !font-black uppercase tracking-wider !px-2.5 !py-1">{{
+                act.estado }}</p-tag>
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
+      } @else {
+      <div class="flex-1 flex flex-col items-center justify-center p-10 text-center">
+        <div class="w-16 h-16 rounded-full bg-slate-50 flex items-center justify-center mb-4">
+          <i class="pi pi-info-circle text-slate-300 text-3xl"></i>
+        </div>
+        <p class="text-slate-500 font-medium max-w-[280px]">
+          Registrate a una oferta para cumplir tu servicio social y registrar tus horas.
+        </p>
+      </div>
+      }
+    </div>
+  </div>
+</div>
 
-            <!-- Scrollable list of announcements -->
-            <div class="flex-1 overflow-y-auto pr-2 space-y-4 custom-scrollbar" style="max-height: 280px;">
-              @if (anuncios().length === 0) {
-                <div class="h-full flex flex-col items-center justify-center opacity-30 py-10">
-                  <i class="pi pi-inbox text-4xl text-white mb-2"></i>
-                  <p class="text-white text-xs font-bold uppercase tracking-widest">Sin anuncios por ahora</p>
-                </div>
-              }
+<!-- BOTTOM ROW (ANUNCIOS & PRIVACY) -->
+<div class="lg:col-span-8 flex flex-col gap-5">
 
-              @for (anuncio of anuncios(); track anuncio.id) {
-                <div (click)="marcarAnuncioLeido(anuncio)" 
-                     class="group relative p-4 rounded-2xl border transition-all cursor-pointer overflow-hidden"
-                     [ngClass]="anuncio.leido 
+  <!-- ANUNCIOS INSTITUCIONALES (Using the premium "Tip" design) -->
+  <div
+    class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[var(--p-primary-estudiante-900)] to-[var(--p-primary-estudiante-700)] shadow-lg p-6 flex flex-col min-h-[350px] border border-[var(--p-primary-estudiante-700)]">
+    <!-- Decoration -->
+    <div class="absolute -bottom-10 -right-10 w-40 h-40 rounded-full bg-white/5 blur-2xl pointer-events-none"></div>
+    <div class="absolute top-0 right-0 w-full h-full opacity-[0.03]"
+      style="background-image: radial-gradient(circle at 80% 20%, white 0%, transparent 60%);"></div>
+
+    <div class="relative z-10 flex flex-col h-full">
+      <div class="flex items-center justify-between mb-6">
+        <div class="inline-flex items-center gap-2">
+          <div class="px-3 py-1 rounded-xl bg-white/10 border border-white/15 flex items-center gap-2">
+            <i class="pi pi-megaphone text-yellow-300 text-xs"></i>
+            <span class="text-[11px] font-black text-white uppercase tracking-widest">Anuncios de Coordinación</span>
+          </div>
+        </div>
+        @if (notificacionesPendientes() > 0) {
+        <span
+          class="text-[10px] font-bold text-blue-300 bg-white/10 px-2.5 py-1 rounded-lg border border-white/10 animate-pulse tracking-tight">
+          {{ notificacionesPendientes() }} NUEVOS
+        </span>
+        }
+      </div>
+
+      <!-- Scrollable list of announcements -->
+      <div class="flex-1 overflow-y-auto pr-2 space-y-4 custom-scrollbar" style="max-height: 280px;">
+        @if (anuncios().length === 0) {
+        <div class="h-full flex flex-col items-center justify-center opacity-30 py-10">
+          <i class="pi pi-inbox text-4xl text-white mb-2"></i>
+          <p class="text-white text-xs font-bold uppercase tracking-widest">Sin anuncios por ahora</p>
+        </div>
+        }
+
+        @for (anuncio of anuncios(); track anuncio.id) {
+        <div (click)="marcarAnuncioLeido(anuncio)"
+          class="group relative p-4 rounded-2xl border transition-all cursor-pointer overflow-hidden" [ngClass]="anuncio.leido 
                         ? 'bg-white/5 border-white/10 opacity-60' 
                         : 'bg-white/15 border-white/20 hover:bg-white/20 shadow-lg hover:-translate-y-0.5'">
-                  
-                  <div class="flex items-start gap-3">
-                    <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-transform group-hover:scale-110"
-                         [ngClass]="anuncio.urgente ? 'bg-red-500/80 text-white shadow-[0_0_15px_rgba(239,68,68,0.4)]' : 'bg-white/10 text-white/80'">
-                      <i [class]="anuncio.urgente ? 'pi pi-exclamation-triangle' : 'pi pi-info-circle'" class="text-sm"></i>
-                    </div>
-                    
-                    <div class="flex-1 min-w-0">
-                      <div class="flex items-center justify-between gap-2">
-                        <h4 class="text-[13.5px] font-black text-white truncate group-hover:text-blue-200 transition-colors tracking-tight">{{ anuncio.titulo }}</h4>
-                        <span class="text-[9px] font-bold text-white/40 uppercase tracking-tighter whitespace-nowrap">{{ anuncio.fechaPublicacion | date:'dd MMM' }}</span>
-                      </div>
-                      <p class="text-[12px] text-white/60 leading-relaxed mt-1 line-clamp-2 italic" 
-                         [ngClass]="{'!text-white/80 !not-italic line-clamp-none': !anuncio.leido}">
-                        {{ anuncio.contenido }}
-                      </p>
-                    </div>
-                  </div>
-                  
-                  <!-- Blue dot for unread -->
-                  @if (!anuncio.leido) {
-                    <div 
-                         class="absolute top-2 right-2 w-1.5 h-1.5 bg-blue-400 rounded-full shadow-[0_0_10px_rgba(96,165,250,0.8)]">
-                    </div>
-                  }
-                </div>
-              }
+
+          <div class="flex items-start gap-3">
+            <div
+              class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-transform group-hover:scale-110"
+              [ngClass]="anuncio.urgente ? 'bg-red-500/80 text-white shadow-[0_0_15px_rgba(239,68,68,0.4)]' : 'bg-white/10 text-white/80'">
+              <i [class]="anuncio.urgente ? 'pi pi-exclamation-triangle' : 'pi pi-info-circle'" class="text-sm"></i>
             </div>
+
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-2">
+                <h4
+                  class="text-[13.5px] font-black text-white truncate group-hover:text-blue-200 transition-colors tracking-tight">
+                  {{ anuncio.titulo }}</h4>
+                <span class="text-[9px] font-bold text-white/40 uppercase tracking-tighter whitespace-nowrap">{{
+                  anuncio.fechaPublicacion | date:'dd MMM' }}</span>
+              </div>
+              <p class="text-[12px] text-white/60 leading-relaxed mt-1 line-clamp-2 italic"
+                [ngClass]="{'!text-white/80 !not-italic line-clamp-none': !anuncio.leido}">
+                {{ anuncio.contenido }}
+              </p>
+            </div>
+          </div>
+
+          <!-- Blue dot for unread -->
+          @if (!anuncio.leido) {
+          <div
+            class="absolute top-2 right-2 w-1.5 h-1.5 bg-blue-400 rounded-full shadow-[0_0_10px_rgba(96,165,250,0.8)]">
+          </div>
+          }
+        </div>
+        }
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- RIGHT COLUMN (PRIVACY) -->
+<div class="lg:col-span-4 flex flex-col gap-5">
+  <!-- PRIVACY MANAGEMENT CARD -->
+  <div class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden h-full">
+    <div class="px-5 pt-5 pb-4 border-b border-slate-50">
+      <div class="flex items-center gap-2">
+        <div class="w-7 h-7 rounded-lg bg-indigo-50 flex items-center justify-center">
+          <i class="pi pi-shield text-indigo-600 text-sm"></i>
+        </div>
+        <h2 class="text-sm font-bold text-slate-800">Privacidad y Mis Datos</h2>
+      </div>
+      <p class="text-[11px] text-slate-400 mt-1 uppercase tracking-tight font-medium">Ley 1581 de 2012 · Habéas Data</p>
+    </div>
+
+    <div class="p-5 space-y-4">
+      <div
+        class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-100 group hover:border-indigo-200 transition-colors">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-full bg-white flex items-center justify-center shadow-sm">
+            <i class="pi pi-download text-indigo-500"></i>
+          </div>
+          <div class="flex flex-col">
+            <span class="text-xs font-bold text-slate-700">Portabilidad de Datos</span>
+            <span class="text-[10px] text-slate-500">Descargar reporte de mis datos almacenados</span>
           </div>
         </div>
+        <button (click)="descargarMisDatos()"
+          class="p-2 rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 transition-all shadow-md active:scale-95">
+          <i class="pi pi-chevron-right text-xs"></i>
+        </button>
       </div>
 
-      <!-- RIGHT COLUMN (PRIVACY) -->
-      <div class="lg:col-span-4 flex flex-col gap-5">
-        <!-- PRIVACY MANAGEMENT CARD -->
-        <div class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden h-full">
-          <div class="px-5 pt-5 pb-4 border-b border-slate-50">
-            <div class="flex items-center gap-2">
-              <div class="w-7 h-7 rounded-lg bg-indigo-50 flex items-center justify-center">
-                <i class="pi pi-shield text-indigo-600 text-sm"></i>
-              </div>
-              <h2 class="text-sm font-bold text-slate-800">Privacidad y Mis Datos</h2>
-            </div>
-            <p class="text-[11px] text-slate-400 mt-1 uppercase tracking-tight font-medium">Ley 1581 de 2012 · Habéas Data</p>
-          </div>
-
-          <div class="p-5 space-y-4">
-            <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-100 group hover:border-indigo-200 transition-colors">
-              <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-full bg-white flex items-center justify-center shadow-sm">
-                  <i class="pi pi-download text-indigo-500"></i>
-                </div>
-                <div class="flex flex-col">
-                  <span class="text-xs font-bold text-slate-700">Portabilidad de Datos</span>
-                  <span class="text-[10px] text-slate-500">Descargar reporte de mis datos almacenados</span>
-                </div>
-              </div>
-              <button (click)="descargarMisDatos()" class="p-2 rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 transition-all shadow-md active:scale-95">
-                <i class="pi pi-chevron-right text-xs"></i>
-              </button>
-            </div>
-
-            <div class="grid grid-cols-2 gap-3">
-              <button (click)="solicitarRectificacion()" class="flex flex-col items-center justify-center p-3 rounded-xl border border-slate-100 hover:bg-slate-50 hover:border-blue-200 transition-all group">
-                <i class="pi pi-pencil text-blue-500 mb-2 group-hover:scale-110 transition-transform"></i>
-                <span class="text-[10px] font-bold text-slate-600">Rectificar Datos</span>
-              </button>
-              <button (click)="solicitarBaja()" class="flex flex-col items-center justify-center p-3 rounded-xl border border-slate-100 hover:bg-red-50 hover:border-red-200 transition-all group">
-                <i class="pi pi-user-minus text-red-500 mb-2 group-hover:scale-110 transition-transform"></i>
-                <span class="text-[10px] font-bold text-slate-600">Solicitar Baja</span>
-              </button>
-            </div>
-          </div>
-        </div>
+      <div class="grid grid-cols-2 gap-3">
+        <button (click)="solicitarRectificacion()"
+          class="flex flex-col items-center justify-center p-3 rounded-xl border border-slate-100 hover:bg-slate-50 hover:border-blue-200 transition-all group">
+          <i class="pi pi-pencil text-blue-500 mb-2 group-hover:scale-110 transition-transform"></i>
+          <span class="text-[10px] font-bold text-slate-600">Rectificar Datos</span>
+        </button>
+        <button (click)="solicitarBaja()"
+          class="flex flex-col items-center justify-center p-3 rounded-xl border border-slate-100 hover:bg-red-50 hover:border-red-200 transition-all group">
+          <i class="pi pi-user-minus text-red-500 mb-2 group-hover:scale-110 transition-transform"></i>
+          <span class="text-[10px] font-bold text-slate-600">Solicitar Baja</span>
+        </button>
       </div>
+    </div>
+  </div>
+</div>

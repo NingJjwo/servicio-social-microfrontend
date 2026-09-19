@@ -26,7 +26,8 @@ interface NavItem {
     TooltipModule,
     NotificationCenterComponent
   ],
-  templateUrl: './navbar-entidad.component.html'
+  templateUrl: './navbar-entidad.component.html',
+  styleUrl: './navbar-entidad.component.scss'
 })
 export class NavbarEntidadComponent implements OnInit {
   private readonly authService = inject(AuthService);
@@ -35,6 +36,7 @@ export class NavbarEntidadComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
 
   readonly usuario = signal<Usuario | null>(null);
+  readonly mobileMenuOpen = signal(false);
 
   readonly nombreCompleto = computed(() => {
     const usr = this.usuario();
@@ -74,6 +76,14 @@ export class NavbarEntidadComponent implements OnInit {
         error: (err) => console.error('Error fetching usuario in Navbar Entidad:', err)
       });
     }
+  }
+
+  toggleMobileMenu() {
+    this.mobileMenuOpen.update(v => !v);
+  }
+
+  closeMobileMenu() {
+    this.mobileMenuOpen.set(false);
   }
 
   onLogout() {

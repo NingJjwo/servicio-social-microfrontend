@@ -1,21 +1,25 @@
 <section class="relative min-h-screen w-full overflow-hidden flex flex-col"
   style="background: linear-gradient(160deg, #0d1b4b 0%, #0f4c8a 55%, #1a7fbf 100%)">
 
-  <div class="absolute -top-40 -left-40 w-[38rem] h-[38rem] rounded-full opacity-30 blur-[150px] pointer-events-none aurora-1"
+  <div
+    class="absolute -top-40 -left-40 w-[38rem] h-[38rem] rounded-full opacity-30 blur-[150px] pointer-events-none aurora-1"
     style="background: radial-gradient(circle at center, #3b82f6 0%, transparent 70%)"></div>
-  <div class="absolute -bottom-48 -right-32 w-[42rem] h-[42rem] rounded-full opacity-25 blur-[150px] pointer-events-none aurora-2"
+  <div
+    class="absolute -bottom-48 -right-32 w-[42rem] h-[42rem] rounded-full opacity-25 blur-[150px] pointer-events-none aurora-2"
     style="background: radial-gradient(circle at center, #22d3ee 0%, transparent 70%)"></div>
-  <div class="absolute top-[55%] left-1/2 -translate-x-1/2 -translate-y-1/2 w-[64rem] h-[64rem] rounded-full opacity-[0.07] blur-[120px] pointer-events-none bg-white"></div>
+  <div
+    class="absolute top-[55%] left-1/2 -translate-x-1/2 -translate-y-1/2 w-[64rem] h-[64rem] rounded-full opacity-[0.07] blur-[120px] pointer-events-none bg-white">
+  </div>
 
   <div class="absolute inset-0 pointer-events-none"
-    style="background-image: radial-gradient(rgba(255,255,255,0.16) 1px, transparent 1px); background-size: 34px 34px; -webkit-mask-image: radial-gradient(ellipse 72% 62% at 50% 42%, black 18%, transparent 74%); mask-image: radial-gradient(ellipse 72% 62% at 50% 42%, black 18%, transparent 74%);"></div>
+    style="background-image: radial-gradient(rgba(255,255,255,0.16) 1px, transparent 1px); background-size: 34px 34px; -webkit-mask-image: radial-gradient(ellipse 72% 62% at 50% 42%, black 18%, transparent 74%); mask-image: radial-gradient(ellipse 72% 62% at 50% 42%, black 18%, transparent 74%);">
+  </div>
 
   <div class="absolute inset-0 pointer-events-none opacity-[0.05] mix-blend-overlay grain-overlay"></div>
 
   <header class="relative z-10 flex items-center justify-between px-6 md:px-10 py-6 animate-fade-in">
     <a routerLink="/" class="flex items-center gap-3" aria-label="ServiSocial">
-      <img [src]="content.logoUrl" [alt]="content.brandName"
-        class="h-14 drop-shadow-[0_10px_24px_rgba(2,6,23,0.45)]" />
+      <img [src]="content.logoUrl" [alt]="content.brandName" class="h-14 drop-shadow-[0_10px_24px_rgba(2,6,23,0.45)]" />
     </a>
     <p-button label="Ver catálogo" icon="pi pi-building" iconPos="right"
       styleClass="!bg-white/10 !backdrop-blur-md !border !border-white/20 !text-white !rounded-full !px-5 !py-2.5 !text-sm hover:!bg-white/20 !transition-all"
@@ -45,12 +49,12 @@
 
         <div class="mt-9 flex flex-wrap gap-3 justify-center lg:justify-start">
           @for (group of roleGroups; track group.label) {
-            <p-chip styleClass="!bg-white/10 !backdrop-blur-md !border !border-white/20 !text-white">
-              <span class="flex items-center gap-2 text-sm">
-                <span class="w-2 h-2 rounded-full" [class]="group.dotClass"></span>
-                {{ group.label }}
-              </span>
-            </p-chip>
+          <p-chip styleClass="!bg-white/10 !backdrop-blur-md !border !border-white/20 !text-white">
+            <span class="flex items-center gap-2 text-sm">
+              <span class="w-2 h-2 rounded-full" [class]="group.dotClass"></span>
+              {{ group.label }}
+            </span>
+          </p-chip>
           }
         </div>
       </div>
@@ -62,7 +66,8 @@
             style="background: rgba(96, 165, 250, 0.35)"></div>
 
           <div class="relative flex flex-col items-center text-center">
-            <div class="w-16 h-16 rounded-2xl flex items-center justify-center shadow-[0_12px_30px_-8px_rgba(2,6,23,0.6)]"
+            <div
+              class="w-16 h-16 rounded-2xl flex items-center justify-center shadow-[0_12px_30px_-8px_rgba(2,6,23,0.6)]"
               style="background: linear-gradient(135deg, var(--p-primary-estudiante-400), var(--p-primary-estudiante-600))">
               <i class="pi pi-user text-white text-3xl"></i>
             </div>
@@ -71,7 +76,7 @@
             <p class="mt-2 text-sm text-white/60">{{ content.loginSubtitle }}</p>
 
             <p-button [label]="content.enterButton" icon="pi pi-arrow-right" iconPos="right" class="w-full mt-8"
-              styleClass="!w-full !flex !items-center !justify-center !gap-2 !py-3.5 !rounded-full !text-base !font-semibold !border-transparent transition-all !bg-[#2563eb] hover:!bg-[#3b82f6] !shadow-[0_14px_34px_-10px_rgba(37,99,235,0.8)]"
+              styleClass="!w-full !flex !items-center !justify-center !gap-2 !py-3.5 !rounded-full !text-white !font-semibold !border-transparent transition-all !bg-[#2563eb] hover:!bg-[#3b82f6] !shadow-[0_14px_34px_-10px_rgba(37,99,235,0.8)]"
               (onClick)="goToLogin()" />
 
             <div class="w-full h-px my-7 bg-white/15"></div>

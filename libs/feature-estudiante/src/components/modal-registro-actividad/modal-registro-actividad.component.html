@@ -1,4 +1,4 @@
-<div class="flex flex-col gap-6 p-1 max-h-[85vh] overflow-y-auto font-sans text-slate-700">
+<div class="flex flex-col gap-6 p-1 font-sans text-slate-700">
 
     <!-- HEADER SECTION: BANNER -->
     <div class="relative shrink-0">
@@ -65,12 +65,12 @@
                 ¿Qué hiciste hoy? <span class="text-red-500">*</span>
             </label>
             <textarea 
-                rows="4" 
+                rows="3" 
                 pTextarea 
                 formControlName="retroalimentacion" 
-                [autoResize]="true" 
+                [autoResize]="false" 
                 placeholder="Describe brevemente tus logros y actividades durante esta jornada..."
-                class="w-full !rounded-2xl !py-3 !px-4 !text-sm !font-medium !bg-[var(--p-surface-50)] !border-[var(--p-surface-200)] focus:!border-[var(--p-primary-estudiante-600)] focus:!ring-4 focus:!ring-[var(--p-primary-estudiante-100)] transition-all scrollbar-hide"></textarea>
+                class="w-full !rounded-2xl !py-2.5 !px-4 !text-sm !font-medium !bg-[var(--p-surface-50)] !border-[var(--p-surface-200)] focus:!border-[var(--p-primary-estudiante-600)] focus:!ring-4 focus:!ring-[var(--p-primary-estudiante-100)] transition-all scrollbar-hide"></textarea>
             <div class="flex justify-between items-center text-[10px]">
                 <span class="text-slate-400 font-medium">Mínimo 10 caracteres</span>
                 <span [class]="registerForm.get('retroalimentacion')?.value?.length >= 10 ? 'text-emerald-500 font-bold' : 'text-slate-300'">
@@ -93,7 +93,7 @@
                     maxFileSize="5000000"
                     accept="image/*,.pdf,.doc,.docx"
                     (onSelect)="onFileSelect($event)"
-                    styleClass="!w-full !rounded-xl !bg-white !border-2 !border-dashed !border-[var(--p-surface-200)] !text-slate-500 !p-6 hover:!border-[var(--p-primary-estudiante-400)] hover:!bg-[var(--p-surface-50)] transition-all cursor-pointer flex flex-col items-center gap-3">
+                    styleClass="!w-full !rounded-xl !bg-white !border-2 !border-dashed !border-[var(--p-surface-200)] !text-slate-500 !p-3 hover:!border-[var(--p-primary-estudiante-400)] hover:!bg-[var(--p-surface-50)] transition-all cursor-pointer flex flex-col items-center gap-2">
                 </p-fileUpload>
                 
                 <!-- Display selected file -->
@@ -124,7 +124,7 @@
     </div>
 
     <!-- FOOTER ACTIONS -->
-    <div class="mt-4 pt-4 border-t border-[var(--p-surface-100)] flex items-center justify-end gap-3 sticky bottom-0 bg-white pb-2">
+    <div class="pt-3 border-t border-[var(--p-surface-100)] flex items-center justify-end gap-3">
         <p-button label="Cancelar" [outlined]="true" (onClick)="close()"
             styleClass="!border-[var(--p-surface-200)] !text-slate-500 !rounded-xl !text-xs !font-bold !px-6 !py-2.5 hover:!bg-[var(--p-surface-50)] transition-all"></p-button>
 
