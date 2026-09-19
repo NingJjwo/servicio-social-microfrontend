@@ -1,22 +1,19 @@
 import { Component, OnInit, inject, signal, computed, DestroyRef } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { CommonModule, Location } from '@angular/common';
+import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { RouterLink } from '@angular/router';
 import { InputTextModule } from 'primeng/inputtext';
 import { TextareaModule } from 'primeng/textarea';
 import { ButtonModule } from 'primeng/button';
 import { TableModule } from 'primeng/table';
 import { SelectModule } from 'primeng/select';
-import { ToastModule } from 'primeng/toast';
 import { DialogModule } from 'primeng/dialog';
 import { TagModule } from 'primeng/tag';
 import { TooltipModule } from 'primeng/tooltip';
 import { MessageService } from 'primeng/api';
-import { TicketService } from '@services/tickets/ticket.service';
-import { Ticket } from '@models/tickets/ticket.model';
-import { AuthService } from 'shared-auth';
-import { formatShortDate } from '@shared/utils';
+import { TicketService } from '../../services/tickets/ticket.service';
+import { Ticket } from '../../models/tickets/ticket.model';
+import { formatShortDate } from '../../utils';
 
 @Component({
   selector: 'app-soporte',
@@ -29,20 +26,16 @@ import { formatShortDate } from '@shared/utils';
     ButtonModule,
     TableModule,
     SelectModule,
-    ToastModule,
     DialogModule,
     TagModule,
     TooltipModule,
   ],
-  providers: [MessageService],
   templateUrl: './soporte.component.html'
 })
 export class SoporteComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly ticketService = inject(TicketService);
   private readonly messageService = inject(MessageService);
-  private readonly authService = inject(AuthService);
-  private readonly location = inject(Location);
   private readonly destroyRef = inject(DestroyRef);
 
   readonly myTickets = signal<Ticket[]>([]);
@@ -67,31 +60,6 @@ export class SoporteComponent implements OnInit {
     { label: 'Media', value: 'MEDIA' },
     { label: 'Alta', value: 'ALTA' }
   ]);
-
-  readonly userName = computed(() => {
-    const user = this.authService.currentUser();
-    if (!user) return '';
-    const name = (user as Record<string, unknown>)['name'] as string || (user as Record<string, unknown>)['preferred_username'] as string || '';
-    return name;
-  });
-
-  readonly userInitials = computed(() => {
-    const name = this.userName();
-    if (!name) return '';
-    const parts = name.trim().split(' ');
-    return parts.length >= 2
-      ? (parts[0][0] + parts[parts.length - 1][0]).toUpperCase()
-      : name.substring(0, 2).toUpperCase();
-  });
-
-  readonly userRole = computed(() => {
-    const roles = this.authService.getUserRoles();
-    if (roles.includes('ESTUDIANTE')) return 'Estudiante';
-    if (roles.includes('COORDINADOR')) return 'Coordinador';
-    if (roles.includes('ENTIDAD')) return 'Entidad';
-    if (roles.includes('ADMIN')) return 'Administrador';
-    return 'Usuario';
-  });
 
   readonly openTickets = computed(() =>
     this.myTickets().filter(t => t.state === 'ABIERTO' || t.state === 'EN_PROGRESO' || t.state === 'ESCALADO').length
@@ -171,10 +139,6 @@ export class SoporteComponent implements OnInit {
   closeCreated() {
     this.createdVisible.set(false);
     this.justCreated.set(null);
-  }
-
-  goBack() {
-    this.location.back();
   }
 
   selectPriority(value: string) {
