@@ -10,6 +10,7 @@ export type AuthShellAccent = 'blue' | 'purple' | 'teal';
   standalone: true,
   imports: [RouterLink],
   templateUrl: './auth-shell.component.html',
+  styleUrl: './auth-shell.component.scss',
 })
 export class AuthShellComponent {
   private readonly location = inject(Location);
@@ -18,6 +19,7 @@ export class AuthShellComponent {
   readonly subtitle = input('');
   readonly iconClass = input('');
   readonly accent = input<AuthShellAccent>('blue');
+  readonly highlights = input<string[]>([]);
 
   readonly logoUrl = AUTH_LOGO_URL;
   readonly appName = AUTH_APP_NAME;

@@ -1,0 +1,15 @@
+:host ::ng-deep {
+  .p-inputtext {
+    color: #ffffff;
+
+    &::placeholder {
+      color: rgba(255, 255, 255, 0.45);
+    }
+  }
+
+  .p-password {
+    .p-icon {
+      color: rgba(255, 255, 255, 0.85);
+    }
+  }
+}
