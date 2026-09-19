@@ -4,7 +4,7 @@ import { DashboardEntidadComponent } from './pages/dashboard/dashboard-entidad.c
 import { GestionPlazasComponent } from './pages/plazas/gestion-plazas.component';
 import { DetallePlazaComponent } from './pages/detalle-plaza/detalle-plaza.component';
 import { ConfiguracionEntidadComponent } from './pages/configuracion/configuracion-entidad.component';
-import { SoporteComponent } from 'feature-estudiante';
+import { SoporteComponent } from '@shared/components/soporte/soporte.component';
 
 export const ENTIDAD_ROUTES: Routes = [
   {
