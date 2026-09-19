@@ -2,7 +2,7 @@ import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { RouterOutlet } from '@angular/router';
-import { NavbarEstudianteComponent } from '../../components/navbar-estudiante/navbar-estudiante.component';
+import { NavbarInstitucionalComponent } from '@shared/components/navbar-institucional/navbar-institucional.component';
 import { PrivacyModalComponent } from '@shared/components/privacy-modal/privacy-modal.component';
 import { ChatWidgetComponent } from '@shared/components/chat-widget/chat-widget.component';
 import { PrivacyService } from '@services/privacidad/privacy.service';
@@ -19,7 +19,7 @@ import { ConfirmDialogModule } from 'primeng/confirmdialog';
     RouterOutlet,
     ToastModule,
     ConfirmDialogModule,
-    NavbarEstudianteComponent,
+    NavbarInstitucionalComponent,
     PrivacyModalComponent,
     ChatWidgetComponent,
   ],
