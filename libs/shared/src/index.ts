@@ -3,6 +3,7 @@ export * from './components/chat-widget/chat-widget.component';
 export * from './components/modal-evaluacion/modal-evaluacion.component';
 export * from './components/modal-inscripcion/modal-inscripcion.component';
 export * from './components/notification-center/notification-center.component';
+export * from './components/navbar-institucional/navbar-institucional.component';
 export * from './components/privacy-modal/privacy-modal.component';
 export * from './components/rechazo-modal/rechazo-modal.component';
 export * from './components/soporte/soporte.component';
