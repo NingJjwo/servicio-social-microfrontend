@@ -5,6 +5,7 @@ export * from './components/modal-inscripcion/modal-inscripcion.component';
 export * from './components/notification-center/notification-center.component';
 export * from './components/privacy-modal/privacy-modal.component';
 export * from './components/rechazo-modal/rechazo-modal.component';
+export * from './components/soporte/soporte.component';
 
 export * from './interceptors/response.interceptor';
 export * from './models/anuncios/anuncio.model';
