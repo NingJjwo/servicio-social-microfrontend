@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
 import { ChipModule } from 'primeng/chip';
@@ -37,10 +37,10 @@ export const ROLE_GROUPS: RoleGroup[] = [
   templateUrl: './home.component.html',
 })
 export class HomeComponent {
+
+  private readonly router = inject(Router);
   protected readonly content = PAGE_CONTENT;
   protected readonly roleGroups = ROLE_GROUPS;
-
-  constructor(private readonly router: Router) { }
 
   goToLogin(): void {
     this.router.navigate(['/login']);
