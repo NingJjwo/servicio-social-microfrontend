@@ -56,6 +56,7 @@ export class NavbarCoordinadorComponent {
     { label: 'Validación', icon: 'pi pi-shield', route: '/coordinador/validacion-entidades' },
     { label: 'Retroalimentación', icon: 'pi pi-chart-bar', route: '/coordinador/retroalimentacion' },
     { label: 'Anuncios', icon: 'pi pi-megaphone', route: '/coordinador/anuncios' },
+    { label: 'Soporte', icon: 'pi pi-headphones', route: '/coordinador/soporte' },
     { label: 'Configuración', icon: 'pi pi-cog', route: '/coordinador/configuracion' },
   ];
 
