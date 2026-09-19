@@ -3,7 +3,7 @@
 
   <!-- BRAND & SEARCH -->
   <div class="flex items-center gap-4 lg:gap-8">
-    <div class="flex items-center gap-3 cursor-pointer" routerLink="/estudiante">
+    <div class="flex items-center gap-3 cursor-pointer" [routerLink]="isUserLoggedIn() ? '/estudiante' : '/'">
       <div class="w-8 h-8 rounded-lg bg-[var(--p-primary-estudiante-600)] flex items-center justify-center shadow-sm">
         <i class="pi pi-graduation-cap text-white text-sm"></i>
       </div>
@@ -13,6 +13,7 @@
     <!-- Navigation Items -->
     <div class="flex items-center gap-2 sm:gap-4">
       <div class="h-6 w-px bg-slate-200 hidden lg:block"></div>
+      @if (isUserLoggedIn()) {
       <div
         class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg cursor-pointer group/nav transition-colors hover:bg-slate-50"
         routerLink="/estudiante"
@@ -23,6 +24,7 @@
         <span
           class="text-sm font-bold text-slate-500 group-hover/nav:text-slate-700 transition-colors tracking-tight">Dashboard</span>
       </div>
+      }
       <div
         class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg cursor-pointer group/nav transition-colors hover:bg-slate-50"
         routerLink="/catalogo-entidades"
@@ -33,6 +35,7 @@
           class="text-sm font-bold text-slate-500 group-hover/nav:text-slate-700 transition-colors tracking-tight">Convocatorias
           de entidad</span>
       </div>
+      @if (isUserLoggedIn()) {
       <div
         class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg cursor-pointer group/nav transition-colors hover:bg-slate-50"
         routerLink="/estudiante/soporte"
@@ -42,6 +45,7 @@
         <span
           class="text-sm font-bold text-slate-500 group-hover/nav:text-slate-700 transition-colors tracking-tight">Soporte</span>
       </div>
+      }
     </div>
   </div>
 
@@ -75,7 +79,7 @@
       <i class="pi pi-sign-out text-sm group-hover:translate-x-0.5 transition-transform"></i>
     </button>
     } @else {
-    <button routerLink="/login" [queryParams]="{ role: 'estudiante' }"
+    <button routerLink="/login"
       class="px-4 py-2 rounded-xl bg-[var(--p-primary-estudiante-600)] text-white text-xs font-bold hover:bg-[var(--p-primary-estudiante-700)] transition-all shadow-sm">
       Iniciar Sesión
     </button>
