@@ -1,4 +1,4 @@
-import { Component, computed, inject, resource } from '@angular/core';
+import { Component, computed, inject, resource, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { lastValueFrom } from 'rxjs';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
@@ -25,7 +25,8 @@ interface NavItem {
     TooltipModule,
     NotificationCenterComponent
   ],
-  templateUrl: './navbar-coordinador.component.html'
+  templateUrl: './navbar-coordinador.component.html',
+  styleUrl: './navbar-coordinador.component.scss'
 })
 export class NavbarCoordinadorComponent {
   readonly authService = inject(AuthService);
@@ -41,6 +42,7 @@ export class NavbarCoordinadorComponent {
   });
 
   readonly usuario = computed(() => this.usuarioResource.value() ?? null);
+  readonly mobileMenuOpen = signal(false);
 
   readonly iniciales = computed(() => {
     const usr = this.usuario();
@@ -59,6 +61,14 @@ export class NavbarCoordinadorComponent {
     { label: 'Soporte', icon: 'pi pi-headphones', route: '/coordinador/soporte' },
     { label: 'Configuración', icon: 'pi pi-cog', route: '/coordinador/configuracion' },
   ];
+
+  toggleMobileMenu() {
+    this.mobileMenuOpen.update(v => !v);
+  }
+
+  closeMobileMenu() {
+    this.mobileMenuOpen.set(false);
+  }
 
   onLogout() {
     this.authService.logout();

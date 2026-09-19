@@ -1,88 +1,156 @@
-<div
-  class="sticky top-0 z-20 bg-white/80 backdrop-blur-md border-b border-slate-100 px-4 md:px-6 py-3 flex items-center justify-between shadow-sm">
+<!-- ===== NAVBAR PRINCIPAL ===== -->
+<div class="navbar-wrapper sticky top-0 z-20 bg-white/80 backdrop-blur-md border-b border-slate-100 shadow-sm">
+  <div class="navbar-inner px-4 md:px-6 py-3 flex items-center justify-between">
 
-  <!-- BRAND & SEARCH -->
-  <div class="flex items-center gap-4 lg:gap-8">
-    <div class="flex items-center gap-3 cursor-pointer" [routerLink]="isUserLoggedIn() ? '/estudiante' : '/'">
+    <!-- BRAND -->
+    <div class="flex items-center gap-3 cursor-pointer shrink-0" [routerLink]="isUserLoggedIn() ? '/estudiante' : '/'">
       <div class="w-8 h-8 rounded-lg bg-[var(--p-primary-estudiante-600)] flex items-center justify-center shadow-sm">
         <i class="pi pi-graduation-cap text-white text-sm"></i>
       </div>
       <span class="text-sm font-bold text-slate-700 tracking-tight hidden sm:block">Servicio Social</span>
     </div>
 
-    <!-- Navigation Items -->
-    <div class="flex items-center gap-2 sm:gap-4">
-      <div class="h-6 w-px bg-slate-200 hidden lg:block"></div>
+    <!-- NAV ITEMS — desktop (md+) -->
+    <nav class="hidden md:flex items-center gap-1 mx-4">
+      <div class="h-6 w-px bg-slate-200 mr-2"></div>
+
       @if (isUserLoggedIn()) {
-      <div
-        class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg cursor-pointer group/nav transition-colors hover:bg-slate-50"
-        routerLink="/estudiante"
-        routerLinkActive="!bg-[var(--p-primary-estudiante-50)] text-[var(--p-primary-estudiante-600)]"
-        [routerLinkActiveOptions]="{ exact: true }">
-        <i
-          class="pi pi-th-large text-slate-400 group-hover/nav:text-[var(--p-primary-estudiante-600)] transition-colors text-sm"></i>
-        <span
-          class="text-sm font-bold text-slate-500 group-hover/nav:text-slate-700 transition-colors tracking-tight">Dashboard</span>
-      </div>
+        <div class="nav-btn flex items-center gap-2 px-2.5 py-1.5 rounded-lg cursor-pointer group/nav transition-colors hover:bg-slate-50"
+          routerLink="/estudiante"
+          routerLinkActive="nav-active"
+          [routerLinkActiveOptions]="{ exact: true }">
+          <i class="pi pi-th-large text-sm transition-colors group-hover/nav:text-[var(--p-primary-estudiante-600)]"></i>
+          <span class="text-[11px] font-bold tracking-tight hidden lg:block">Dashboard</span>
+        </div>
       }
-      <div
-        class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg cursor-pointer group/nav transition-colors hover:bg-slate-50"
+
+      <div class="nav-btn flex items-center gap-2 px-2.5 py-1.5 rounded-lg cursor-pointer group/nav transition-colors hover:bg-slate-50"
         routerLink="/catalogo-entidades"
-        routerLinkActive="!bg-[var(--p-primary-estudiante-50)] text-[var(--p-primary-estudiante-600)]">
-        <i
-          class="pi pi-search text-slate-400 group-hover/nav:text-[var(--p-primary-estudiante-600)] transition-colors text-sm"></i>
-        <span
-          class="text-sm font-bold text-slate-500 group-hover/nav:text-slate-700 transition-colors tracking-tight">Convocatorias
-          de entidad</span>
+        routerLinkActive="nav-active">
+        <i class="pi pi-search text-sm transition-colors group-hover/nav:text-[var(--p-primary-estudiante-600)]"></i>
+        <span class="text-[11px] font-bold tracking-tight hidden lg:block whitespace-nowrap">Convocatorias de entidad</span>
       </div>
+
       @if (isUserLoggedIn()) {
-      <div
-        class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg cursor-pointer group/nav transition-colors hover:bg-slate-50"
-        routerLink="/estudiante/soporte"
-        routerLinkActive="!bg-[var(--p-primary-estudiante-50)] text-[var(--p-primary-estudiante-600)]">
-        <i
-          class="pi pi-headphones text-slate-400 group-hover/nav:text-[var(--p-primary-estudiante-600)] transition-colors text-sm"></i>
-        <span
-          class="text-sm font-bold text-slate-500 group-hover/nav:text-slate-700 transition-colors tracking-tight">Soporte</span>
-      </div>
+        <div class="nav-btn flex items-center gap-2 px-2.5 py-1.5 rounded-lg cursor-pointer group/nav transition-colors hover:bg-slate-50"
+          routerLink="/estudiante/soporte"
+          routerLinkActive="nav-active">
+          <i class="pi pi-headphones text-sm transition-colors group-hover/nav:text-[var(--p-primary-estudiante-600)]"></i>
+          <span class="text-[11px] font-bold tracking-tight hidden lg:block">Soporte</span>
+        </div>
+      }
+    </nav>
+
+    <!-- RIGHT ACTIONS -->
+    <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+
+      @if (isUserLoggedIn()) {
+        <!-- Notifications -->
+        <app-notification-center rol="Estudiante"></app-notification-center>
+
+        <div class="w-px h-5 bg-slate-200 hidden md:block"></div>
+
+        <!-- User Profile — desktop -->
+        <div class="hidden md:flex items-center gap-2 cursor-pointer group" routerLink="/estudiante">
+          <div class="w-7 h-7 rounded-full bg-gradient-to-br from-[var(--p-primary-estudiante-400)] to-[var(--p-primary-estudiante-700)] flex items-center justify-center text-white text-xs font-bold shadow-sm transition-transform group-hover:scale-105">
+            {{ iniciales() }}
+          </div>
+          <div class="flex-col hidden lg:flex">
+            <span class="text-[11px] font-bold text-slate-700 group-hover:text-slate-900 transition-colors leading-none">
+              {{ nombreCompleto() }}
+            </span>
+            <span class="text-[9px] font-medium text-slate-400 uppercase tracking-wide mt-0.5">{{ primaryRole }}</span>
+          </div>
+          <i class="pi pi-chevron-down text-slate-400 text-[10px] hidden lg:block"></i>
+        </div>
+
+        <div class="h-6 w-px bg-slate-200 mx-1 hidden md:block"></div>
+
+        <!-- Logout — desktop -->
+        <button (click)="onLogout()"
+          class="hidden md:flex w-8 h-8 rounded-lg bg-red-50 text-red-500 hover:bg-red-500 hover:text-white transition-all duration-300 items-center justify-center group"
+          pTooltip="Cerrar Sesión" tooltipPosition="bottom">
+          <i class="pi pi-sign-out text-sm group-hover:translate-x-0.5 transition-transform"></i>
+        </button>
+
+        <!-- Hamburger — mobile only -->
+        <button (click)="toggleMobileMenu()" class="mobile-menu-btn md:hidden flex flex-col items-center justify-center w-9 h-9 rounded-lg hover:bg-slate-100 transition-colors gap-1.5" aria-label="Menú">
+          <span class="hamburger-bar" [class.open]="mobileMenuOpen()"></span>
+          <span class="hamburger-bar mid" [class.open]="mobileMenuOpen()"></span>
+          <span class="hamburger-bar" [class.open]="mobileMenuOpen()"></span>
+        </button>
+
+      } @else {
+        <!-- Login button — not authenticated -->
+        <button routerLink="/login"
+          class="px-4 py-2 rounded-xl bg-[var(--p-primary-estudiante-600)] text-white text-xs font-bold hover:bg-[var(--p-primary-estudiante-700)] transition-all shadow-sm">
+          Iniciar Sesión
+        </button>
       }
     </div>
-  </div>
-
-  <!-- USER ACTIONS -->
-  <div class="flex items-center gap-3">
-    @if (isUserLoggedIn()) {
-    <app-notification-center rol="Estudiante"></app-notification-center>
-
-    <div class="w-px h-5 bg-slate-200"></div>
-
-    <!-- User Profile -->
-    <div class="flex items-center gap-2 cursor-pointer group" routerLink="/estudiante">
-      <div
-        class="w-7 h-7 rounded-full bg-gradient-to-br from-[var(--p-primary-estudiante-400)] to-[var(--p-primary-estudiante-700)] flex items-center justify-center text-white text-xs font-bold shadow-sm transition-transform group-hover:scale-105">
-        {{ iniciales() }}
-      </div>
-      <div class="flex flex-col hidden sm:flex">
-        <span class="text-[11px] font-bold text-slate-700 group-hover:text-slate-900 transition-colors leading-none">
-          {{ nombreCompleto() }}
-        </span>
-        <span class="text-[9px] font-medium text-slate-400 uppercase tracking-wide mt-0.5">{{ primaryRole }}</span>
-      </div>
-      <i class="pi pi-chevron-down text-slate-400 text-[10px]"></i>
-    </div>
-
-    <div class="h-6 w-px bg-slate-200 mx-1"></div>
-
-    <button (click)="onLogout()"
-      class="w-8 h-8 rounded-lg bg-red-50 text-red-500 hover:bg-red-500 hover:text-white transition-all duration-300 flex items-center justify-center group"
-      pTooltip="Cerrar Sesión" tooltipPosition="bottom">
-      <i class="pi pi-sign-out text-sm group-hover:translate-x-0.5 transition-transform"></i>
-    </button>
-    } @else {
-    <button routerLink="/login"
-      class="px-4 py-2 rounded-xl bg-[var(--p-primary-estudiante-600)] text-white text-xs font-bold hover:bg-[var(--p-primary-estudiante-700)] transition-all shadow-sm">
-      Iniciar Sesión
-    </button>
-    }
   </div>
 </div>
+
+<!-- ===== OVERLAY ===== -->
+@if (mobileMenuOpen()) {
+  <div class="mobile-overlay" (click)="closeMobileMenu()"></div>
+}
+
+<!-- ===== MOBILE DRAWER ===== -->
+@if (isUserLoggedIn()) {
+  <div class="mobile-drawer" [class.open]="mobileMenuOpen()">
+    <!-- Header del drawer -->
+    <div class="drawer-header">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-full bg-gradient-to-br from-[var(--p-primary-estudiante-400)] to-[var(--p-primary-estudiante-700)] flex items-center justify-center text-white text-sm font-bold shadow-sm">
+          {{ iniciales() }}
+        </div>
+        <div class="flex flex-col">
+          <span class="text-sm font-bold text-slate-800 leading-none">{{ nombreCompleto() }}</span>
+          <span class="text-[10px] font-semibold text-[var(--p-primary-estudiante-600)] uppercase tracking-wider mt-0.5">{{ primaryRole }}</span>
+        </div>
+      </div>
+      <button (click)="closeMobileMenu()" class="w-8 h-8 rounded-lg bg-slate-100 text-slate-500 hover:bg-slate-200 flex items-center justify-center transition-colors">
+        <i class="pi pi-times text-sm"></i>
+      </button>
+    </div>
+
+    <!-- Nav items del drawer -->
+    <nav class="drawer-nav">
+      <p class="drawer-section-label">Navegación</p>
+
+      <button routerLink="/estudiante" routerLinkActive="drawer-nav-active"
+        [routerLinkActiveOptions]="{ exact: true }"
+        (click)="closeMobileMenu()"
+        class="drawer-nav-item">
+        <div class="drawer-nav-icon"><i class="pi pi-th-large"></i></div>
+        <span class="text-sm font-semibold">Dashboard</span>
+        <i class="pi pi-chevron-right text-slate-300 text-xs ml-auto"></i>
+      </button>
+
+      <button routerLink="/catalogo-entidades" routerLinkActive="drawer-nav-active"
+        (click)="closeMobileMenu()"
+        class="drawer-nav-item">
+        <div class="drawer-nav-icon"><i class="pi pi-search"></i></div>
+        <span class="text-sm font-semibold">Convocatorias de entidad</span>
+        <i class="pi pi-chevron-right text-slate-300 text-xs ml-auto"></i>
+      </button>
+
+      <button routerLink="/estudiante/soporte" routerLinkActive="drawer-nav-active"
+        (click)="closeMobileMenu()"
+        class="drawer-nav-item">
+        <div class="drawer-nav-icon"><i class="pi pi-headphones"></i></div>
+        <span class="text-sm font-semibold">Soporte</span>
+        <i class="pi pi-chevron-right text-slate-300 text-xs ml-auto"></i>
+      </button>
+    </nav>
+
+    <!-- Footer del drawer -->
+    <div class="drawer-footer">
+      <button (click)="onLogout()" class="drawer-logout-btn">
+        <i class="pi pi-sign-out text-sm"></i>
+        <span class="text-sm font-semibold">Cerrar Sesión</span>
+      </button>
+    </div>
+  </div>
+}

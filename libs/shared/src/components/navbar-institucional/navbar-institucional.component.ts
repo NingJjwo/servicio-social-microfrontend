@@ -37,6 +37,7 @@ export class NavbarInstitucionalComponent implements OnInit {
 
   readonly primaryRole = 'Estudiante';
   readonly isUserLoggedIn = computed(() => !!this.authService.currentUser());
+  readonly mobileMenuOpen = signal(false);
 
   readonly usuario = signal<Usuario | null>(null);
 
@@ -61,6 +62,14 @@ export class NavbarInstitucionalComponent implements OnInit {
         error: (err: unknown) => console.error('Error fetching usuario in Navbar:', err)
       });
     }
+  }
+
+  toggleMobileMenu() {
+    this.mobileMenuOpen.update(v => !v);
+  }
+
+  closeMobileMenu() {
+    this.mobileMenuOpen.set(false);
   }
 
   onLogout() {
