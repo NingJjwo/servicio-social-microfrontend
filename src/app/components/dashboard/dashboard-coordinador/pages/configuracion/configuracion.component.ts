@@ -1,0 +1,209 @@
+import { Component, OnInit, inject, signal } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { ReactiveFormsModule, FormBuilder, FormGroup, Validators, FormsModule } from '@angular/forms';
+import { UsuarioService } from '@services/usuario.service';
+import { GradoService } from '@services/grado.service';
+import { CatalogService } from '@services/catalog.service';
+import { AuthService } from 'feature-auth';
+import { Usuario } from '@models/usuario.model';
+import { Grado } from '@models/grado.model';
+import { Entidad } from 'feature-auth';
+import { CardModule } from 'primeng/card';
+import { InputTextModule } from 'primeng/inputtext';
+import { ButtonModule } from 'primeng/button';
+import { TableModule } from 'primeng/table';
+import { DialogModule } from 'primeng/dialog';
+import { ToastModule } from 'primeng/toast';
+import { MessageService } from 'primeng/api';
+import { TooltipModule } from 'primeng/tooltip';
+import { SelectModule } from 'primeng/select';
+
+@Component({
+  selector: 'app-configuracion',
+  standalone: true,
+  imports: [
+    CommonModule,
+    ReactiveFormsModule,
+    CardModule,
+    InputTextModule,
+    ButtonModule,
+    TableModule,
+    DialogModule,
+    ToastModule,
+    TooltipModule,
+    SelectModule,
+    FormsModule
+  ],
+  providers: [MessageService],
+  templateUrl: './configuracion.component.html',
+  styleUrl: './configuracion.component.scss'
+})
+export class ConfiguracionComponent implements OnInit {
+  private readonly fb = inject(FormBuilder);
+  private readonly usuarioService = inject(UsuarioService);
+  private readonly gradoService = inject(GradoService);
+  private readonly catalogService = inject(CatalogService);
+  private readonly authService = inject(AuthService);
+  private readonly messageService = inject(MessageService);
+
+  readonly usuario = signal<Usuario | null>(null);
+  readonly grados = signal<Grado[]>([]);
+  readonly instituciones = signal<Entidad[]>([]);
+  readonly selectedInstId = signal<string | null>(null);
+  readonly loading = signal(false);
+  readonly loadingInst = signal(false);
+  readonly savingProfile = signal(false);
+
+  gradoDialog = false;
+  gradoForm!: FormGroup;
+  selectedGrado: Grado | null = null;
+
+  profileForm!: FormGroup;
+
+  ngOnInit() {
+    this.initForms();
+    this.loadData();
+  }
+
+  private initForms() {
+    this.profileForm = this.fb.group({
+      nombres: ['', [Validators.required]],
+      apellidos: ['', [Validators.required]],
+      correo: ['', [Validators.required, Validators.email]],
+      telefono: ['', [Validators.required]],
+      direccion: ['', [Validators.required]]
+    });
+
+    this.gradoForm = this.fb.group({
+      nombre: ['', [Validators.required]]
+    });
+  }
+
+  private loadData() {
+    const payload = this.authService.currentUser();
+    const ssId = (payload as any)?.['ss-id'];
+
+    if (ssId) {
+      this.loading.set(true);
+      this.usuarioService.getUsuario(ssId).subscribe({
+        next: (usr) => {
+          this.usuario.set(usr);
+          this.profileForm.patchValue(usr);
+          this.loading.set(false);
+          if (usr.entidadEducativa) {
+            this.loadGrados();
+          }
+        },
+        error: () => this.loading.set(false)
+      });
+    }
+
+    this.loadInstituciones();
+  }
+
+  loadInstituciones() {
+    this.loadingInst.set(true);
+    this.catalogService.getEntidades().subscribe({
+      next: (data) => {
+        this.instituciones.set(data.filter(e => e.tipo === 'EDUCATIVA'));
+        this.loadingInst.set(false);
+      },
+      error: () => this.loadingInst.set(false)
+    });
+  }
+
+  linkInstitution() {
+    const id = this.selectedInstId();
+    if (!id) return;
+
+    const payload = this.authService.currentUser();
+    const ssId = (payload as any)?.['ss-id'];
+    if (!ssId) return;
+
+    this.loading.set(true);
+    this.usuarioService.updateUsuario(ssId, {
+      entidadEducativa: { id } as any
+    }).subscribe({
+      next: (usr) => {
+        this.usuario.set(usr);
+        this.selectedInstId.set(null);
+        this.loadGrados();
+        this.messageService.add({ severity: 'success', summary: 'Vinculado', detail: 'Institución vinculada correctamente' });
+        this.loading.set(false);
+      },
+      error: () => {
+        this.loading.set(false);
+        this.messageService.add({ severity: 'error', summary: 'Error', detail: 'No se pudo vincular la institución' });
+      }
+    });
+  }
+
+  loadGrados() {
+    this.gradoService.getGrados().subscribe({
+      next: (data) => this.grados.set(data),
+      error: (err) => console.error('Error loading grados', err)
+    });
+  }
+
+  updateProfile() {
+    if (this.profileForm.invalid) return;
+
+    const payload = this.authService.currentUser();
+    const ssId = (payload as any)?.['ss-id'];
+
+    if (ssId) {
+      this.savingProfile.set(true);
+      this.usuarioService.updateUsuario(ssId, this.profileForm.value).subscribe({
+        next: (usr) => {
+          this.usuario.set(usr);
+          this.savingProfile.set(false);
+          this.messageService.add({ severity: 'success', summary: 'Éxito', detail: 'Perfil actualizado correctamente' });
+        },
+        error: () => {
+          this.savingProfile.set(false);
+          this.messageService.add({ severity: 'error', summary: 'Error', detail: 'No se pudo actualizar el perfil' });
+        }
+      });
+    }
+  }
+
+  openNewGrado() {
+    this.selectedGrado = null;
+    this.gradoForm.reset();
+    this.gradoDialog = true;
+  }
+
+  editGrado(grado: Grado) {
+    this.selectedGrado = grado;
+    this.gradoForm.patchValue(grado);
+    this.gradoDialog = true;
+  }
+
+  deleteGrado(grado: Grado) {
+    if (!grado.id) return;
+    this.gradoService.deleteGrado(grado.id).subscribe({
+      next: () => {
+        this.loadGrados();
+        this.messageService.add({ severity: 'success', summary: 'Éxito', detail: 'Grado eliminado' });
+      },
+      error: () => this.messageService.add({ severity: 'error', summary: 'Error', detail: 'No se pudo eliminar el grado' })
+    });
+  }
+
+  saveGrado() {
+    if (this.gradoForm.invalid) return;
+
+    const req = this.selectedGrado?.id
+      ? this.gradoService.updateGrado(this.selectedGrado.id, this.gradoForm.value)
+      : this.gradoService.createGrado(this.gradoForm.value);
+
+    req.subscribe({
+      next: () => {
+        this.loadGrados();
+        this.gradoDialog = false;
+        this.messageService.add({ severity: 'success', summary: 'Éxito', detail: 'Grado guardado' });
+      },
+      error: () => this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Error al guardar grado' })
+    });
+  }
+}

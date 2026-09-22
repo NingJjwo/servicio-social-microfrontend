@@ -1,0 +1,128 @@
+<div class="animate-fade-in space-y-8">
+
+  <header class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+    <div>
+      <p class="text-[10px] font-black uppercase tracking-[0.3em] text-purple-400 mb-2">Panel de Control · Institución</p>
+      <h1 class="text-4xl font-black text-slate-800 tracking-tight leading-none">Inventario de Seguimiento</h1>
+      <p class="text-slate-400 font-medium text-sm mt-2">Control detallado del progreso de cada estudiante</p>
+    </div>
+  </header>
+
+  <div class="bg-white rounded-3xl border border-slate-100 shadow-sm p-8">
+
+    <div class="flex flex-col md:flex-row md:items-center gap-4 mb-8">
+      <p-select *ngIf="grados().length > 0" [options]="grados()" [(ngModel)]="gradoSeleccionado" optionLabel="label" optionValue="value"
+        placeholder="Filtrar por Grado" styleClass="w-full md:w-52 h-11 rounded-2xl border-2 border-slate-100"
+        (onChange)="actualizarTabla()">
+      </p-select>
+
+      <p-iconfield styleClass="flex-1 md:max-w-sm">
+        <p-inputicon class="pi pi-search"></p-inputicon>
+        <input pInputText type="text" placeholder="Buscar por nombre o ID..."
+          [(ngModel)]="busqueda" (input)="actualizarTabla()"
+          class="w-full h-11 rounded-2xl border-2 border-slate-100 focus:border-purple-400 transition-all font-medium text-sm" />
+      </p-iconfield>
+
+      <div class="md:ml-auto flex items-center gap-2 px-4 py-2 bg-purple-50 rounded-2xl border border-purple-100">
+        <i class="pi pi-users text-purple-500 text-sm"></i>
+        <span class="text-[11px] font-black text-purple-600">{{ estudiantes().length }} resultados</span>
+      </div>
+    </div>
+
+    <p-table [value]="estudiantes()" [loading]="loading()" [rows]="8" [paginator]="true"
+      [rowHover]="true" responsiveLayout="scroll"
+      styleClass="coordinador-table">
+
+      <ng-template pTemplate="header">
+        <tr>
+          <th class="text-[10px] font-black uppercase tracking-wider text-slate-400 bg-slate-50/80 rounded-l-2xl py-5 pl-6">Estudiante</th>
+          <th class="text-[10px] font-black uppercase tracking-wider text-slate-400 bg-slate-50/80 py-5">Grado</th>
+          <th class="text-[10px] font-black uppercase tracking-wider text-slate-400 bg-slate-50/80 py-5">Entidad de Apoyo</th>
+          <th class="text-[10px] font-black uppercase tracking-wider text-slate-400 bg-slate-50/80 py-5">Progreso</th>
+          <th class="text-[10px] font-black uppercase tracking-wider text-slate-400 bg-slate-50/80 py-5 text-center">Estado</th>
+          <th class="bg-slate-50/80 rounded-r-2xl py-5 pr-4"></th>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="body" let-est>
+        <tr class="border-b border-slate-50 hover:bg-purple-50/20 transition-colors duration-200 group">
+
+          <td class="py-5 pl-6">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-purple-100 to-indigo-100 flex items-center justify-center font-black text-purple-700 text-sm flex-shrink-0 group-hover:scale-105 transition-transform">
+                {{ est.nombre.charAt(0) }}
+              </div>
+              <div>
+                <p class="text-sm font-black text-slate-700 leading-tight">{{ est.nombre }}</p>
+                <p class="text-[10px] text-slate-400 font-bold uppercase tracking-tighter mt-0.5">{{ est.estudianteId.split('-')[0] }}</p>
+              </div>
+            </div>
+          </td>
+
+          <td class="py-5">
+            <span class="inline-flex items-center px-3 py-1.5 rounded-xl bg-slate-100 text-slate-600 text-[11px] font-black group-hover:bg-purple-100 group-hover:text-purple-700 transition-colors">
+              {{ est.grado }}
+            </span>
+          </td>
+
+          <td class="py-5">
+            <span class="text-xs font-semibold"
+              [ngClass]="est.entidadNombre === 'Sin asignar' ? 'text-slate-300 italic' : 'text-slate-600'">
+              {{ est.entidadNombre }}
+            </span>
+          </td>
+
+          <td class="py-5 w-52">
+            <div class="flex flex-col gap-1.5">
+              <div class="flex items-center justify-between">
+                <span class="text-[10px] font-bold text-slate-400">{{ est.horasValidadas }}/{{ est.horasTotales }}h</span>
+                <span class="text-[10px] font-black" [ngClass]="est.alertaCritica ? 'text-red-500' : est.porcentajeProgreso >= 90 ? 'text-emerald-500' : 'text-purple-500'">
+                  {{ est.porcentajeProgreso }}%
+                </span>
+              </div>
+              <div class="h-2 bg-slate-100 rounded-full overflow-hidden">
+                <div class="h-full rounded-full transition-all duration-700"
+                  [style.width]="est.porcentajeProgreso + '%'"
+                  [ngClass]="est.alertaCritica ? 'bg-red-500' : est.porcentajeProgreso >= 90 ? 'bg-emerald-500' : 'bg-gradient-to-r from-purple-500 to-indigo-500'">
+                </div>
+              </div>
+            </div>
+          </td>
+
+          <td class="py-5 text-center">
+            <p-tag [value]="est.alertaCritica ? 'Alerta Crítica' : est.estado"
+              [severity]="getSeverity(est.alertaCritica ? 'alerta' : est.estado)"
+              styleClass="text-[9px] uppercase tracking-wider font-black rounded-xl px-2.5 py-1">
+            </p-tag>
+          </td>
+
+          <td class="py-5 pr-4 text-right">
+            <button
+              class="w-9 h-9 rounded-xl text-slate-400 hover:text-purple-600 hover:bg-purple-50 transition-all inline-flex items-center justify-center"
+              pTooltip="Ver Detalle" tooltipPosition="left"
+              (click)="verBitacora(est.estudianteId)">
+              <i class="pi pi-arrow-up-right text-sm"></i>
+            </button>
+          </td>
+
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="emptymessage">
+        <tr>
+          <td colspan="6" class="py-20 text-center">
+            <div class="flex flex-col items-center gap-3">
+              <div class="w-14 h-14 rounded-3xl bg-slate-50 flex items-center justify-center">
+                <i class="pi pi-search text-2xl text-slate-300"></i>
+              </div>
+              <p class="text-slate-400 font-bold uppercase tracking-widest text-[10px]">No se encontraron resultados</p>
+            </div>
+          </td>
+        </tr>
+      </ng-template>
+
+    </p-table>
+
+
+
+<app-detalle-estudiante #detalleModal></app-detalle-estudiante>

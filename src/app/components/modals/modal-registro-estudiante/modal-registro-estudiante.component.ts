@@ -1,0 +1,97 @@
+import { Component, inject, signal } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { DynamicDialogRef } from 'primeng/dynamicdialog';
+import { ButtonModule } from 'primeng/button';
+import { MessageService } from 'primeng/api';
+import { RegistrationService, RegisterFormComponent, TipoIdentificacion, RegisterRequest, AuthService } from 'feature-auth';
+import { CatalogService } from '@services/catalog.service';
+import { firstValueFrom, lastValueFrom, of } from 'rxjs';
+import { catchError } from 'rxjs/operators';
+import { resource } from '@angular/core';
+
+@Component({
+  selector: 'app-modal-registro-estudiante',
+  standalone: true,
+  imports: [CommonModule, ButtonModule, RegisterFormComponent],
+  templateUrl: './modal-registro-estudiante.component.html'
+})
+export class ModalRegistroEstudianteComponent {
+  private readonly ref = inject(DynamicDialogRef);
+  private readonly registrationService = inject(RegistrationService);
+  private readonly catalogService = inject(CatalogService);
+  private readonly messageService = inject(MessageService);
+  private readonly authService = inject(AuthService);
+
+  readonly loading = signal(false);
+  readonly registeredCredentials = signal<{ username: string, password: string } | null>(null);
+
+  readonly idTypesResource = resource<TipoIdentificacion[], unknown>({
+    loader: () => lastValueFrom(this.catalogService.getTiposIdentificacion().pipe(
+      catchError(() => of([]))
+    ))
+  });
+
+  async onRegister(formData: any) {
+    this.loading.set(true);
+
+    const tempPassword = this.generateTempPassword();
+    const payload = formData as RegisterRequest;
+    payload.clave = tempPassword;
+
+    const user = this.authService.currentUser();
+    const entidadId = user?.['id-entidad-educativa']
+      || user?.['id_ent_edu']
+      || user?.['edu-id'];
+
+    if (!entidadId) {
+      this.loading.set(false);
+      this.messageService.add({ severity: 'error', summary: 'Acceso Denegado', detail: 'Tu sesión no está vinculada a ninguna entidad educativa.' });
+      return;
+    }
+
+    payload.idEntidadEducativa = entidadId;
+
+    try {
+      await firstValueFrom(this.registrationService.register(payload));
+
+      this.registeredCredentials.set({
+        username: payload.correo,
+        password: tempPassword
+      });
+
+      this.loading.set(false);
+    } catch (err: any) {
+      this.loading.set(false);
+      const detail = err.error?.message || 'Error al registrar estudiante.';
+      this.messageService.add({ severity: 'error', summary: 'Error', detail });
+    }
+  }
+
+  copyToClipboard(text: string, field: string) {
+    if (!text) return;
+
+    navigator.clipboard.writeText(text).then(() => {
+      this.messageService.add({
+        severity: 'success',
+        summary: 'Copiado',
+        detail: `${field} copiado al portapapeles`,
+        life: 3000
+      });
+    }).catch(err => {
+      console.error('Could not copy text: ', err);
+    });
+  }
+
+  private generateTempPassword(): string {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789';
+    let pass = '';
+    for (let i = 0; i < 8; i++) {
+      pass += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+    return pass + '!';
+  }
+
+  close(refresh = false) {
+    this.ref.close(refresh);
+  }
+}

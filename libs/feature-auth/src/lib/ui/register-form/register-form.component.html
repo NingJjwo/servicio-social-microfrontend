@@ -1,0 +1,126 @@
+<form [formGroup]="registerForm" class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
+
+  <div class="flex flex-col gap-2">
+    <label for="idTipoIdentificacion"
+      [class]="theme() === 'glass' ? 'text-white/80 text-sm font-medium pl-1' : 'text-slate-600 text-sm font-medium pl-1'">
+      Tipo de Documento
+    </label>
+    <p-select id="idTipoIdentificacion" [options]="idTypes()" formControlName="idTipoIdentificacion" optionLabel="tipo"
+      optionValue="id" appendTo="body" class="w-full"
+      [styleClass]="theme() === 'glass' 
+        ? '!bg-white/10 !border !border-white/20 !rounded-xl !text-white !h-12 !flex !items-center !px-4 hover:!bg-white/15 focus:!bg-white/20 transition-all shadow-none'
+        : '!bg-slate-50 !border !border-slate-200 !rounded-xl !text-slate-900 !h-12 !flex !items-center !px-4 hover:!bg-white transition-all shadow-none'"></p-select>
+    <small [class]="theme() === 'glass' ? 'text-red-300 px-2' : 'text-red-500 px-2'"
+      *ngIf="registerForm.get('idTipoIdentificacion')?.touched && registerForm.get('idTipoIdentificacion')?.invalid">
+      Obligatorio
+    </small>
+  </div>
+
+  <div class="flex flex-col gap-2">
+    <label for="identificacion"
+      [class]="theme() === 'glass' ? 'text-white/80 text-sm font-medium pl-1' : 'text-slate-600 text-sm font-medium pl-1'">
+      Número de Identificación
+    </label>
+    <input pInputText id="identificacion" formControlName="identificacion"
+      [class]="theme() === 'glass'
+        ? '!bg-white/10 !border !border-white/20 !rounded-xl !text-white !px-4 !h-12 hover:!bg-white/15 focus:!bg-white/20 transition-all outline-none w-full shadow-none'
+        : '!bg-slate-50 !border !border-slate-200 !rounded-xl !text-slate-900 !px-4 !h-12 hover:!bg-white transition-all outline-none w-full shadow-none'" />
+    <small [class]="theme() === 'glass' ? 'text-red-300 px-2' : 'text-red-500 px-2'"
+      *ngIf="registerForm.get('identificacion')?.touched && registerForm.get('identificacion')?.invalid">
+      Obligatorio
+    </small>
+  </div>
+
+  <div class="flex flex-col gap-2">
+    <label for="nombres"
+      [class]="theme() === 'glass' ? 'text-white/80 text-sm font-medium pl-1' : 'text-slate-600 text-sm font-medium pl-1'">
+      Nombres
+    </label>
+    <input pInputText id="nombres" formControlName="nombres"
+      [class]="theme() === 'glass'
+        ? '!bg-white/10 !border !border-white/20 !rounded-xl !text-white !px-4 !h-12 hover:!bg-white/15 focus:!bg-white/20 transition-all outline-none w-full shadow-none'
+        : '!bg-slate-50 !border !border-slate-200 !rounded-xl !text-slate-900 !px-4 !h-12 hover:!bg-white transition-all outline-none w-full shadow-none'" />
+  </div>
+
+  <div class="flex flex-col gap-2">
+    <label for="apellidos"
+      [class]="theme() === 'glass' ? 'text-white/80 text-sm font-medium pl-1' : 'text-slate-600 text-sm font-medium pl-1'">
+      Apellidos
+    </label>
+    <input pInputText id="apellidos" formControlName="apellidos"
+      [class]="theme() === 'glass'
+        ? '!bg-white/10 !border !border-white/20 !rounded-xl !text-white !px-4 !h-12 hover:!bg-white/15 focus:!bg-white/20 transition-all outline-none w-full shadow-none'
+        : '!bg-slate-50 !border !border-slate-200 !rounded-xl !text-slate-900 !px-4 !h-12 hover:!bg-white transition-all outline-none w-full shadow-none'" />
+  </div>
+
+  <div class="col-span-full flex flex-col gap-2">
+    <label for="correo"
+      [class]="theme() === 'glass' ? 'text-white/80 text-sm font-medium pl-1' : 'text-slate-600 text-sm font-medium pl-1'">
+      Correo Electrónico
+    </label>
+    <input pInputText id="correo" formControlName="correo" type="email"
+      [class]="theme() === 'glass'
+        ? '!bg-white/10 !border !border-white/20 !rounded-xl !text-white !px-4 !h-12 hover:!bg-white/15 focus:!bg-white/20 transition-all outline-none w-full shadow-none'
+        : '!bg-slate-50 !border !border-slate-200 !rounded-xl !text-slate-900 !px-4 !h-12 hover:!bg-white transition-all outline-none w-full shadow-none'" />
+  </div>
+
+  <div class="flex flex-col gap-2" *ngIf="type() === 'estudiante' || isAdminMode()">
+    <label for="genero"
+      [class]="theme() === 'glass' ? 'text-white/80 text-sm font-medium pl-1' : 'text-slate-600 text-sm font-medium pl-1'">
+      Género
+    </label>
+    <p-select id="genero" [options]="generoOptions" formControlName="genero" optionLabel="label" optionValue="value"
+      appendTo="body" placeholder="Seleccione" class="w-full"
+      [styleClass]="theme() === 'glass' 
+        ? '!bg-white/10 !border !border-white/20 !rounded-xl !text-white !h-12 !flex !items-center !px-4 hover:!bg-white/15 focus:!bg-white/20 transition-all shadow-none'
+        : '!bg-slate-50 !border !border-slate-200 !rounded-xl !text-slate-900 !h-12 !flex !items-center !px-4 hover:!bg-white transition-all shadow-none'"></p-select>
+  </div>
+
+  <div class="flex flex-col gap-2" *ngIf="type() === 'estudiante'">
+    <label for="grado"
+      [class]="theme() === 'glass' ? 'text-white/80 text-sm font-medium pl-1' : 'text-slate-600 text-sm font-medium pl-1'">
+      Grado
+    </label>
+    <p-select id="grado" [options]="gradoOptions" formControlName="grado" optionLabel="label" optionValue="value"
+      appendTo="body" placeholder="Seleccione" class="w-full"
+      [styleClass]="theme() === 'glass' 
+        ? '!bg-white/10 !border !border-white/20 !rounded-xl !text-white !h-12 !flex !items-center !px-4 hover:!bg-white/15 focus:!bg-white/20 transition-all shadow-none'
+        : '!bg-slate-50 !border !border-slate-200 !rounded-xl !text-slate-900 !h-12 !flex !items-center !px-4 hover:!bg-white transition-all shadow-none'"></p-select>
+  </div>
+
+  <div class="flex flex-col gap-2">
+    <label for="telefono"
+      [class]="theme() === 'glass' ? 'text-white/80 text-sm font-medium pl-1' : 'text-slate-600 text-sm font-medium pl-1'">
+      Teléfono
+    </label>
+    <input pInputText id="telefono" formControlName="telefono"
+      [class]="theme() === 'glass'
+        ? '!bg-white/10 !border !border-white/20 !rounded-xl !text-white !px-4 !h-12 hover:!bg-white/15 focus:!bg-white/20 transition-all outline-none w-full shadow-none'
+        : '!bg-slate-50 !border !border-slate-200 !rounded-xl !text-slate-900 !px-4 !h-12 hover:!bg-white transition-all outline-none w-full shadow-none'" />
+  </div>
+
+  <div class="flex flex-col gap-2">
+    <label for="direccion"
+      [class]="theme() === 'glass' ? 'text-white/80 text-sm font-medium pl-1' : 'text-slate-600 text-sm font-medium pl-1'">
+      Dirección
+    </label>
+    <input pInputText id="direccion" formControlName="direccion"
+      [class]="theme() === 'glass'
+        ? '!bg-white/10 !border !border-white/20 !rounded-xl !text-white !px-4 !h-12 hover:!bg-white/15 focus:!bg-white/20 transition-all outline-none w-full shadow-none'
+        : '!bg-slate-50 !border !border-slate-200 !rounded-xl !text-slate-900 !px-4 !h-12 hover:!bg-white transition-all outline-none w-full shadow-none'" />
+  </div>
+
+  <div class="col-span-full flex flex-col gap-2" *ngIf="!isAdminMode()">
+    <label for="clave"
+      [class]="theme() === 'glass' ? 'text-white/80 text-sm font-medium pl-1' : 'text-slate-600 text-sm font-medium pl-1'">
+      Contraseña
+    </label>
+    <p-password id="clave" formControlName="clave" [toggleMask]="true" [feedback]="true" [class]="'w-full block'"
+      [inputStyleClass]="theme() === 'glass'
+        ? '!bg-white/10 !border !border-white/20 !rounded-xl !text-white !px-4 !py-3 hover:!bg-white/15 focus:!bg-white/20 transition-all outline-none w-full block shadow-none'
+        : '!bg-slate-50 !border !border-slate-200 !rounded-xl !text-slate-900 !px-4 !py-3 hover:!bg-white transition-all outline-none w-full block shadow-none'"
+      appendTo="body">
+    </p-password>
+  </div>
+
+</form>
