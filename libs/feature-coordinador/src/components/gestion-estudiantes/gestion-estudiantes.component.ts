@@ -13,7 +13,7 @@ import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ToastModule } from 'primeng/toast';
 import { MessageService, ConfirmationService } from 'primeng/api';
 import { catchError, lastValueFrom, of } from 'rxjs';
-import { downloadCsv } from '@shared';
+import { downloadCsv, openBlob } from '@shared';
 
 import { ModalRegistroEstudianteComponent } from '../modal-registro-estudiante/modal-registro-estudiante.component';
 import { ModalImportacionEstudiantesComponent } from '../modal-importacion-estudiantes/modal-importacion-estudiantes.component';
@@ -156,6 +156,18 @@ export class GestionEstudiantesComponent implements OnInit {
 
   verBitacora(id: string) {
     this.detalleModal().open(id);
+  }
+
+  descargarCertificado(id: string) {
+    this.certificadoService.descargarCertificadoEstudiante(id).pipe(
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe({
+      next: (blob) => openBlob(blob),
+      error: (err) => {
+        const detail = err?.error?.mensaje || 'No se pudo generar el certificado. El estudiante no ha cumplido sus horas de servicio social.';
+        this.messageService.add({ severity: 'error', summary: 'Error al descargar certificado', detail });
+      }
+    });
   }
 
   validarCertificado(id: string) {
