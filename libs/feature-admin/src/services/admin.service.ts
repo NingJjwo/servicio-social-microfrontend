@@ -22,6 +22,7 @@ export interface AdminUserCreateRequest {
   direccion: string;
   correo: string;
   clave: string;
+  genero: string;
 }
 
 @Injectable({
