@@ -26,6 +26,11 @@ export class ModalCrearUsuarioComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
 
   readonly tiposIdentificacion = signal<TipoIdentificacion[]>([]);
+  readonly generoOptions = [
+    { label: 'Masculino', value: 'Masculino' },
+    { label: 'Femenino', value: 'Femenino' },
+    { label: 'Otro', value: 'Otro' }
+  ];
   readonly saving = signal(false);
   readonly credentials = signal<{ correo: string; clave: string } | null>(null);
 
@@ -34,6 +39,7 @@ export class ModalCrearUsuarioComponent implements OnInit {
     identificacion: ['', Validators.required],
     nombres: ['', [Validators.required, Validators.minLength(2)]],
     apellidos: ['', Validators.required],
+    genero: ['', Validators.required],
     correo: ['', [Validators.required, Validators.email]],
     telefono: ['', Validators.required],
     direccion: ['', Validators.required]
