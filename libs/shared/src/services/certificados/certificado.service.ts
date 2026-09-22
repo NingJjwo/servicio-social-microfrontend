@@ -19,6 +19,14 @@ export class CertificadoService {
     return this.http.get(`${this.apiUrl}/descargar`, { responseType: 'blob' });
   }
 
+  descargarCertificadoEstudiante(estudianteId: string): Observable<Blob> {
+    return this.http.get(`${this.apiUrl}/estudiante/${estudianteId}/descargar`, { responseType: 'blob' });
+  }
+
+  getEstadoEstudiante(estudianteId: string): Observable<CertificadoEstado> {
+    return this.http.get<CertificadoEstado>(`${this.apiUrl}/estudiante/${estudianteId}/estado`);
+  }
+
   validarCertificado(estudianteId: string): Observable<void> {
     return this.http.patch<void>(`${this.apiUrl}/${estudianteId}/validar`, {});
   }

@@ -30,6 +30,8 @@ import { openBlob } from '@shared/utils';
 
 import { HORAS_REQUERIDAS } from '../../utils/progreso.utils';
 
+import { CertificadoService } from '@services/certificados/certificado.service';
+
 import { Actividad } from '@models/actividades/actividad.model';
 import { ActividadEstudiante } from '@models/actividades/actividad-estudiante.model';
 
@@ -86,6 +88,7 @@ export class DetallePlazaComponent implements OnInit {
   private readonly messageService = inject(MessageService);
   private readonly confirmationService = inject(ConfirmationService);
   private readonly evaluacionService = inject(EvaluacionService);
+  private readonly certificadoService = inject(CertificadoService);
   private readonly destroyRef = inject(DestroyRef);
 
   ofertaId = '';
@@ -95,7 +98,7 @@ export class DetallePlazaComponent implements OnInit {
   readonly oferta = signal<OfertaEntidad | null>(null);
   readonly actividades = signal<Actividad[]>([]);
   readonly actividadSeleccionada = signal<Actividad | null>(null);
-  readonly vistaActiva = signal<'asistencia' | 'calificaciones'>('asistencia');
+  readonly vistaActiva = signal<'asistencia' | 'calificaciones' | 'certificados'>('asistencia');
 
   readonly registros = signal<RegistroConEstudiante[]>([]);
   readonly postulaciones = signal<PostulacionConEstudiante[]>([]);
@@ -237,9 +240,27 @@ export class DetallePlazaComponent implements OnInit {
   }
 
   onVistaChange(value: string | number | undefined) {
-    if (value === 'asistencia' || value === 'calificaciones') {
+    if (value === 'asistencia' || value === 'calificaciones' || value === 'certificados') {
       this.vistaActiva.set(value);
     }
+  }
+
+  descargarCertificadoEstudiante(estudianteId?: string) {
+    if (!estudianteId) return;
+    this.certificadoService.descargarCertificadoEstudiante(estudianteId)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (blob) => openBlob(blob),
+        error: (err) => {
+          console.error('Error al descargar certificado:', err);
+          const detail = err?.error?.mensaje || 'No se pudo generar el certificado. El estudiante debe haber completado la totalidad de sus horas de servicio social.';
+          this.messageService.add({
+            severity: 'error',
+            summary: 'Error al generar certificado',
+            detail
+          });
+        }
+      });
   }
 
   abrirCalificacion(registro: RegistroConEstudiante) {

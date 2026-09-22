@@ -159,6 +159,13 @@
                   Validado
                 </span>
               }
+              @if (est.estado === 'Finalizado' || est.porcentajeProgreso >= 100) {
+                <button
+                  class="w-9 h-9 rounded-xl text-purple-600 hover:text-purple-800 hover:bg-purple-50 transition-all inline-flex items-center justify-center border border-purple-100"
+                  pTooltip="Descargar Certificado PDF" tooltipPosition="left" (click)="descargarCertificado(est.estudianteId)">
+                  <i class="pi pi-file-pdf text-sm"></i>
+                </button>
+              }
               <button
                 class="w-9 h-9 rounded-xl text-slate-400 hover:text-purple-600 hover:bg-purple-50 transition-all inline-flex items-center justify-center"
                 pTooltip="Ver Detalle" tooltipPosition="left" (click)="verBitacora(est.estudianteId)">
