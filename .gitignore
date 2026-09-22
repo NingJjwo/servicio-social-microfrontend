@@ -42,3 +42,18 @@ __screenshots__/
 # System files
 .DS_Store
 Thumbs.db
+
+.nx/cache
+.nx/workspace-data
+.angular
+
+# Graphify - local only, do not push graph
+graphify-out/
+.graphify*
+raw/
+
+# Graphify always-on (local only, do not push)
+AGENTS.md
+.opencode/
+.agents/
+skills-lock.json
