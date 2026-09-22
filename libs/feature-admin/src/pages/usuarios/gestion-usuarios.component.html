@@ -6,7 +6,9 @@
       <h1 class="text-3xl font-black text-slate-900 tracking-tight">Gestión de Usuarios</h1>
       <p class="text-slate-500 mt-1 italic">Administración centralizada de identidades y privilegios</p>
     </div>
-    <div class="flex gap-3">
+    <div class="flex gap-3 items-center">
+      <p-button label="Agregar usuario" icon="pi pi-user-plus" severity="success" (onClick)="addUser()"
+        styleClass="!h-11 !rounded-xl !border-slate-200 !bg-white !px-4 !font-bold !text-slate-700 shadow-sm shadow-slate-200/70 transition-all hover:!-translate-y-0.5 hover:!border-slate-300 hover:!bg-slate-50 hover:shadow-md" />
       <span class="p-input-icon-left">
         <i class="pi pi-search text-slate-400"></i>
         <input pInputText type="text" placeholder="Buscar por nombre o correo..."

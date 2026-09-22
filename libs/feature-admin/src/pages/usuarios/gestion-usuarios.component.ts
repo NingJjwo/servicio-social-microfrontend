@@ -11,6 +11,7 @@ import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { TooltipModule } from 'primeng/tooltip';
 import { AdminService, UsuarioRole } from '../../services/admin.service';
 import { abrirModalRolUsuario } from '../../components/modal-rol-usuario/modal-rol-usuario.component';
+import { abrirModalCrearUsuario } from '../../components/modal-crear-usuario/modal-crear-usuario.component';
 import { getRoleSeverity } from '../../utils/usuarios.utils';
 
 @Component({
@@ -49,6 +50,14 @@ export class GestionUsuariosComponent {
 
   editUserRoles(usuario: UsuarioRole) {
     this.ref = abrirModalRolUsuario(this.dialogService, usuario) ?? undefined;
+
+    this.ref?.onClose.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((refresh: boolean) => {
+      if (refresh) this.usersResource.reload();
+    });
+  }
+
+  addUser(): void {
+    this.ref = abrirModalCrearUsuario(this.dialogService) ?? undefined;
 
     this.ref?.onClose.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((refresh: boolean) => {
       if (refresh) this.usersResource.reload();
