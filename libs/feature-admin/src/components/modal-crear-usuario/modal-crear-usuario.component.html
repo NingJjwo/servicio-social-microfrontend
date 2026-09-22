@@ -67,6 +67,12 @@
       <input pInputText id="admin-apellidos" formControlName="apellidos" class="!h-11 !w-full !rounded-xl !border-slate-300 !bg-slate-50 !px-3 !text-slate-700 !shadow-none !ring-1 !ring-slate-200 focus:!border-slate-500 focus:!bg-white focus:!ring-slate-300" />
     </div>
     <div class="flex flex-col gap-2">
+      <label for="admin-genero" class="text-sm font-semibold text-slate-600">Género</label>
+      <p-select id="admin-genero" formControlName="genero" [options]="generoOptions" optionLabel="label"
+        optionValue="value" placeholder="Seleccione" appendTo="body" class="w-full"
+        styleClass="!h-11 !w-full !rounded-xl !border-slate-300 !bg-slate-50 !text-slate-700 !shadow-none !ring-1 !ring-slate-200"></p-select>
+    </div>
+    <div class="flex flex-col gap-2">
       <label for="admin-correo" class="text-sm font-semibold text-slate-600">Correo electrónico</label>
       <input pInputText id="admin-correo" type="email" autocomplete="new-email" formControlName="correo" class="!h-11 !w-full !rounded-xl !border-slate-300 !bg-slate-50 !px-3 !text-slate-700 !shadow-none !ring-1 !ring-slate-200 focus:!border-slate-500 focus:!bg-white focus:!ring-slate-300" />
     </div>
