@@ -1,0 +1,131 @@
+<div class="flex flex-col gap-6 pt-2">
+
+  @if (isEdit) {
+  <div
+    class="bg-blue-50/80 border border-blue-200/50 text-blue-900 p-4 rounded-xl flex items-start gap-3 backdrop-blur-sm shadow-sm">
+    <i class="pi pi-info-circle text-blue-600 text-xl mt-0.5 shrink-0"></i>
+    <div>
+      <h4 class="font-bold text-sm text-blue-900">Edición de Actividad</h4>
+      <p class="text-xs mt-1 text-blue-700/80 leading-relaxed">
+        Los cambios realizados se verán reflejados de inmediato en la planificación de la convocatoria y en los
+        registros de horas de los estudiantes.
+      </p>
+    </div>
+  </div>
+  }
+
+  <form [formGroup]="form" class="flex flex-col gap-5">
+
+    <!-- Título de la actividad -->
+    <div class="flex flex-col gap-1.5">
+      <label class="font-bold text-slate-700 text-xs uppercase tracking-wider">
+        Título de la Actividad <span class="text-red-500">*</span>
+      </label>
+      <input pInputText formControlName="titulo" placeholder="Ej: Taller de Inducción y Registro"
+        [class.ng-invalid]="form.get('titulo') | fieldInvalid: submitAttempted"
+        [class.ng-dirty]="form.get('titulo') | fieldInvalid: submitAttempted"
+        class="w-full bg-slate-50 border border-slate-300 text-slate-800 focus:bg-white focus:border-[var(--p-primary-entidad-500)] focus:ring-2 focus:ring-[var(--p-primary-entidad-500)]/20 rounded-xl p-3 transition-all hover:border-slate-400 text-sm shadow-sm" />
+      @if (form.get('titulo') | fieldInvalid: submitAttempted) {
+      <small class="text-red-500 font-medium text-xs flex items-center gap-1 mt-0.5">
+        <i class="pi pi-exclamation-circle text-xs"></i> El título es requerido.
+      </small>
+      }
+    </div>
+
+    <!-- Tipo de actividad y Horas -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div class="flex flex-col gap-1.5">
+        <label class="font-bold text-slate-700 text-xs uppercase tracking-wider">
+          Tipo de Actividad <span class="text-red-500">*</span>
+        </label>
+        <p-select [options]="tiposActividad" formControlName="tipo" optionLabel="label" optionValue="value"
+          placeholder="Selecciona el tipo..." appendTo="body"
+          [class.ng-invalid]="form.get('tipo') | fieldInvalid: submitAttempted"
+          [class.ng-dirty]="form.get('tipo') | fieldInvalid: submitAttempted"
+          styleClass="w-full !rounded-xl bg-slate-50 border-slate-300 shadow-sm">
+        </p-select>
+        @if (form.get('tipo') | fieldInvalid: submitAttempted) {
+        <small class="text-red-500 font-medium text-xs flex items-center gap-1 mt-0.5">
+          <i class="pi pi-exclamation-circle text-xs"></i> Selecciona un tipo válido.
+        </small>
+        }
+      </div>
+
+      <div class="flex flex-col gap-1.5">
+        <label class="font-bold text-slate-700 text-xs uppercase tracking-wider">
+          Valor en Horas <span class="text-red-500">*</span>
+        </label>
+        <p-inputNumber formControlName="valorHoras" [min]="1" [max]="200" [showButtons]="true" suffix=" horas"
+          [class.ng-invalid]="form.get('valorHoras') | fieldInvalid: submitAttempted"
+          [class.ng-dirty]="form.get('valorHoras') | fieldInvalid: submitAttempted" styleClass="w-full shadow-sm"
+          inputStyleClass="bg-slate-50 border border-slate-300 text-slate-800 focus:bg-white focus:border-[var(--p-primary-entidad-500)] focus:ring-2 focus:ring-[var(--p-primary-entidad-500)]/20 rounded-l-xl p-3 transition-all hover:border-slate-400 text-sm"></p-inputNumber>
+        @if (form.get('valorHoras') | fieldInvalid: submitAttempted) {
+        <small class="text-red-500 font-medium text-xs flex items-center gap-1 mt-0.5">
+          <i class="pi pi-exclamation-circle text-xs"></i> Debe asignar al menos 1 hora.
+        </small>
+        }
+      </div>
+    </div>
+
+    <!-- Descripción -->
+    <div class="flex flex-col gap-1.5">
+      <label class="font-bold text-slate-700 text-xs uppercase tracking-wider">
+        Descripción de la Actividad <span class="text-red-500">*</span>
+      </label>
+      <textarea pTextarea formControlName="descripcion" rows="3"
+        placeholder="Detalla los objetivos, metodología o instrucciones de la actividad..."
+        [class.ng-invalid]="form.get('descripcion') | fieldInvalid: submitAttempted"
+        [class.ng-dirty]="form.get('descripcion') | fieldInvalid: submitAttempted"
+        class="w-full bg-slate-50 border border-slate-300 text-slate-800 focus:bg-white focus:border-[var(--p-primary-entidad-500)] focus:ring-2 focus:ring-[var(--p-primary-entidad-500)]/20 rounded-xl p-3 transition-all hover:border-slate-400 text-sm shadow-sm"></textarea>
+      @if (form.get('descripcion') | fieldInvalid: submitAttempted) {
+      <small class="text-red-500 font-medium text-xs flex items-center gap-1 mt-0.5">
+        <i class="pi pi-exclamation-circle text-xs"></i> La descripción es requerida.
+      </small>
+      }
+    </div>
+
+    <!-- Fechas y horas de Inicio y Fin -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div class="flex flex-col gap-1.5">
+        <label class="font-bold text-slate-700 text-xs uppercase tracking-wider">
+          Fecha y Hora de Inicio <span class="text-red-500">*</span>
+        </label>
+        <p-datepicker formControlName="horaInicio" [showTime]="true" [showIcon]="true" dateFormat="dd/mm/yy"
+          hourFormat="12" appendTo="body" placeholder="dd/mm/aaaa --:--"
+          [class.ng-invalid]="form.get('horaInicio') | fieldInvalid: submitAttempted"
+          [class.ng-dirty]="form.get('horaInicio') | fieldInvalid: submitAttempted" styleClass="w-full shadow-sm"
+          inputStyleClass="bg-slate-50 border border-slate-300 text-slate-800 focus:bg-white focus:border-[var(--p-primary-entidad-500)] focus:ring-2 focus:ring-[var(--p-primary-entidad-500)]/20 rounded-l-xl p-3 transition-all hover:border-slate-400 text-sm"></p-datepicker>
+        @if (form.get('horaInicio') | fieldInvalid: submitAttempted) {
+        <small class="text-red-500 font-medium text-xs flex items-center gap-1 mt-0.5">
+          <i class="pi pi-exclamation-circle text-xs"></i> Fecha y hora de inicio requerida.
+        </small>
+        }
+      </div>
+
+      <div class="flex flex-col gap-1.5">
+        <label class="font-bold text-slate-700 text-xs uppercase tracking-wider">
+          Fecha y Hora de Fin <span class="text-red-500">*</span>
+        </label>
+        <p-datepicker formControlName="horaFin" [showTime]="true" [showIcon]="true" dateFormat="dd/mm/yy"
+          hourFormat="12" appendTo="body" placeholder="dd/mm/aaaa --:--"
+          [class.ng-invalid]="form.get('horaFin') | fieldInvalid: submitAttempted"
+          [class.ng-dirty]="form.get('horaFin') | fieldInvalid: submitAttempted" styleClass="w-full shadow-sm"
+          inputStyleClass="bg-slate-50 border border-slate-300 text-slate-800 focus:bg-white focus:border-[var(--p-primary-entidad-500)] focus:ring-2 focus:ring-[var(--p-primary-entidad-500)]/20 rounded-l-xl p-3 transition-all hover:border-slate-400 text-sm"></p-datepicker>
+        @if (form.get('horaFin') | fieldInvalid: submitAttempted) {
+        <small class="text-red-500 font-medium text-xs flex items-center gap-1 mt-0.5">
+          <i class="pi pi-exclamation-circle text-xs"></i> Fecha y hora de fin requerida.
+        </small>
+        }
+      </div>
+    </div>
+
+  </form>
+
+  <div class="flex justify-end gap-3 mt-4 pt-4 border-t border-slate-100">
+    <p-button label="Cancelar" severity="secondary" [text]="true" (onClick)="cancelar()"
+      styleClass="hover:bg-slate-100 !rounded-xl px-4 py-2 font-semibold text-sm transition-all"></p-button>
+    <p-button [label]="isEdit ? 'Actualizar Actividad' : 'Guardar Actividad'"
+      [icon]="isEdit ? 'pi pi-check' : 'pi pi-plus'" [loading]="loading" (onClick)="guardar()"
+      styleClass="!bg-[var(--p-primary-entidad-600)] !border-[var(--p-primary-entidad-600)] shadow-md shadow-blue-100 !rounded-xl px-6 py-2.5 font-bold text-sm text-white transition-all hover:-translate-y-0.5"></p-button>
+  </div>
+</div>

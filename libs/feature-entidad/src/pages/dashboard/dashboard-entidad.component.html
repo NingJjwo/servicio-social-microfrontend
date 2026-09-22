@@ -1,0 +1,9 @@
+<div class="min-h-screen bg-slate-50/50 flex flex-col">
+  <app-navbar-entidad></app-navbar-entidad>
+
+  <main class="flex-1 overflow-x-hidden p-4 md:p-8 xl:px-12 max-w-[1920px] mx-auto w-full">
+    <p-toast position="top-right"></p-toast>
+    <router-outlet></router-outlet>
+  </main>
+  <app-chat-widget></app-chat-widget>
+</div>

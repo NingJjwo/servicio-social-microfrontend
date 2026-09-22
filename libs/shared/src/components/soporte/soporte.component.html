@@ -1,0 +1,313 @@
+<div class="soporte-shell">
+  <section class="relative overflow-hidden">
+    
+    <div class="absolute inset-0 bg-gradient-to-br from-purple-900 via-purple-700 to-indigo-500"></div>
+    
+    <div class="absolute inset-0 opacity-[0.05]"
+      style="background-image: linear-gradient(rgba(255,255,255,.5) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.5) 1px, transparent 1px); background-size: 32px 32px;"></div>
+    
+    <div class="absolute -top-16 -right-16 w-72 h-72 rounded-full bg-white/5 blur-3xl pointer-events-none"></div>
+    <div class="absolute bottom-0 left-1/4 w-48 h-48 rounded-full bg-indigo-400/20 blur-3xl pointer-events-none"></div>
+
+    <div class="relative z-10 max-w-[1400px] mx-auto px-5 md:px-7 py-10 md:py-14 flex flex-col md:flex-row md:items-center gap-6 md:justify-between">
+      <div>
+        <p class="text-[10px] font-black uppercase tracking-[0.3em] text-purple-300 mb-3">Soporte y Ayuda</p>
+        <h1 class="text-3xl md:text-4xl font-black text-white tracking-tight leading-none mb-3">Centro de Soporte</h1>
+        <p class="text-purple-200 font-medium text-sm max-w-md leading-relaxed">
+          Reporta incidencias técnicas o dudas administrativas. Recibe atención oportuna y trazable.
+        </p>
+      </div>
+      
+      <div class="flex gap-3 flex-wrap">
+        <div class="px-4 py-2.5 rounded-2xl bg-white/10 border border-white/15 backdrop-blur-sm">
+          <p class="text-[9px] font-black text-white/60 uppercase tracking-widest mb-0.5">Mis Tickets</p>
+          <p class="text-xl font-black text-white leading-none">{{ myTickets().length }}</p>
+        </div>
+        <div class="px-4 py-2.5 rounded-2xl bg-white/10 border border-white/15 backdrop-blur-sm">
+          <p class="text-[9px] font-black text-white/60 uppercase tracking-widest mb-0.5">Abiertos</p>
+          <p class="text-xl font-black text-emerald-300 leading-none">{{ openTickets() }}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  
+  <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+
+      
+      <div class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden flex flex-col h-fit">
+        
+        <div class="h-1 bg-gradient-to-r from-purple-600 to-indigo-600"></div>
+
+        <div class="p-6 md:p-8">
+          
+          <div class="flex items-center gap-4 mb-8">
+            <div class="w-11 h-11 rounded-xl bg-purple-50 flex items-center justify-center flex-shrink-0">
+              <i class="pi pi-file-edit text-purple-600 text-lg"></i>
+            </div>
+            <div>
+              <h2 class="text-lg font-black text-slate-800 leading-tight">Crear Ticket de Soporte</h2>
+              <p class="text-slate-400 text-[11px] font-bold uppercase tracking-wider mt-0.5">Describe tu problema</p>
+            </div>
+          </div>
+
+          <form [formGroup]="reportForm" (ngSubmit)="submitReport()" class="space-y-5">
+
+            
+            <div class="flex flex-col gap-1.5">
+              <label class="text-[11px] font-black text-slate-500 uppercase tracking-wider">Tipo de Problema</label>
+              <p-select [options]="problemTypes()" formControlName="problemType"
+                optionLabel="label" optionValue="value"
+                placeholder="Selecciona el tipo de problema"
+                styleClass="w-full !rounded-xl !border-2 !border-slate-100 hover:!border-purple-300 !transition-all"
+                [showClear]="true" />
+              @if (reportForm.get('problemType')?.touched && reportForm.get('problemType')?.invalid) {
+                <small class="text-rose-500 font-bold flex items-center gap-1">
+                  <i class="pi pi-exclamation-circle text-xs"></i> Selecciona un tipo de problema
+                </small>
+              }
+            </div>
+
+            
+            <div class="flex flex-col gap-1.5">
+              <label class="text-[11px] font-black text-slate-500 uppercase tracking-wider">Descripción</label>
+              <textarea pTextarea formControlName="description" rows="5"
+                class="w-full rounded-xl border-2 border-slate-100 px-4 py-3 focus:border-purple-400 focus:outline-none transition-all text-sm font-medium resize-none text-slate-700 placeholder:text-slate-300"
+                placeholder="Describe el incidente o la duda con el mayor detalle posible..."></textarea>
+              @if (reportForm.get('description')?.touched && reportForm.get('description')?.invalid) {
+                <small class="text-rose-500 font-bold flex items-center gap-1">
+                  <i class="pi pi-exclamation-circle text-xs"></i> La descripción es obligatoria
+                </small>
+              }
+            </div>
+
+            
+            <div class="flex flex-col gap-1.5">
+              <label class="text-[11px] font-black text-slate-500 uppercase tracking-wider">
+                Evidencia <span class="text-slate-300 normal-case font-medium">(opcional)</span>
+              </label>
+              <div class="relative">
+                <i class="pi pi-link absolute left-3 top-1/2 -translate-y-1/2 text-slate-300 text-sm pointer-events-none"></i>
+                <input pInputText formControlName="evidence"
+                  class="h-11 w-full rounded-xl border-2 border-slate-100 pl-9 pr-4 focus:border-purple-400 transition-all text-sm font-medium text-slate-700 focus:outline-none"
+                  placeholder="URL o referencia de la evidencia adjunta" />
+              </div>
+            </div>
+
+            
+            <div class="flex flex-col gap-1.5">
+              <label class="text-[11px] font-black text-slate-500 uppercase tracking-wider">Prioridad</label>
+              <div class="grid grid-cols-3 gap-3">
+                @for (p of priorityButtons(); track p.value) {
+                  <button type="button" (click)="selectPriority(p.value)"
+                    [class]="p.className">
+                    <i [class]="p.iconClass" class="text-sm"></i>
+                    {{ p.label }}
+                  </button>
+                }
+              </div>
+            </div>
+
+            
+            <div class="flex justify-end pt-2">
+              <button pButton type="submit"
+                class="h-11 px-8 rounded-xl font-bold text-sm bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-lg shadow-purple-200 hover:shadow-purple-300 hover:-translate-y-0.5 transition-all duration-200"
+                [disabled]="submitting()"
+                [icon]="submitting() ? 'pi pi-spinner pi-spin' : 'pi pi-send'"
+                [label]="submitting() ? 'Enviando...' : 'Enviar Ticket'">
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      
+      <div class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden flex flex-col">
+        
+        <div class="h-1 bg-gradient-to-r from-indigo-500 to-purple-600"></div>
+
+        <div class="p-6 md:p-8 flex flex-col flex-1">
+          
+          <div class="flex items-center justify-between gap-4 mb-6">
+            <div class="flex items-center gap-4">
+              <div class="w-11 h-11 rounded-xl bg-indigo-50 flex items-center justify-center flex-shrink-0">
+                <i class="pi pi-ticket text-indigo-500 text-lg"></i>
+              </div>
+              <div>
+                <h2 class="text-lg font-black text-slate-800 leading-tight">Mis Tickets</h2>
+                <p class="text-slate-400 text-[11px] font-bold uppercase tracking-wider mt-0.5">Historial de solicitudes</p>
+              </div>
+            </div>
+            <button pButton icon="pi pi-refresh" [text]="true" (click)="loadMyTickets()"
+              class="!text-slate-400 hover:!text-purple-600 transition-colors rounded-xl"
+              pTooltip="Actualizar lista" tooltipPosition="left">
+            </button>
+          </div>
+
+          
+          <div class="flex-1">
+            <p-table [value]="myTickets()" [loading]="loading()" styleClass="p-datatable-sm"
+              responsiveLayout="scroll" [paginator]="myTickets().length > 5" [rows]="5">
+              <ng-template pTemplate="header">
+                <tr>
+                  <th class="!text-[10px] !font-black !uppercase !tracking-wider !text-slate-400 !bg-slate-50/80 !py-3 !pl-5 !rounded-l-xl !border-0">Número</th>
+                  <th class="!text-[10px] !font-black !uppercase !tracking-wider !text-slate-400 !bg-slate-50/80 !py-3 !border-0">Tipo</th>
+                  <th class="!text-[10px] !font-black !uppercase !tracking-wider !text-slate-400 !bg-slate-50/80 !py-3 !border-0">Prioridad</th>
+                  <th class="!text-[10px] !font-black !uppercase !tracking-wider !text-slate-400 !bg-slate-50/80 !py-3 !border-0">Estado</th>
+                  <th class="!text-[10px] !font-black !uppercase !tracking-wider !text-slate-400 !bg-slate-50/80 !py-3 !border-0">Fecha</th>
+                  <th class="!bg-slate-50/80 !py-3 !pr-5 !rounded-r-xl !border-0"></th>
+                </tr>
+              </ng-template>
+              <ng-template pTemplate="body" let-ticket>
+                <tr class="group hover:bg-purple-50/40 transition-colors duration-150 cursor-pointer border-b border-slate-50"
+                  (click)="openDetail(ticket)">
+                  <td class="!py-3.5 !pl-5 !border-0">
+                    <span class="text-sm font-black text-purple-700">{{ ticket.trackingNumber }}</span>
+                  </td>
+                  <td class="!py-3.5 !border-0">
+                    <span class="text-xs font-semibold text-slate-600">{{ ticket.problemType }}</span>
+                  </td>
+                  <td class="!py-3.5 !border-0">
+                    <p-tag [value]="ticket.priority" [severity]="prioritySeverityMap[ticket.priority]"
+                      styleClass="!text-[10px] !font-black !rounded-lg" />
+                  </td>
+                  <td class="!py-3.5 !border-0">
+                    <p-tag [value]="stateLabelMap[ticket.state]" [severity]="stateSeverityMap[ticket.state]"
+                      styleClass="!text-[10px] !font-black !rounded-lg" />
+                  </td>
+                  <td class="!py-3.5 !border-0">
+                    <span class="text-xs font-medium text-slate-400">{{ formatShortDate(ticket.createdAt) }}</span>
+                  </td>
+                  <td class="!py-3.5 !pr-5 !border-0 text-right">
+                    <button pButton icon="pi pi-eye" [text]="true" severity="secondary"
+                      class="!w-7 !h-7 !rounded-lg group-hover:!text-purple-600 transition-colors">
+                    </button>
+                  </td>
+                </tr>
+              </ng-template>
+              <ng-template pTemplate="emptymessage">
+                <tr>
+                  <td colspan="6" class="!py-16 !text-center !border-0">
+                    <div class="flex flex-col items-center gap-4">
+                      <div class="w-16 h-16 rounded-2xl bg-slate-50 border-2 border-dashed border-slate-200 flex items-center justify-center">
+                        <i class="pi pi-ticket text-2xl text-slate-300"></i>
+                      </div>
+                      <div>
+                        <p class="text-slate-500 font-bold text-sm">Sin tickets todavía</p>
+                        <p class="text-slate-400 font-medium text-xs mt-1">Crea tu primer reporte usando el formulario</p>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+              </ng-template>
+            </p-table>
+          </div>
+        </div>
+      </div>
+
+    </div>
+</div>
+
+
+<p-dialog [(visible)]="createdVisible" [modal]="true" [draggable]="false" [resizable]="false"
+  styleClass="w-[90vw] max-w-md !rounded-2xl overflow-hidden" appendTo="body" [closable]="false">
+  @if (justCreated(); as t) {
+    <div class="flex flex-col items-center text-center pt-2 pb-4 px-2">
+      
+      <div class="w-16 h-16 rounded-full bg-gradient-to-br from-emerald-400 to-teal-500 flex items-center justify-center mb-5 shadow-lg shadow-emerald-200">
+        <i class="pi pi-check text-white text-2xl font-bold"></i>
+      </div>
+      <h2 class="text-2xl font-black text-slate-800 mb-1">¡Ticket Registrado!</h2>
+      <p class="text-slate-400 font-medium text-sm mb-6 leading-relaxed max-w-xs">
+        Guarda tu número de seguimiento para darle trazabilidad a tu solicitud.
+      </p>
+
+      
+      <div class="w-full p-5 rounded-2xl bg-gradient-to-r from-purple-600 to-indigo-600 text-white mb-4 shadow-lg shadow-purple-200">
+        <p class="text-[10px] font-black uppercase tracking-widest text-purple-200 mb-1">Número de Seguimiento</p>
+        <p class="text-3xl font-black tracking-tight">{{ t.trackingNumber }}</p>
+      </div>
+
+      
+      <div class="flex items-center justify-between w-full text-left px-1 mb-6">
+        <div>
+          <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Prioridad</p>
+          <p-tag [value]="t.priority" [severity]="prioritySeverityMap[t.priority]" styleClass="!rounded-lg" />
+        </div>
+        <div class="text-right">
+          <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Respuesta estimada</p>
+          <p class="text-sm font-black text-slate-700">{{ t.estimatedResponseTime }}</p>
+        </div>
+      </div>
+
+      <button pButton label="Entendido" icon="pi pi-check" (click)="closeCreated()"
+        class="w-full h-12 rounded-xl font-bold bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-lg shadow-purple-200 hover:shadow-purple-300 transition-all">
+      </button>
+    </div>
+  }
+</p-dialog>
+
+
+<p-dialog [(visible)]="detailVisible" [modal]="true" [draggable]="false" [resizable]="false"
+  styleClass="w-[90vw] max-w-2xl !rounded-2xl overflow-hidden" appendTo="body">
+  @if (selectedTicket(); as t) {
+    <div class="pt-1">
+      
+      <div class="flex items-start justify-between gap-4 mb-5">
+        <div>
+          <p class="text-[10px] font-black text-purple-500 uppercase tracking-widest mb-1">{{ t.trackingNumber }}</p>
+          <h2 class="text-xl font-black text-slate-800 leading-tight">{{ t.problemType }}</h2>
+        </div>
+        <div class="flex flex-col items-end gap-1.5 flex-shrink-0">
+          <p-tag [value]="stateLabelMap[t.state]" [severity]="stateSeverityMap[t.state]" styleClass="!rounded-lg" />
+          <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+            <i class="pi pi-flag text-[9px] mr-0.5"></i>Prioridad {{ t.priority }}
+          </span>
+        </div>
+      </div>
+
+      
+      <div class="p-4 rounded-xl bg-slate-50 border border-slate-100 mb-5">
+        <p class="text-sm font-medium text-slate-600 leading-relaxed">{{ t.description }}</p>
+        @if (t.evidence) {
+          <div class="flex items-center gap-1.5 mt-3 pt-3 border-t border-slate-200">
+            <i class="pi pi-paperclip text-purple-400 text-xs"></i>
+            <span class="text-xs font-bold text-purple-600">{{ t.evidence }}</span>
+          </div>
+        }
+      </div>
+
+      
+      <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-3">Historial de Interacciones</p>
+      <div class="space-y-2.5 max-h-72 overflow-y-auto pr-1">
+        @for (interaction of t.interactions; track interaction.id) {
+          <div [class]="interaction.isSystem
+            ? 'p-3.5 rounded-xl bg-slate-50 border border-slate-100'
+            : 'p-3.5 rounded-xl bg-white border border-slate-100 shadow-sm'">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-xs font-black text-slate-700 flex items-center gap-1.5">
+                <i [class]="interaction.isSystem ? 'pi pi-cog text-slate-400' : 'pi pi-user text-purple-500'"></i>
+                {{ interaction.authorName }}
+              </span>
+              <span class="text-[10px] font-medium text-slate-400">{{ formatShortDate(interaction.createdAt) }}</span>
+            </div>
+            <p class="text-sm font-medium text-slate-600 leading-relaxed">{{ interaction.message }}</p>
+          </div>
+        } @empty {
+          <div class="py-8 text-center">
+            <i class="pi pi-comments text-3xl text-slate-200 block mb-2"></i>
+            <p class="text-sm text-slate-400 font-medium">Sin interacciones todavía.</p>
+          </div>
+        }
+      </div>
+
+      <ng-template pTemplate="footer">
+        <div class="flex justify-end pt-4 border-t border-slate-100 mt-4">
+          <button pButton label="Cerrar" icon="pi pi-times" [text]="true" severity="secondary"
+            (click)="detailVisible.set(false)" class="rounded-xl font-bold px-6">
+          </button>
+        </div>
+      </ng-template>
+    </div>
+  }
+</p-dialog>

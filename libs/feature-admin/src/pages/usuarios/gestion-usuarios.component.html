@@ -1,0 +1,112 @@
+<div class="space-y-6 animate-fade-in">
+  <p-confirmDialog></p-confirmDialog>
+  <div
+    class="flex justify-between items-center bg-white/80 backdrop-blur-md p-8 rounded-3xl shadow-xl shadow-slate-200/50 border border-white">
+    <div>
+      <h1 class="text-3xl font-black text-slate-900 tracking-tight">Gestión de Usuarios</h1>
+      <p class="text-slate-500 mt-1 italic">Administración centralizada de identidades y privilegios</p>
+    </div>
+    <div class="flex gap-3 items-center">
+      <p-button label="Agregar usuario" icon="pi pi-user-plus" severity="success" (onClick)="addUser()"
+        styleClass="!h-11 !rounded-xl !border-slate-200 !bg-white !px-4 !font-bold !text-slate-700 shadow-sm shadow-slate-200/70 transition-all hover:!-translate-y-0.5 hover:!border-slate-300 hover:!bg-slate-50 hover:shadow-md" />
+      <span class="p-input-icon-left">
+        <i class="pi pi-search text-slate-400"></i>
+        <input pInputText type="text" placeholder="Buscar por nombre o correo..."
+          class="p-inputtext-sm rounded-xl border-slate-200 w-64 shadow-inner bg-slate-50/50 focus:bg-white transition-all" />
+      </span>
+    </div>
+  </div>
+
+  <div class="bg-white rounded-3xl shadow-2xl shadow-slate-200/50 border border-slate-100 overflow-hidden">
+    <p-table [value]="usuarios()" [rows]="10" [paginator]="true" [loading]="isLoading()"
+      [globalFilterFields]="['nombres', 'apellidos', 'correo']" styleClass="p-datatable-gridlines p-datatable-sm"
+      [responsiveLayout]="'scroll'">
+      <ng-template pTemplate="header">
+        <tr class="bg-slate-50/80">
+          <th class="px-6 py-5 text-slate-600 font-bold uppercase text-[10px] tracking-widest border-none">Perfil de
+            Usuario</th>
+          <th class="px-6 py-5 text-slate-600 font-bold uppercase text-[10px] tracking-widest border-none">Correo
+            Institucional</th>
+          <th class="px-6 py-5 text-slate-600 font-bold uppercase text-[10px] tracking-widest border-none">Atribuciones
+          </th>
+          <th class="px-6 py-5 text-slate-600 font-bold uppercase text-[10px] tracking-widest border-none">Estado
+          </th>
+          <th
+            class="px-6 py-5 text-slate-600 font-bold uppercase text-[10px] tracking-widest border-none text-center w-40">
+            Acciones</th>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="body" let-usuario>
+        <tr [class.opacity-50]="esDesactivado(usuario)" [class.grayscale]="esDesactivado(usuario)"
+          class="hover:bg-slate-50/30 transition-all border-b border-slate-50">
+          <td class="px-6 py-4 border-none">
+            <div class="flex items-center gap-4">
+              <div
+                class="w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-500 to-blue-600 flex items-center justify-center text-white font-black shadow-lg shadow-indigo-100 ring-4 ring-indigo-50">
+                {{usuario.nombres?.charAt(0) || 'U'}}{{usuario.apellidos?.charAt(0) || ''}}
+              </div>
+              <div class="flex flex-col">
+                <span class="font-bold text-slate-900 leading-tight">{{usuario.nombres}} {{usuario.apellidos}}</span>
+                @if (esDesactivado(usuario)) {
+                <span class="text-[10px] text-rose-500 font-bold tracking-tighter uppercase mt-0.5"><i
+                    class="pi pi-lock mr-1"></i>Desactivado</span>
+                } @else {
+                <span class="text-[10px] text-indigo-500 font-bold tracking-tighter uppercase mt-0.5">Activo en
+                  Sistema</span>
+                }
+              </div>
+            </div>
+          </td>
+          <td class="px-6 py-4 border-none">
+            <div class="flex items-center gap-2 text-slate-600">
+              <span class="font-medium text-sm">{{usuario.correo}}</span>
+            </div>
+          </td>
+          <td class="px-6 py-4 border-none">
+            <div class="flex flex-wrap gap-1.5">
+              @for (role of usuario.roles; track role) {
+              <p-tag [value]="role" [severity]="getRoleSeverity(role)"
+                class="font-black text-[9px] uppercase border-none shadow-sm" />
+              }
+            </div>
+          </td>
+          <td class="px-6 py-4 border-none">
+            <p-tag [value]="esDesactivado(usuario) ? 'Desactivado' : 'Activo'"
+              [severity]="esDesactivado(usuario) ? 'danger' : 'success'"
+              [icon]="esDesactivado(usuario) ? 'pi pi-lock' : 'pi pi-check-circle'"
+              class="font-black text-[9px] uppercase border-none shadow-sm" />
+          </td>
+          <td class="px-6 py-4 border-none">
+            <div class="flex justify-center gap-1">
+              <p-button icon="pi pi-user-edit" [rounded]="true" [text]="true" severity="info" pTooltip="Editar roles"
+                tooltipPosition="left" (onClick)="editUserRoles(usuario)" [disabled]="esDesactivado(usuario)"
+                class="hover:scale-110 transition-transform" />
+              <p-button icon="pi pi-lock" [rounded]="true" [text]="true" severity="danger" pTooltip="Revocar Acceso"
+                tooltipPosition="left" (onClick)="confirmRevoke(usuario)" [disabled]="esDesactivado(usuario)"
+                class="hover:scale-110 transition-transform" />
+            </div>
+          </td>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="emptymessage">
+        <tr>
+          <td colspan="4" class="text-center py-20 bg-slate-50/20">
+            <div class="flex flex-col items-center gap-4">
+              <div
+                class="w-20 h-20 bg-white rounded-full flex items-center justify-center shadow-xl shadow-slate-100 border border-slate-50">
+                <i class="pi pi-users text-4xl text-slate-200"></i>
+              </div>
+              <div class="space-y-1">
+                <p class="text-slate-900 font-bold text-lg">No se detectaron usuarios</p>
+                <p class="text-slate-400 text-sm max-w-xs mx-auto">Verifique la conexión con Keycloak o la base de datos
+                  local</p>
+              </div>
+            </div>
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+</div>

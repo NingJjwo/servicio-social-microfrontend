@@ -1,0 +1,117 @@
+<!-- ===== NAVBAR PRINCIPAL ===== -->
+<div class="navbar-wrapper sticky top-0 z-20 bg-white/80 backdrop-blur-md border-b border-slate-100 shadow-sm">
+  <div class="navbar-inner px-4 md:px-6 py-3 flex items-center justify-between">
+
+    <!-- BRAND -->
+    <div class="flex items-center gap-3 cursor-pointer shrink-0" routerLink="/coordinador/inicio">
+      <div class="w-8 h-8 rounded-lg bg-[var(--p-coordinator-primary)] flex items-center justify-center shadow-sm">
+        <i class="pi pi-users text-white text-sm"></i>
+      </div>
+      <span class="text-sm font-bold text-slate-700 tracking-tight hidden sm:block">Servicio Social</span>
+    </div>
+
+    <!-- NAV ITEMS — desktop (md+) -->
+    <nav class="hidden md:flex items-center gap-0.5 mx-4 overflow-x-auto">
+      <div class="h-6 w-px bg-slate-200 mr-2 shrink-0"></div>
+      @for (item of navItems; track item.route) {
+        <button [routerLink]="item.route" routerLinkActive="nav-active"
+          class="nav-btn flex items-center gap-2 px-2.5 py-2 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-50 transition-all group shrink-0">
+          <i [class]="item.icon + ' text-sm group-hover:scale-110 transition-transform'"></i>
+          <span class="text-[11px] font-bold tracking-tight hidden xl:block whitespace-nowrap">{{ item.label }}</span>
+        </button>
+      }
+    </nav>
+
+    <!-- RIGHT ACTIONS -->
+    <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+
+      <!-- Notifications -->
+      <app-notification-center rol="Coordinador"></app-notification-center>
+
+      <div class="w-px h-5 bg-slate-200 hidden md:block"></div>
+
+      <!-- User info + avatar — desktop -->
+      <div class="hidden md:flex items-center gap-3 pl-1">
+        <div class="flex-col text-right hidden lg:flex">
+          <span class="text-[11px] font-bold text-slate-700 leading-none">
+            {{ authService.currentUser()?.name || 'Usuario' }}
+          </span>
+          <span class="text-[9px] font-medium text-slate-400 uppercase tracking-wide mt-0.5">Coordinador</span>
+        </div>
+
+        <div class="w-8 h-8 rounded-full bg-gradient-to-br from-[var(--p-coordinator-primary)] to-[var(--p-coordinator-primary)]/80 flex items-center justify-center text-white text-xs font-bold shadow-sm overflow-hidden">
+          @if (iniciales()) {
+            <span>{{ iniciales() }}</span>
+          } @else {
+            <i class="pi pi-user text-xs"></i>
+          }
+        </div>
+
+        <button (click)="onLogout()"
+          class="w-8 h-8 rounded-lg bg-red-50 text-red-500 hover:bg-red-500 hover:text-white transition-all duration-300 flex items-center justify-center group"
+          pTooltip="Cerrar Sesión" tooltipPosition="bottom">
+          <i class="pi pi-sign-out text-sm group-hover:translate-x-0.5 transition-transform"></i>
+        </button>
+      </div>
+
+      <!-- Hamburger — mobile only -->
+      <button (click)="toggleMobileMenu()" class="mobile-menu-btn md:hidden flex flex-col items-center justify-center w-9 h-9 rounded-lg hover:bg-slate-100 transition-colors gap-1.5" aria-label="Menú">
+        <span class="hamburger-bar" [class.open]="mobileMenuOpen()"></span>
+        <span class="hamburger-bar mid" [class.open]="mobileMenuOpen()"></span>
+        <span class="hamburger-bar" [class.open]="mobileMenuOpen()"></span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== OVERLAY ===== -->
+@if (mobileMenuOpen()) {
+  <div class="mobile-overlay" (click)="closeMobileMenu()"></div>
+}
+
+<!-- ===== MOBILE DRAWER ===== -->
+<div class="mobile-drawer" [class.open]="mobileMenuOpen()">
+  <!-- Header del drawer -->
+  <div class="drawer-header">
+    <div class="flex items-center gap-3">
+      <div class="w-9 h-9 rounded-full bg-gradient-to-br from-[var(--p-coordinator-primary)] to-[var(--p-coordinator-primary)]/80 flex items-center justify-center text-white text-sm font-bold shadow-sm overflow-hidden">
+        @if (iniciales()) {
+          <span>{{ iniciales() }}</span>
+        } @else {
+          <i class="pi pi-user text-sm"></i>
+        }
+      </div>
+      <div class="flex flex-col">
+        <span class="text-sm font-bold text-slate-800 leading-none">{{ authService.currentUser()?.name || 'Usuario' }}</span>
+        <span class="text-[10px] font-semibold uppercase tracking-wider mt-0.5" style="color: var(--p-coordinator-primary)">Coordinador</span>
+      </div>
+    </div>
+    <button (click)="closeMobileMenu()" class="w-8 h-8 rounded-lg bg-slate-100 text-slate-500 hover:bg-slate-200 flex items-center justify-center transition-colors">
+      <i class="pi pi-times text-sm"></i>
+    </button>
+  </div>
+
+  <!-- Nav items del drawer -->
+  <nav class="drawer-nav">
+    <p class="drawer-section-label">Navegación</p>
+    @for (item of navItems; track item.route) {
+      <button [routerLink]="item.route" routerLinkActive="drawer-nav-active"
+        (click)="closeMobileMenu()"
+        class="drawer-nav-item">
+        <div class="drawer-nav-icon">
+          <i [class]="item.icon"></i>
+        </div>
+        <span class="text-sm font-semibold">{{ item.label }}</span>
+        <i class="pi pi-chevron-right text-slate-300 text-xs ml-auto"></i>
+      </button>
+    }
+  </nav>
+
+  <!-- Footer del drawer -->
+  <div class="drawer-footer">
+    <button (click)="onLogout()" class="drawer-logout-btn">
+      <i class="pi pi-sign-out text-sm"></i>
+      <span class="text-sm font-semibold">Cerrar Sesión</span>
+    </button>
+  </div>
+</div>

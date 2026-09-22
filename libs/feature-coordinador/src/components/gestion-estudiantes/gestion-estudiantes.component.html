@@ -1,0 +1,186 @@
+<div class="flex flex-col gap-8 p-6 bg-slate-50/50">
+
+  <p-confirmDialog></p-confirmDialog>
+  <p-toast></p-toast>
+
+  <header class="flex flex-col md:flex-row md:items-center justify-between gap-6 pb-2">
+    <div>
+      <div class="flex items-center gap-2 mb-1">
+        <span class="px-2 py-0.5 bg-purple-100 text-purple-600 text-[10px] font-bold rounded-md uppercase tracking-wider">Gestión Institucional</span>
+      </div>
+      <h1 class="text-4xl font-black text-slate-900 tracking-tight">Estudiantes</h1>
+      <p class="text-slate-500 font-medium mt-1">Supervisión técnica de los <span class="text-slate-900 font-bold underline decoration-purple-500/30">{{ students().length }}</span> estudiantes vinculados</p>
+    </div>
+
+    <div class="flex items-center gap-4">
+      <button pButton icon="pi pi-download" label="Exportar" (click)="exportToCSV()"
+        class="p-button-outlined !border-slate-200 !text-slate-600 !rounded-2xl !h-12 !px-6 hover:!bg-white hover:!shadow-md transition-all font-bold"></button>
+      <button pButton icon="pi pi-file-excel" label="Cargar estudiantes" (click)="openImportarModal()"
+        class="p-button-outlined !border-purple-200 !text-purple-700 !rounded-2xl !h-12 !px-6 hover:!bg-purple-50 transition-all font-bold"></button>
+      <button pButton icon="pi pi-plus" label="Nuevo Estudiante" (click)="openRegistroModal()"
+        class="!bg-purple-900 !text-white !border-none !rounded-2xl !h-12 !px-8 hover:!bg-purple-800 transition-all shadow-xl shadow-purple-200 active:scale-95 font-bold"></button>
+    </div>
+  </header>
+
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+    @for (stat of stats(); track stat.label) {
+      <div
+        class="relative bg-white rounded-[2.5rem] p-8 border border-slate-100 shadow-sm flex flex-col gap-4 group hover:shadow-xl hover:-translate-y-1 transition-all duration-300 overflow-hidden">
+
+        <div class="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br opacity-[0.03] rounded-bl-full transition-opacity group-hover:opacity-[0.07]"
+             [ngClass]="'from-' + stat.color + '-600 to-transparent'"></div>
+
+        <div class="flex items-center justify-between w-full">
+          <div class="w-12 h-12 rounded-xl flex items-center justify-center shadow-inner"
+            [ngClass]="'bg-' + stat.color + '-50 text-' + stat.color + '-600'">
+            <i [class]="stat.icon + ' text-xl'"></i>
+          </div>
+          <span class="text-[10px] font-black text-slate-300 uppercase tracking-[0.2em]">{{ stat.label }}</span>
+        </div>
+
+        <div class="flex items-end justify-between">
+          <span class="text-5xl font-black text-slate-900 tracking-tighter">{{ stat.value }}</span>
+          <div class="flex items-center gap-1 text-[10px] font-bold" [ngClass]="'text-' + stat.color + '-500'">
+            <i class="pi pi-arrow-up-right"></i>
+            <span>Global</span>
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+
+  <div class="bg-white/60 backdrop-blur-xl rounded-[2.5rem] p-4 border border-white shadow-xl shadow-slate-200/50 flex flex-col lg:flex-row items-center gap-4">
+    <div class="flex-grow relative w-full">
+      <i class="pi pi-search absolute left-5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+      <input pInputText placeholder="Buscar estudiante por nombre o documento..."
+        [(ngModel)]="busqueda" (input)="loadEstudiantes()"
+        class="w-full !bg-white/80 !border-slate-100 !rounded-2xl !h-14 !pl-14 !text-slate-600 focus:!ring-4 focus:!ring-purple-50/50 !shadow-inner transition-all" />
+    </div>
+
+    <div class="flex items-center gap-3 w-full lg:w-auto">
+      <p-select [options]="statusOptions" placeholder="Estado" (onChange)="onFilter(dt, $event.value, 'estado')"
+        styleClass="!bg-white !border-slate-100 !rounded-2xl !h-14 !min-w-[180px] !shadow-sm !font-bold !text-slate-600"></p-select>
+      @if (grados().length > 0) {
+        <p-select [options]="grados()" optionLabel="label" optionValue="value"
+          [(ngModel)]="gradoSeleccionado" placeholder="Grado" (onChange)="loadEstudiantes()"
+          styleClass="!bg-white !border-slate-100 !rounded-2xl !h-14 !min-w-[180px] !shadow-sm !font-bold !text-slate-600"></p-select>
+      }
+      <button pButton icon="pi pi-filter-slash" (click)="resetFilters(dt)"
+        class="!bg-white !shadow-sm !border-slate-100 !text-slate-400 !rounded-2xl !h-14 !w-14 hover:!text-rose-500 transition-colors"
+        pTooltip="Limpiar filtros"></button>
+    </div>
+  </div>
+
+  <div class="bg-white rounded-[3rem] border border-slate-100 shadow-2xl shadow-slate-200/30 overflow-hidden mb-12">
+    <p-table #dt [value]="students()" [loading]="isLoading()" [rows]="8" [paginator]="true" [responsiveLayout]="'scroll'"
+      styleClass="p-datatable-lg custom-table">
+      <ng-template pTemplate="header">
+        <tr class="!bg-slate-50/80">
+          <th class="!bg-transparent !text-slate-400 !text-[10px] uppercase font-black tracking-[0.2em] !py-6 text-center" style="width: 5%">N°</th>
+          <th class="!bg-transparent !text-slate-400 !text-[10px] uppercase font-black tracking-[0.2em] !py-6 text-left" style="width: 23%">Estudiante</th>
+          <th class="!bg-transparent !text-slate-400 !text-[10px] uppercase font-black tracking-[0.2em] !py-6 text-left" style="width: 22%">Entidad Asignada</th>
+          <th class="!bg-transparent !text-slate-400 !text-[10px] uppercase font-black tracking-[0.2em] !py-6 text-center" style="width: 11%">Curso / Grado</th>
+          <th class="!bg-transparent !text-slate-400 !text-[10px] uppercase font-black tracking-[0.2em] !py-6 text-center" style="width: 9%">Horas</th>
+          <th class="!bg-transparent !text-slate-400 !text-[10px] uppercase font-black tracking-[0.2em] !py-6 text-center" style="width: 12%">Progreso</th>
+          <th class="!bg-transparent !text-slate-400 !text-[10px] uppercase font-black tracking-[0.2em] !py-6 text-center" style="width: 10%">Estado</th>
+          <th class="!bg-transparent !text-slate-400 !text-[10px] uppercase font-black tracking-[0.2em] !py-6 text-center" style="width: 8%">Acciones</th>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="body" let-est let-rowIndex="rowIndex">
+        <tr class="group hover:bg-slate-50/50 transition-all duration-200">
+          <td class="!py-6 text-center">
+            <span class="text-slate-400 font-bold text-xs">{{ rowIndex + 1 }}</span>
+          </td>
+          <td class="!py-6 text-left">
+            <div class="flex items-center gap-4">
+              <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-slate-100 to-slate-200 flex items-center justify-center text-slate-500 font-bold border border-slate-200/50 group-hover:scale-105 transition-transform">
+                {{ est.nombre.charAt(0) }}
+              </div>
+              <div class="flex flex-col">
+                <span class="font-bold text-slate-800 text-lg leading-tight">{{ est.nombre }}</span>
+                <span class="text-xs text-slate-400 font-medium lowercase">id: {{ est.estudianteId.split('-')[0] }}</span>
+              </div>
+            </div>
+          </td>
+          <td class="!py-6">
+            <div class="flex items-center gap-2">
+              <div class="w-2 h-2 rounded-full bg-slate-300"></div>
+              <span class="text-slate-600 font-bold hover:text-purple-600 transition-colors cursor-default">
+                {{ est.entidadNombre || 'Sin asignar' }}
+              </span>
+            </div>
+          </td>
+          <td class="!py-6">
+            <div class="flex justify-center">
+              <span class="px-3 py-1 bg-slate-100 text-slate-600 rounded-lg text-xs font-black uppercase tracking-wider">
+                {{ est.grado || 'Por asignar' }}
+              </span>
+            </div>
+          </td>
+          <td class="!py-6">
+            <div class="flex items-center justify-center gap-1.5">
+              <i class="pi pi-clock text-slate-300 text-xs"></i>
+              <span class="font-black text-slate-700">{{ est.horasValidadas }}/{{ est.horasTotales }}</span>
+            </div>
+          </td>
+          <td class="!py-6">
+            <div class="flex justify-center w-full">
+              <div class="flex flex-col gap-2 w-full max-w-[140px]">
+                <div class="flex justify-between items-center text-[10px] font-black uppercase tracking-tighter text-slate-400">
+                  <span>Completado</span>
+                  <span [ngClass]="'text-' + barSeverity(est.estado) + '-600'">{{ est.porcentajeProgreso }}%</span>
+                </div>
+                <p-progressBar [value]="est.porcentajeProgreso" [showValue]="false"
+                  [style]="{'height': '6px', 'border-radius': '10px', 'background': '#f1f5f9'}"
+                  [color]="'var(--p-' + barSeverity(est.estado) + '-500)'"></p-progressBar>
+              </div>
+            </div>
+          </td>
+          <td class="!py-6">
+            <div class="flex justify-center">
+              <div [ngClass]="trackingBadgeClass(est.estado)" class="px-4 py-1.5 rounded-full text-[11px] font-bold border flex items-center gap-2 w-max shadow-sm">
+                <i class="pi pi-circle-fill text-[8px]" [ngClass]="trackingDotClass(est.estado)"></i>
+                {{ est.estado }}
+              </div>
+            </div>
+          </td>
+          <td class="!py-6">
+            <div class="flex justify-center items-center gap-2">
+              @if (est.estado === 'Finalizado' && !est.validado) {
+                <button
+                  class="w-9 h-9 rounded-xl text-emerald-500 hover:text-emerald-700 hover:bg-emerald-50 transition-all inline-flex items-center justify-center border border-emerald-100"
+                  pTooltip="Validar Cumplimiento" tooltipPosition="left" (click)="validarCertificado(est.estudianteId)">
+                  <i class="pi pi-verified text-sm"></i>
+                </button>
+              } @else if (est.estado === 'Finalizado' && est.validado) {
+                <span
+                  class="px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-bold uppercase tracking-wider border border-emerald-100">
+                  Validado
+                </span>
+              }
+              <button
+                class="w-9 h-9 rounded-xl text-slate-400 hover:text-purple-600 hover:bg-purple-50 transition-all inline-flex items-center justify-center"
+                pTooltip="Ver Detalle" tooltipPosition="left" (click)="verBitacora(est.estudianteId)">
+                <i class="pi pi-arrow-up-right text-sm"></i>
+              </button>
+            </div>
+          </td>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="emptymessage">
+        <tr>
+          <td colspan="8" class="!py-20 text-center">
+            <div class="flex flex-col items-center gap-4 text-slate-300">
+              <i class="pi pi-search text-6xl"></i>
+              <p class="text-xl font-bold">No se encontraron estudiantes con esos criterios</p>
+            </div>
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+
+    <app-detalle-estudiante #detalleModal></app-detalle-estudiante>
+  </div>
+</div>

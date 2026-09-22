@@ -1,0 +1,1 @@
+export const HORAS_REQUERIDAS = 80;

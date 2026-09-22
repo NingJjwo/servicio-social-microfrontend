@@ -1,9 +1,6 @@
-export * from './lib/services/auth.service';
-export * from './lib/services/idle.service';
-export * from './lib/services/registration.service';
-export * from './lib/models/auth.model';
-export * from './lib/interceptors/auth.interceptor';
-export * from './lib/ui/session-timeout.component';
 export * from './lib/login-page/login-page.component';
-export * from './lib/register-page/register-page.component';
-export * from './lib/ui/register-form/register-form.component';
+export * from './lib/forgot-password/forgot-password.component';
+export * from './lib/reset-password/reset-password.component';
+export { RegisterFormComponent } from 'shared-auth';
+
+export * from './routes';

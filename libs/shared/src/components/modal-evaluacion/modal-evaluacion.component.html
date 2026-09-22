@@ -1,0 +1,65 @@
+<div class="evaluacion-container" [ngClass]="colorClass()">
+    <p class="mb-4 text-secondary">
+        Tu opinión es fundamental para mejorar la calidad del programa de servicio social. 
+        Por favor, califica de 1 a 5 estrellas cada aspecto:
+    </p>
+
+    <form [formGroup]="evaluacionForm" (ngSubmit)="enviar()" class="flex flex-col gap-6">
+        
+        <!-- Criterios de evaluación -->
+        @for (c of criterios; track c.field) {
+        <div class="criterio-row">
+            <label class="block font-medium mb-2">{{ c.label }}</label>
+            <div class="stars-container flex gap-2">
+                @for (star of [1,2,3,4,5]; track star) {
+                <i 
+                   class="pi cursor-pointer text-2xl transition-colors duration-200"
+                   [ngClass]="{
+                       'pi-star-fill text-yellow-500': star <= c.value,
+                       'pi-star text-gray-300': star > c.value
+                   }"
+                   (click)="setRating(c.field, star)">
+                </i>
+                }
+            </div>
+        </div>
+        }
+
+        <!-- Comentarios -->
+        <div class="comentario-section mt-2">
+            <label for="comentario" class="block font-medium mb-2">Comentarios adicionales (Opcional)</label>
+            <textarea 
+                id="comentario"
+                rows="4" 
+                pTextarea 
+                formControlName="comentario"
+                placeholder="Cuéntanos más sobre tu experiencia..."
+                class="w-full"
+                [autoResize]="true">
+            </textarea>
+            <small class="text-secondary block mt-1">
+                {{ evaluacionForm.get('comentario')?.value?.length || 0 }}/1000 caracteres.
+                Se filtrarán palabras inapropiadas.
+            </small>
+        </div>
+
+        <!-- Acciones -->
+        <div class="flex justify-end gap-3 mt-6 pt-4 border-t border-gray-200">
+            <p-button 
+                label="Cancelar" 
+                icon="pi pi-times" 
+                [text]="true" 
+                severity="secondary" 
+                (onClick)="cancelar()"
+                [disabled]="enviando()">
+            </p-button>
+            <p-button 
+                label="Enviar Evaluación" 
+                icon="pi pi-check" 
+                type="submit"
+                [loading]="enviando()"
+                [disabled]="evaluacionForm.invalid">
+            </p-button>
+        </div>
+    </form>
+</div>

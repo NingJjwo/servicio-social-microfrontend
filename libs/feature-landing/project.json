@@ -1,0 +1,12 @@
+{
+  "name": "feature-landing",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/feature-landing/src",
+  "prefix": "lib",
+  "tags": [
+    "scope:feature-landing",
+    "scope:feature"
+  ],
+  "projectType": "library",
+  "targets": {}
+}

@@ -8,15 +8,78 @@
     "skipLibCheck": true,
     "baseUrl": ".",
     "paths": {
-      "@components/*": ["src/app/components/*"],
-      "@env/*": ["src/environments/*"],
-      "@guards/*": ["src/app/core/guards/*"],
-      "@interceptors/*": ["src/app/core/interceptors/*"],
-      "@models/*": ["src/app/core/models/*"],
-      "@services/*": ["src/app/core/services/*"],
-      "@shared/resilience": ["libs/shared-resilience/src/index.ts"],
-      "feature-auth": ["libs/feature-auth/src/index.ts"],
-      "shared-ui": ["libs/shared-ui/src/index.ts"]
+      "@components/*": [
+        "libs/shared/src/components/*"
+      ],
+      "@modals/*": [
+        "libs/shared/src/components/*"
+      ],
+      "@env/*": [
+        "libs/shared-env/src/*"
+      ],
+      "@interceptors/*": [
+        "libs/shared/src/interceptors/*"
+      ],
+      "@models/*": [
+        "libs/shared/src/models/*"
+      ],
+      "@services/*": [
+        "libs/shared/src/services/*"
+      ],
+      "@shared": [
+        "libs/shared/src/index.ts"
+      ],
+      "@shared/*": [
+        "libs/shared/src/*"
+      ],
+      "shared": [
+        "libs/shared/src/index.ts"
+      ],
+      "@shared/resilience": [
+        "libs/shared-resilience/src/index.ts"
+      ],
+      "feature-auth": [
+        "libs/feature-auth/src/index.ts"
+      ],
+      "shared-ui": [
+        "libs/shared-ui/src/index.ts"
+      ],
+      "feature-admin": [
+        "libs/feature-admin/src/index.ts"
+      ],
+      "feature-admin/*": [
+        "libs/feature-admin/src/*"
+      ],
+      "feature-coordinador": [
+        "libs/feature-coordinador/src/index.ts"
+      ],
+      "feature-coordinador/*": [
+        "libs/feature-coordinador/src/*"
+      ],
+      "feature-entidad": [
+        "libs/feature-entidad/src/index.ts"
+      ],
+      "feature-entidad/*": [
+        "libs/feature-entidad/src/*"
+      ],
+      "feature-estudiante": [
+        "libs/feature-estudiante/src/index.ts"
+      ],
+      "feature-estudiante/*": [
+        "libs/feature-estudiante/src/*"
+      ],
+      "feature-landing": [
+        "libs/feature-landing/src/index.ts"
+      ],
+      "feature-landing/*": [
+        "libs/feature-landing/src/*"
+      ],
+      "shared-auth": [
+        "libs/shared-auth/src/index.ts"
+      ],
+      "shared-auth/*": [
+        "libs/shared-auth/src/*"
+      ]
     }
   }
 }

@@ -1,0 +1,12 @@
+{
+  "name": "feature-coordinador",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/feature-coordinador/src",
+  "prefix": "lib",
+  "tags": [
+    "scope:feature-coordinador",
+    "scope:feature"
+  ],
+  "projectType": "library",
+  "targets": {}
+}

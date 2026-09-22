@@ -1,0 +1,220 @@
+<div class="animate-fade-in space-y-8 pb-10">
+
+  <!-- HEADER -->
+  <header class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+    <div>
+      <p class="text-[10px] font-black uppercase tracking-[0.3em] text-teal-600 mb-2">Panel de Control · Entidad
+        Servicio Social</p>
+      <h1 class="text-4xl font-black text-slate-800 tracking-tight leading-none">Configuración</h1>
+      <p class="text-slate-400 font-medium text-sm mt-2">Gestiona tu perfil personal y la identidad visual de tu entidad
+      </p>
+    </div>
+  </header>
+
+  <div class="grid grid-cols-1 xl:grid-cols-12 gap-8 items-start">
+
+    <!-- LEFT COLUMN: MIS DATOS (5 cols on xl) -->
+    <div class="xl:col-span-6 bg-white rounded-3xl border border-slate-100 shadow-sm p-6 sm:p-8 flex flex-col">
+      <div class="flex items-center gap-4 mb-8">
+        <div class="w-12 h-12 rounded-2xl bg-teal-50 flex items-center justify-center text-teal-600">
+          <i class="pi pi-user text-xl font-bold"></i>
+        </div>
+        <div>
+          <h2 class="text-xl font-black text-slate-800 leading-tight">Mis Datos</h2>
+          <p class="text-slate-400 text-[11px] font-bold uppercase tracking-wider mt-1">Información personal y de
+            contacto</p>
+        </div>
+      </div>
+
+      <form [formGroup]="profileForm" (ngSubmit)="updateProfile()" class="space-y-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="flex flex-col gap-2">
+            <label class="text-xs font-black text-slate-500 uppercase tracking-wider ml-1">Nombres</label>
+            <input pInputText formControlName="nombres"
+              class="h-11 rounded-2xl border-2 border-slate-100 px-4 focus:border-teal-500 transition-all text-sm font-medium" />
+          </div>
+          <div class="flex flex-col gap-2">
+            <label class="text-xs font-black text-slate-500 uppercase tracking-wider ml-1">Apellidos</label>
+            <input pInputText formControlName="apellidos"
+              class="h-11 rounded-2xl border-2 border-slate-100 px-4 focus:border-teal-500 transition-all text-sm font-medium" />
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-2">
+          <label class="text-xs font-black text-slate-500 uppercase tracking-wider ml-1">Correo Electrónico</label>
+          <input pInputText formControlName="correo"
+            class="h-11 rounded-2xl border-2 border-slate-100 px-4 focus:border-teal-500 transition-all text-sm font-medium" />
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="flex flex-col gap-2">
+            <label class="text-xs font-black text-slate-500 uppercase tracking-wider ml-1">Teléfono</label>
+            <input pInputText formControlName="telefono"
+              class="h-11 rounded-2xl border-2 border-slate-100 px-4 focus:border-teal-500 transition-all text-sm font-medium" />
+          </div>
+          <div class="flex flex-col gap-2">
+            <label class="text-xs font-black text-slate-500 uppercase tracking-wider ml-1">Dirección</label>
+            <input pInputText formControlName="direccion"
+              class="h-11 rounded-2xl border-2 border-slate-100 px-4 focus:border-teal-500 transition-all text-sm font-medium" />
+          </div>
+        </div>
+
+        <div class="pt-4 border-t border-slate-50">
+          <div class="flex flex-col gap-2">
+            <label class="text-xs font-black text-slate-500 uppercase tracking-wider ml-1">Entidad que
+              representas</label>
+            <div
+              class="p-4 rounded-2xl bg-slate-50/70 border-2 border-slate-100 flex items-center justify-between gap-4">
+              <div class="flex items-center gap-3 min-w-0">
+                <div
+                  class="w-10 h-10 rounded-xl bg-teal-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+                  <i class="pi pi-building text-base"></i>
+                </div>
+                <div class="min-w-0">
+                  <h3 class="text-sm font-black text-slate-800 truncate">{{ entidadNombre() }}</h3>
+                  <p class="text-[11px] text-slate-400 font-medium truncate">
+                    @if (entidad()?.nit) { NIT: {{ entidad()?.nit }} · } {{ entidad()?.direccion || 'Entidad vinculada'
+                    }}
+                  </p>
+                </div>
+              </div>
+              <p-tag value="Activa" severity="success"
+                styleClass="!rounded-lg !text-[10px] uppercase font-black px-2.5"></p-tag>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex justify-end pt-4">
+          <button pButton type="submit" label="Guardar Cambios"
+            class="h-11 px-8 rounded-2xl font-bold text-sm bg-gradient-to-r from-teal-600 to-teal-700 text-white shadow-lg shadow-teal-200 hover:shadow-teal-300 hover:brightness-105 transition-all"
+            [disabled]="savingProfile()" [icon]="savingProfile() ? 'pi pi-spinner pi-spin' : 'pi pi-check'">
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- RIGHT COLUMN: IMAGEN DE LA ENTIDAD (7 cols on xl) -->
+    <div class="xl:col-span-6 bg-white rounded-3xl border border-slate-100 shadow-sm p-6 sm:p-8 flex flex-col gap-6">
+
+      <div class="flex items-center justify-between gap-4">
+        <div class="flex items-center gap-4">
+          <div class="w-12 h-12 rounded-2xl bg-teal-50 flex items-center justify-center text-teal-600">
+            <i class="pi pi-image text-xl font-bold"></i>
+          </div>
+          <div>
+            <h2 class="text-xl font-black text-slate-800 leading-tight">Imagen Institucional</h2>
+            <p class="text-slate-400 text-[11px] font-bold uppercase tracking-wider mt-1">Logo o foto representativa de
+              la entidad</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- RECOMMENDATION ALERT BANNER -->
+      <div class="p-4 bg-teal-50/80 rounded-2xl border border-teal-200/80 flex items-start gap-3.5 shadow-sm">
+        <div
+          class="w-8 h-8 rounded-xl bg-teal-600 text-white flex items-center justify-center shrink-0 mt-0.5 shadow-sm">
+          <i class="pi pi-sparkles text-sm"></i>
+        </div>
+        <div class="space-y-1">
+          <h4 class="text-xs font-black text-teal-900 uppercase tracking-tight">Recomendación Institucional</h4>
+          <p class="text-xs font-medium text-teal-800 leading-relaxed">
+            Se recomienda agregar la imagen de la institución para llamar la atención a la postulación de los
+            estudiantes y que su institución sea reconocida.
+          </p>
+        </div>
+      </div>
+
+      <!-- CURRENT IMAGE & PREVIEW -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <!-- Logo Actual -->
+        <div
+          class="p-5 rounded-2xl border-2 border-slate-100 bg-slate-50/50 flex flex-col items-center justify-center text-center relative overflow-hidden group">
+          <span class="text-[10px] font-black uppercase tracking-wider text-slate-400 mb-3">Imagen Actual</span>
+
+          @if (entidadLogoUrl()) {
+          <div
+            class="w-28 h-28 rounded-2xl bg-white p-2 border border-slate-200 shadow-sm flex items-center justify-center overflow-hidden transition-transform group-hover:scale-105">
+            <img [src]="entidadLogoUrl()" [alt]="entidadNombre()" class="w-full h-full object-contain" />
+          </div>
+          <span class="text-xs font-bold text-slate-700 mt-3 truncate max-w-full px-2">{{ entidadNombre() }}</span>
+          } @else {
+          <div
+            class="w-28 h-28 rounded-2xl bg-slate-100 border-2 border-dashed border-slate-200 flex flex-col items-center justify-center text-slate-400">
+            <i class="pi pi-image text-3xl mb-1 text-slate-300"></i>
+            <span class="text-[10px] font-bold">Sin imagen</span>
+          </div>
+          <span class="text-xs text-slate-400 mt-3 font-medium">Aún no se ha cargado una imagen</span>
+          }
+        </div>
+
+        <!-- Nueva Imagen Preview (o estado) -->
+        <div
+          class="p-5 rounded-2xl border-2 border-slate-100 bg-slate-50/50 flex flex-col items-center justify-center text-center relative overflow-hidden">
+          <span class="text-[10px] font-black uppercase tracking-wider text-teal-600 mb-3">Nueva Imagen
+            Seleccionada</span>
+
+          @if (previewUrl()) {
+          <div
+            class="w-28 h-28 rounded-2xl bg-white p-2 border-2 border-teal-400 shadow-md flex items-center justify-center overflow-hidden relative group">
+            <img [src]="previewUrl()" alt="Vista Previa" class="w-full h-full object-contain" />
+            <button (click)="clearSelectedFile()" type="button"
+              class="absolute top-1 right-1 w-6 h-6 rounded-full bg-red-500 text-white flex items-center justify-center hover:bg-red-600 transition-all shadow-sm"
+              title="Quitar archivo">
+              <i class="pi pi-times text-[10px]"></i>
+            </button>
+          </div>
+          <span class="text-xs font-bold text-emerald-600 mt-3 truncate max-w-full px-2">Listo para subir</span>
+          } @else {
+          <div
+            class="w-28 h-28 rounded-2xl bg-white/60 border-2 border-dashed border-slate-200 flex flex-col items-center justify-center text-slate-300">
+            <i class="pi pi-cloud-upload text-3xl mb-1"></i>
+            <span class="text-[10px] font-bold text-slate-400">Ningún archivo</span>
+          </div>
+          <span class="text-xs text-slate-400 mt-3 font-medium">Selecciona un archivo abajo</span>
+          }
+        </div>
+      </div>
+
+      <!-- FILE UPLOAD DROPZONE -->
+      <div (dragover)="onDragOver($event)" (dragleave)="onDragLeave($event)" (drop)="onDrop($event)"
+        [class.border-teal-500]="isDragOver()" [class.bg-teal-50]="isDragOver()"
+        [class.shadow-[0_0_0_4px_rgba(13,148,136,0.1)]]="isDragOver()"
+        class="relative flex flex-col items-center justify-center text-center rounded-2xl p-8 cursor-pointer border-2 border-dashed border-slate-200 bg-slate-50 hover:border-teal-400 hover:bg-teal-50/40 transition-all group">
+
+        <input type="file" accept="image/png,image/jpeg,image/jpg,image/webp" (change)="onFileSelected($event)"
+          class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
+
+        <div
+          class="flex items-center justify-center w-14 h-14 rounded-2xl bg-teal-100 text-teal-700 mb-3 transition-all duration-300 group-hover:-translate-y-1 group-hover:bg-teal-600 group-hover:text-white group-hover:shadow-lg">
+          <i class="pi pi-cloud-upload text-2xl"></i>
+        </div>
+        <p class="text-sm font-bold text-slate-700">Arrastra la imagen de tu institución aquí</p>
+        <p class="text-xs text-slate-400 mt-1">o haz clic para buscar en tus archivos</p>
+        <div class="flex items-center gap-2 mt-4">
+          <span class="text-[10px] font-bold text-teal-700 bg-teal-100 px-2 py-0.5 rounded-md tracking-wide">PNG</span>
+          <span class="text-[10px] font-bold text-teal-700 bg-teal-100 px-2 py-0.5 rounded-md tracking-wide">JPG</span>
+          <span class="text-[10px] font-bold text-teal-700 bg-teal-100 px-2 py-0.5 rounded-md tracking-wide">WEBP</span>
+          <span class="text-slate-300 text-xs">|</span>
+          <span class="text-xs text-slate-400">Máx. 5 MB</span>
+        </div>
+      </div>
+
+      <!-- UPLOAD ACTION BUTTON -->
+      <div class="flex justify-end gap-3 pt-2">
+        @if (selectedFile()) {
+        <button pButton label="Cancelar Selección" icon="pi pi-times" [text]="true" severity="secondary"
+          (click)="clearSelectedFile()" class="rounded-2xl font-bold px-4 text-sm">
+        </button>
+        }
+        <button pButton (click)="subirImagen()" [disabled]="!selectedFile() || uploadingImage()"
+          [icon]="uploadingImage() ? 'pi pi-spinner pi-spin' : 'pi pi-upload'"
+          [label]="uploadingImage() ? 'Subiendo imagen...' : 'Subir Imagen de Entidad'"
+          class="h-11 px-8 rounded-2xl font-bold text-sm bg-gradient-to-r from-teal-600 to-teal-700 text-white shadow-lg shadow-teal-200 hover:shadow-teal-300 hover:brightness-105 transition-all">
+        </button>
+      </div>
+
+    </div>
+
+  </div>
+
+</div>

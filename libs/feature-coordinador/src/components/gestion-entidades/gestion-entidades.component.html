@@ -1,0 +1,91 @@
+<div class="flex flex-col gap-8">
+  <header>
+    <h1 class="text-3xl font-black text-slate-900 tracking-tight">Validación de Entidades</h1>
+    <p class="text-slate-500 font-medium">Revisión de documentación institucional</p>
+  </header>
+
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+    @for (stat of stats(); track stat.label) {
+    <div class="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm flex items-center gap-5">
+      <div [class]="'w-14 h-14 rounded-2xl flex items-center justify-center text-2xl ' + statColorClass(stat.color)">
+        <i [class]="stat.icon"></i>
+      </div>
+      <div>
+        <p class="text-sm font-bold text-slate-400 uppercase tracking-wider">{{stat.label}}</p>
+        <p class="text-3xl font-black text-slate-900">{{stat.value}}</p>
+      </div>
+    </div>
+    }
+  </div>
+
+  <div class="bg-white rounded-3xl border border-slate-100 shadow-xl overflow-hidden">
+    <p-table [value]="entities()" [loading]="isLoading()" [rows]="10" [paginator]="true" styleClass="p-datatable-lg">
+      <ng-template pTemplate="header">
+        <tr class="bg-slate-50/50">
+          <th class="px-6 py-4 text-slate-500 font-bold uppercase text-xs">Entidad / NIT</th>
+          <th class="px-6 py-4 text-slate-500 font-bold uppercase text-xs">Rep. Legal</th>
+          <th class="px-6 py-4 text-slate-500 font-bold uppercase text-xs text-center">Documentación</th>
+          <th class="px-6 py-4 text-slate-500 font-bold uppercase text-xs">Estado</th>
+          <th class="px-6 py-4 text-slate-500 font-bold uppercase text-xs text-right">Acciones</th>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="body" let-entidad>
+        <tr class="hover:bg-slate-50/30 transition-colors border-b border-slate-50 text-sm">
+          <td class="px-6 py-5">
+            <div class="flex flex-col">
+              <span class="font-black text-slate-800">{{entidad.nombre}}</span>
+              <span class="text-[10px] font-bold text-slate-400 mt-1 uppercase">NIT: {{entidad.nit}}</span>
+            </div>
+          </td>
+          <td class="px-6 py-5 text-slate-600 font-medium">
+            {{entidad.representanteLegal || 'N/A'}}
+          </td>
+          <td class="px-6 py-5 text-center">
+            <div class="flex justify-center gap-3">
+              <p-button icon="pi pi-file-pdf" [rounded]="true" [text]="true" severity="info" pTooltip="Convenio"
+                (onClick)="viewDocument(entidad.urlConvenio)" [disabled]="!entidad.urlConvenio" />
+              <p-button icon="pi pi-shield" [rounded]="true" [text]="true" severity="help" pTooltip="Certificados"
+                (onClick)="viewDocument(entidad.urlCertificados)" [disabled]="!entidad.urlCertificados" />
+            </div>
+          </td>
+          <td class="px-6 py-5">
+            <p-tag [value]="estadoLabel(entidad.estado)" [severity]="estadoSeverity(entidad.estado)"
+              [rounded]="true" styleClass="px-3 font-bold uppercase text-[9px]" />
+          </td>
+          <td class="px-6 py-5 text-right">
+            <div class="flex justify-end gap-2">
+              @if (entidad.estado === 'PENDIENTE_VALIDACION') {
+                <p-button icon="pi pi-times-circle" [rounded]="true" [text]="true" severity="danger" pTooltip="Rechazar"
+                  (onClick)="openRejectDialog(entidad.id, 'rechazar')" />
+                <p-button icon="pi pi-check-circle" [rounded]="true" [text]="true" severity="success" pTooltip="Aprobar"
+                  (onClick)="aprobar(entidad.id)" />
+              } @else if (entidad.estado === 'ACTIVA') {
+                <p-button icon="pi pi-lock" [rounded]="true" [text]="true" severity="warn" pTooltip="Suspender Acceso"
+                  (onClick)="openRejectDialog(entidad.id, 'suspender')" />
+              } @else if (entidad.estado === 'SUSPENDIDA') {
+                <p-button icon="pi pi-sync" [rounded]="true" [text]="true" severity="success" pTooltip="Restablecer Acceso"
+                  (onClick)="reactivar(entidad.id)" />
+              }
+            </div>
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+</div>
+<p-toast />
+
+<app-rechazo-modal 
+    [isVisible]="isRejectModalVisible()"
+    (isVisibleChange)="closeRejectDialog()"
+    [title]="isSuspensionMode() ? 'Suspender Entidad' : 'Rechazar Entidad'"
+    [description]="isSuspensionMode() 
+      ? 'Indique el motivo por el cual se suspende temporalmente el acceso de esta entidad al sistema.' 
+      : 'Por favor, indique el motivo por el cual se rechaza el registro de esta entidad.'"
+    [placeholder]="isSuspensionMode() ? 'Ej: Incumplimiento de normas de seguridad...' : 'Ej: Documentación incompleta...'"
+    [confirmLabel]="isSuspensionMode() ? 'Confirmar Suspensión' : 'Confirmar Rechazo'"
+    [loading]="isMutating()"
+    (onConfirm)="confirmRejection($event)"
+    (onCancel)="closeRejectDialog()"
+/>
