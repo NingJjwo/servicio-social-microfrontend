@@ -9,5 +9,10 @@
     "secure": false,
     "ws": true,
     "logLevel": "debug"
+  },
+  "/realms": {
+    "target": "http://localhost:8081",
+    "secure": false,
+    "logLevel": "debug"
   }
 }
