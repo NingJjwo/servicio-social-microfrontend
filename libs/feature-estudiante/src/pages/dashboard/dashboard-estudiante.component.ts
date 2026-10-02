@@ -80,6 +80,8 @@ export class DashboardEstudianteComponent implements OnInit {
   readonly actividadesOferta = signal<ActividadModel[]>([]);
   readonly yaEvaluado = signal(false);
   readonly anuncios = signal<AnuncioResponse[]>([]);
+  readonly ultimaActualizacion = signal<Date | null>(new Date());
+  readonly cargandoTablaActividades = signal(false);
 
 
   readonly postulacionAceptada = computed(() =>
@@ -175,6 +177,7 @@ export class DashboardEstudianteComponent implements OnInit {
           this.cargarEstadoCertificado();
           this.cargarMisActividades(ssId);
           this.cargarAnuncios();
+          this.ultimaActualizacion.set(new Date());
         },
         error: (err) => console.error('Error fetching usuario:', err)
       });
@@ -287,9 +290,39 @@ export class DashboardEstudianteComponent implements OnInit {
 
   private cargarMisActividades(idEstudiante: string): void {
     this.actividadEstudianteService.getByIdEstudiante(idEstudiante).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: (actividades) => this.misActividades.set(actividades),
+      next: (actividades) => {
+        this.misActividades.set(actividades);
+        this.ultimaActualizacion.set(new Date());
+      },
       error: (err) => console.error('Error fetching mis actividades:', err)
     });
+  }
+
+  recargarActividades(): void {
+    this.cargandoTablaActividades.set(true);
+    const tokenPayload = this.authService.currentUser();
+    const ssId = (tokenPayload as Record<string, unknown>)?.['ss-id'] as string | undefined;
+    if (!ssId) {
+      this.cargandoTablaActividades.set(false);
+      return;
+    }
+    const aceptada = this.postulacionAceptada();
+    const actOferta$ = aceptada?.idOfertaEntSs
+      ? this.actividadService.getByIdOferta(aceptada.idOfertaEntSs)
+      : of([]);
+    const misActs$ = this.actividadEstudianteService.getByIdEstudiante(ssId);
+
+    forkJoin({ oferta: actOferta$, mis: misActs$ })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: ({ oferta, mis }) => {
+          if (oferta) this.actividadesOferta.set(oferta);
+          if (mis) this.misActividades.set(mis);
+          this.cargandoTablaActividades.set(false);
+          this.ultimaActualizacion.set(new Date());
+        },
+        error: () => this.cargandoTablaActividades.set(false)
+      });
   }
 
   abrirEvidencia(fileName: string): void {
