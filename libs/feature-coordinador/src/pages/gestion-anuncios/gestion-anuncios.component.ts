@@ -51,6 +51,7 @@ export class GestionAnunciosComponent implements OnInit {
 
   readonly anuncios = signal<AnuncioResponse[]>([]);
   readonly loading = signal(true);
+  readonly ultimaActualizacion = signal<Date | null>(new Date());
   readonly guardando = signal(false);
   readonly showModal = signal(false);
   readonly anuncioSeleccionado = signal<AnuncioResponse | null>(null);
@@ -88,6 +89,7 @@ export class GestionAnunciosComponent implements OnInit {
       next: (resp) => {
         this.anuncios.set(resp);
         this.loading.set(false);
+        this.ultimaActualizacion.set(new Date());
       },
       error: () => {
         this.loading.set(false);
