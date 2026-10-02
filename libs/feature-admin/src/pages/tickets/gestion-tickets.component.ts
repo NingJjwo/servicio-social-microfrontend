@@ -1,6 +1,7 @@
 import { Component, inject, signal, computed, ChangeDetectionStrategy, DestroyRef } from '@angular/core';
 import { takeUntilDestroyed, rxResource } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
+import { tap } from 'rxjs';
 import { ReactiveFormsModule, FormBuilder } from '@angular/forms';
 import { TextareaModule } from 'primeng/textarea';
 import { InputTextModule } from 'primeng/inputtext';
@@ -9,6 +10,7 @@ import { TableModule } from 'primeng/table';
 import { SelectModule } from 'primeng/select';
 import { DialogModule } from 'primeng/dialog';
 import { TagModule } from 'primeng/tag';
+import { TooltipModule } from 'primeng/tooltip';
 import { MessageService } from 'primeng/api';
 import { TicketService } from '@services/tickets/ticket.service';
 import { Ticket, TicketState, RespondTicketRequest } from '@models/tickets/ticket.model';
@@ -34,6 +36,7 @@ import {
     SelectModule,
     DialogModule,
     TagModule,
+    TooltipModule,
   ],
   templateUrl: './gestion-tickets.component.html',
 })
@@ -43,8 +46,12 @@ export class GestionTicketsComponent {
   private readonly messageService = inject(MessageService);
   private readonly destroyRef = inject(DestroyRef);
 
+  readonly ultimaActualizacion = signal<Date | null>(new Date());
+
   readonly ticketsResource = rxResource({
-    stream: () => this.ticketService.getAllTickets(),
+    stream: () => this.ticketService.getAllTickets().pipe(
+      tap(() => this.ultimaActualizacion.set(new Date()))
+    ),
   });
 
   readonly tickets = computed(() => this.ticketsResource.value() ?? []);

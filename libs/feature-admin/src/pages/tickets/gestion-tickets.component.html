@@ -16,6 +16,18 @@
   <div class="bg-white rounded-3xl border border-slate-100 shadow-sm p-8">
     <p-table [value]="tickets()" [loading]="loading()" responsiveLayout="scroll" [paginator]="tickets().length > 8"
       [rows]="8" [rowsPerPageOptions]="[8, 16, 32]">
+      <ng-template pTemplate="caption">
+        <div class="flex items-center justify-between gap-4 flex-wrap sm:flex-nowrap px-4 py-1">
+          <div class="flex items-center gap-2 text-xs text-slate-400 font-medium">
+            <i class="pi pi-clock text-slate-400 text-xs"></i>
+            <span>ultima consulta hace: <span class="font-bold text-slate-600">{{ (ultimaActualizacion() | date:'dd/MM/yyyy, hh:mm:ss a') || '—' }}</span></span>
+          </div>
+          <p-button icon="pi pi-refresh" [rounded]="true" [text]="true" severity="secondary"
+            [loading]="loading()" (onClick)="ticketsResource.reload()"
+            pTooltip="Recargar tabla" tooltipPosition="left"
+            styleClass="!w-8 !h-8 !text-slate-400 hover:!text-indigo-600 hover:!bg-indigo-50 transition-colors" />
+        </div>
+      </ng-template>
       <ng-template pTemplate="header">
         <tr>
           <th
