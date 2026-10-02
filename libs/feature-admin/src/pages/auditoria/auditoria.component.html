@@ -128,6 +128,19 @@
       (onLazyLoad)="onPageChange($event)" [loading]="isLoading()" styleClass="p-datatable-gridlines p-datatable-sm"
       [responsiveLayout]="'scroll'">
 
+      <ng-template pTemplate="caption">
+        <div class="flex items-center justify-between gap-4 flex-wrap sm:flex-nowrap px-4 py-1">
+          <div class="flex items-center gap-2 text-xs text-slate-400 font-medium">
+            <i class="pi pi-clock text-slate-400 text-xs"></i>
+            <span>ultima consulta hace: <span class="font-bold text-slate-600">{{ (ultimaActualizacion() | date:'dd/MM/yyyy, hh:mm:ss a') || '—' }}</span></span>
+          </div>
+          <p-button icon="pi pi-refresh" [rounded]="true" [text]="true" severity="secondary"
+            [loading]="isLoading()" (onClick)="cargarRegistros()"
+            pTooltip="Recargar tabla" tooltipPosition="left"
+            styleClass="!w-8 !h-8 !text-slate-400 hover:!text-indigo-600 hover:!bg-indigo-50 transition-colors" />
+        </div>
+      </ng-template>
+
       <ng-template pTemplate="header">
         <tr class="bg-slate-50/80">
           <th class="w-10 border-none px-5 py-5 text-[10px] font-bold uppercase tracking-widest text-slate-600">#</th>

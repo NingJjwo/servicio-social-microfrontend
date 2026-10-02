@@ -44,6 +44,7 @@ export class AuditoriaComponent implements OnInit {
 
   readonly registros = signal<AuditoriaRow[]>([]);
   readonly isLoading = signal(false);
+  readonly ultimaActualizacion = signal<Date | null>(new Date());
   readonly isExporting = signal(false);
 
   readonly totalElements = signal(0);
@@ -155,6 +156,7 @@ export class AuditoriaComponent implements OnInit {
     this.registros.set(content.map((row) => this.buildRow(row)));
     this.totalElements.set(res.totalElements ?? 0);
     this.isLoading.set(false);
+    this.ultimaActualizacion.set(new Date());
     this.resolverNombresUsuarios(this.extraerIdsUnicos(content));
   }
 
