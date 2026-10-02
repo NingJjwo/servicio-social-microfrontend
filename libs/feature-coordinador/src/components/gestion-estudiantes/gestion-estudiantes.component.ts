@@ -72,6 +72,7 @@ export class GestionEstudiantesComponent implements OnInit {
 
   readonly students = signal<SeguimientoEstudiante[]>([]);
   readonly isLoading = signal(false);
+  readonly ultimaActualizacion = signal<Date | null>(new Date());
 
   readonly gradoSeleccionado = signal<string | null>(null);
   readonly busqueda = signal<string>('');
@@ -123,6 +124,7 @@ export class GestionEstudiantesComponent implements OnInit {
         next: (data) => {
           this.students.set(data);
           this.isLoading.set(false);
+          this.ultimaActualizacion.set(new Date());
         }
       });
   }
