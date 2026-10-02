@@ -126,6 +126,18 @@
 
                         <p-table [value]="registros()" [loading]="cargandoRegistros()" responsiveLayout="scroll"
                             styleClass="p-datatable-striped" [tableStyle]="{'min-width': '700px'}">
+                            <ng-template pTemplate="caption">
+                                <div class="flex items-center justify-between gap-4 flex-wrap sm:flex-nowrap px-4 py-1">
+                                    <div class="flex items-center gap-2 text-xs text-slate-400 font-medium">
+                                        <i class="pi pi-clock text-slate-400 text-xs"></i>
+                                        <span>ultima consulta hace: <span class="font-bold text-slate-600">{{ (ultimaActualizacionRegistros() | date:'dd/MM/yyyy, hh:mm:ss a') || '—' }}</span></span>
+                                    </div>
+                                    <p-button icon="pi pi-refresh" [rounded]="true" [text]="true" severity="secondary"
+                                        [loading]="cargandoRegistros()" (onClick)="recargarRegistros()"
+                                        pTooltip="Recargar tabla" tooltipPosition="left"
+                                        styleClass="!w-8 !h-8 !text-slate-400 hover:!text-[var(--p-primary-entidad-600)] hover:!bg-[var(--p-primary-entidad-50)] transition-colors" />
+                                </div>
+                            </ng-template>
                             <ng-template pTemplate="header">
                                 <tr>
                                     <th class="text-xs font-bold text-slate-500 uppercase tracking-wide !px-5 !py-3">
@@ -225,6 +237,18 @@
                         </div>
 
                         <p-table [value]="postulaciones()" [loading]="cargandoPostulaciones()" responsiveLayout="scroll" styleClass="p-datatable-striped">
+                            <ng-template pTemplate="caption">
+                                <div class="flex items-center justify-between gap-4 flex-wrap sm:flex-nowrap px-4 py-1">
+                                    <div class="flex items-center gap-2 text-xs text-slate-400 font-medium">
+                                        <i class="pi pi-clock text-slate-400 text-xs"></i>
+                                        <span>ultima consulta hace: <span class="font-bold text-slate-600">{{ (ultimaActualizacionPostulaciones() | date:'dd/MM/yyyy, hh:mm:ss a') || '—' }}</span></span>
+                                    </div>
+                                    <p-button icon="pi pi-refresh" [rounded]="true" [text]="true" severity="secondary"
+                                        [loading]="cargandoPostulaciones()" (onClick)="cargarPostulaciones()"
+                                        pTooltip="Recargar tabla" tooltipPosition="left"
+                                        styleClass="!w-8 !h-8 !text-slate-400 hover:!text-[var(--p-primary-entidad-600)] hover:!bg-[var(--p-primary-entidad-50)] transition-colors" />
+                                </div>
+                            </ng-template>
                             <ng-template pTemplate="header">
                                 <tr>
                                     <th class="text-xs font-bold text-slate-500 uppercase tracking-wide !px-5 !py-3">Estudiante</th>
@@ -315,6 +339,18 @@
 
             <p-table [value]="postulaciones()" [loading]="cargandoPostulaciones()" responsiveLayout="scroll"
                 styleClass="p-datatable-striped" [tableStyle]="{'min-width': '700px'}">
+                <ng-template pTemplate="caption">
+                    <div class="flex items-center justify-between gap-4 flex-wrap sm:flex-nowrap px-4 py-1">
+                        <div class="flex items-center gap-2 text-xs text-slate-400 font-medium">
+                            <i class="pi pi-clock text-slate-400 text-xs"></i>
+                            <span>ultima consulta hace: <span class="font-bold text-slate-600">{{ (ultimaActualizacionPostulaciones() | date:'dd/MM/yyyy, hh:mm:ss a') || '—' }}</span></span>
+                        </div>
+                        <p-button icon="pi pi-refresh" [rounded]="true" [text]="true" severity="secondary"
+                            [loading]="cargandoPostulaciones()" (onClick)="cargarPostulaciones()"
+                            pTooltip="Recargar tabla" tooltipPosition="left"
+                            styleClass="!w-8 !h-8 !text-slate-400 hover:!text-[var(--p-primary-entidad-600)] hover:!bg-[var(--p-primary-entidad-50)] transition-colors" />
+                    </div>
+                </ng-template>
                 <ng-template pTemplate="header">
                     <tr>
                         <th class="text-xs font-bold text-slate-500 uppercase tracking-wide !px-5 !py-3">

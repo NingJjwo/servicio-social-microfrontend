@@ -108,6 +108,8 @@ export class DetallePlazaComponent implements OnInit {
   readonly cargandoActividades = signal(true);
   readonly cargandoRegistros = signal(false);
   readonly cargandoPostulaciones = signal(true);
+  readonly ultimaActualizacionRegistros = signal<Date | null>(new Date());
+  readonly ultimaActualizacionPostulaciones = signal<Date | null>(new Date());
 
   ngOnInit() {
     this.ofertaId = this.route.snapshot.paramMap.get('ofertaId') ?? '';
@@ -158,7 +160,10 @@ export class DetallePlazaComponent implements OnInit {
       }),
       takeUntilDestroyed(this.destroyRef)
     ).subscribe({
-      next: (data) => this.onPostulacionesCargadas(data),
+      next: (data) => {
+        this.onPostulacionesCargadas(data);
+        this.ultimaActualizacionPostulaciones.set(new Date());
+      },
       error: () => this.cargandoPostulaciones.set(false)
     });
   }
@@ -234,9 +239,20 @@ export class DetallePlazaComponent implements OnInit {
       }),
       takeUntilDestroyed(this.destroyRef)
     ).subscribe({
-      next: (data: RegistroConEstudiante[]) => { this.registros.set(data); this.cargandoRegistros.set(false); },
+      next: (data: RegistroConEstudiante[]) => {
+        this.registros.set(data);
+        this.cargandoRegistros.set(false);
+        this.ultimaActualizacionRegistros.set(new Date());
+      },
       error: () => this.cargandoRegistros.set(false)
     });
+  }
+
+  recargarRegistros(): void {
+    const act = this.actividadSeleccionada();
+    if (act) {
+      this.onActividadChange(act);
+    }
   }
 
   onVistaChange(value: string | number | undefined) {
