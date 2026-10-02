@@ -85,6 +85,7 @@ export class GestionEntidadesComponent implements OnInit {
   readonly isLoading = signal(false);
   readonly isMutating = signal(false);
   readonly entities = signal<Entidad[]>([]);
+  readonly ultimaActualizacion = signal<Date | null>(new Date());
   readonly stats = computed(() => buildStats(this.entities()));
 
   readonly rejectDialog = signal<RejectDialog | null>(null);
@@ -106,6 +107,7 @@ export class GestionEntidadesComponent implements OnInit {
     ).subscribe((entities: Entidad[]) => {
       this.entities.set(entities);
       this.isLoading.set(false);
+      this.ultimaActualizacion.set(new Date());
     });
   }
 

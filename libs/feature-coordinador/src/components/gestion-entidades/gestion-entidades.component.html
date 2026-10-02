@@ -20,6 +20,18 @@
 
   <div class="bg-white rounded-3xl border border-slate-100 shadow-xl overflow-hidden">
     <p-table [value]="entities()" [loading]="isLoading()" [rows]="10" [paginator]="true" styleClass="p-datatable-lg">
+      <ng-template pTemplate="caption">
+        <div class="flex items-center justify-between gap-4 flex-wrap sm:flex-nowrap px-4 py-1">
+          <div class="flex items-center gap-2 text-xs text-slate-400 font-medium">
+            <i class="pi pi-clock text-slate-400 text-xs"></i>
+            <span>ultima consulta hace: <span class="font-bold text-slate-600">{{ (ultimaActualizacion() |
+                date:'dd/MM/yyyy, hh:mm:ss a') || '—' }}</span></span>
+          </div>
+          <p-button icon="pi pi-refresh" [rounded]="true" [text]="true" severity="secondary" [loading]="isLoading()"
+            (onClick)="loadEntities()" pTooltip="Recargar tabla" tooltipPosition="left"
+            styleClass="!w-8 !h-8 !text-slate-400 hover:!text-emerald-600 hover:!bg-emerald-50 transition-colors" />
+        </div>
+      </ng-template>
       <ng-template pTemplate="header">
         <tr class="bg-slate-50/50">
           <th class="px-6 py-4 text-slate-500 font-bold uppercase text-xs">Entidad / NIT</th>
@@ -50,22 +62,22 @@
             </div>
           </td>
           <td class="px-6 py-5">
-            <p-tag [value]="estadoLabel(entidad.estado)" [severity]="estadoSeverity(entidad.estado)"
-              [rounded]="true" styleClass="px-3 font-bold uppercase text-[9px]" />
+            <p-tag [value]="estadoLabel(entidad.estado)" [severity]="estadoSeverity(entidad.estado)" [rounded]="true"
+              styleClass="px-3 font-bold uppercase text-[9px]" />
           </td>
           <td class="px-6 py-5 text-right">
             <div class="flex justify-end gap-2">
               @if (entidad.estado === 'PENDIENTE_VALIDACION') {
-                <p-button icon="pi pi-times-circle" [rounded]="true" [text]="true" severity="danger" pTooltip="Rechazar"
-                  (onClick)="openRejectDialog(entidad.id, 'rechazar')" />
-                <p-button icon="pi pi-check-circle" [rounded]="true" [text]="true" severity="success" pTooltip="Aprobar"
-                  (onClick)="aprobar(entidad.id)" />
+              <p-button icon="pi pi-times-circle" [rounded]="true" [text]="true" severity="danger" pTooltip="Rechazar"
+                (onClick)="openRejectDialog(entidad.id, 'rechazar')" />
+              <p-button icon="pi pi-check-circle" [rounded]="true" [text]="true" severity="success" pTooltip="Aprobar"
+                (onClick)="aprobar(entidad.id)" />
               } @else if (entidad.estado === 'ACTIVA') {
-                <p-button icon="pi pi-lock" [rounded]="true" [text]="true" severity="warn" pTooltip="Suspender Acceso"
-                  (onClick)="openRejectDialog(entidad.id, 'suspender')" />
+              <p-button icon="pi pi-lock" [rounded]="true" [text]="true" severity="warn" pTooltip="Suspender Acceso"
+                (onClick)="openRejectDialog(entidad.id, 'suspender')" />
               } @else if (entidad.estado === 'SUSPENDIDA') {
-                <p-button icon="pi pi-sync" [rounded]="true" [text]="true" severity="success" pTooltip="Restablecer Acceso"
-                  (onClick)="reactivar(entidad.id)" />
+              <p-button icon="pi pi-sync" [rounded]="true" [text]="true" severity="success"
+                pTooltip="Restablecer Acceso" (onClick)="reactivar(entidad.id)" />
               }
             </div>
           </td>
@@ -76,16 +88,10 @@
 </div>
 <p-toast />
 
-<app-rechazo-modal 
-    [isVisible]="isRejectModalVisible()"
-    (isVisibleChange)="closeRejectDialog()"
-    [title]="isSuspensionMode() ? 'Suspender Entidad' : 'Rechazar Entidad'"
-    [description]="isSuspensionMode() 
+<app-rechazo-modal [isVisible]="isRejectModalVisible()" (isVisibleChange)="closeRejectDialog()"
+  [title]="isSuspensionMode() ? 'Suspender Entidad' : 'Rechazar Entidad'" [description]="isSuspensionMode() 
       ? 'Indique el motivo por el cual se suspende temporalmente el acceso de esta entidad al sistema.' 
       : 'Por favor, indique el motivo por el cual se rechaza el registro de esta entidad.'"
-    [placeholder]="isSuspensionMode() ? 'Ej: Incumplimiento de normas de seguridad...' : 'Ej: Documentación incompleta...'"
-    [confirmLabel]="isSuspensionMode() ? 'Confirmar Suspensión' : 'Confirmar Rechazo'"
-    [loading]="isMutating()"
-    (onConfirm)="confirmRejection($event)"
-    (onCancel)="closeRejectDialog()"
-/>
+  [placeholder]="isSuspensionMode() ? 'Ej: Incumplimiento de normas de seguridad...' : 'Ej: Documentación incompleta...'"
+  [confirmLabel]="isSuspensionMode() ? 'Confirmar Suspensión' : 'Confirmar Rechazo'" [loading]="isMutating()"
+  (onConfirm)="confirmRejection($event)" (onCancel)="closeRejectDialog()" />
