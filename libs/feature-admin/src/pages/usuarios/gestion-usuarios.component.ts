@@ -1,6 +1,7 @@
-import { Component, inject, computed, DestroyRef, ChangeDetectionStrategy } from '@angular/core';
+import { Component, inject, computed, DestroyRef, ChangeDetectionStrategy, signal } from '@angular/core';
 import { takeUntilDestroyed, rxResource } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
+import { tap } from 'rxjs';
 import { TableModule } from 'primeng/table';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
@@ -38,8 +39,12 @@ export class GestionUsuariosComponent {
   private readonly destroyRef = inject(DestroyRef);
   private ref: DynamicDialogRef | undefined;
 
+  readonly ultimaActualizacion = signal<Date | null>(new Date());
+
   readonly usersResource = rxResource({
-    stream: () => this.adminService.getAllUsersWithRoles(),
+    stream: () => this.adminService.getAllUsersWithRoles().pipe(
+      tap(() => this.ultimaActualizacion.set(new Date()))
+    ),
   });
 
   readonly usuarios = computed(() => this.usersResource.value() ?? []);
