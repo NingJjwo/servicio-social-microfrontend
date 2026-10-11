@@ -45,9 +45,16 @@ export class ModalCalificacionComponent implements OnInit {
   readonly usuario = signal<Usuario>(this.config.data.usuario);
   readonly isSubmitting = signal(false);
 
-  
   get esNuevaCalificacion(): boolean {
-    return !this.registro().asistencia;
+    return !this.estaCalificado(this.registro());
+  }
+
+  estaCalificado(registro: ActividadEstudiante | null | undefined): boolean {
+    return Boolean(
+      registro?.asistencia &&
+      registro?.calificacion != null &&
+      Number(registro.calificacion) !== 0
+    );
   }
 
   form!: FormGroup;
@@ -66,8 +73,9 @@ export class ModalCalificacionComponent implements OnInit {
   }
 
   private buildForm(): FormGroup {
+    const calificacionInicial = this.estaCalificado(this.registro()) ? this.registro().calificacion : null;
     return this.fb.group({
-      calificacion: [this.registro().calificacion ?? null, [Validators.required, Validators.min(0), Validators.max(5)]],
+      calificacion: [calificacionInicial, [Validators.required, Validators.min(0), Validators.max(5)]],
       observacion: [this.registro().observacion ?? '', Validators.required],
       retroalimentacionEnt: [this.registro().retroalimentacionEnt ?? '', Validators.required]
     });

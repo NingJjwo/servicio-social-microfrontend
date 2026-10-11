@@ -182,8 +182,8 @@
                                             ?? registro.usuario?.entidadEducativa ?? '—' }}</span>
                                     </td>
                                     <td class="text-center !px-5 !py-3.5">
-                                        <p-tag [value]="registro.asistencia ? 'Calificado' : 'Pendiente'"
-                                            [severity]="registro.asistencia ? 'success' : 'warn'"
+                                        <p-tag [value]="estaCalificado(registro) ? 'Calificado' : 'Pendiente'"
+                                            [severity]="estaCalificado(registro) ? 'success' : 'warn'"
                                             styleClass="!text-[10px] !font-bold"></p-tag>
                                     </td>
                                     <td class="text-center !px-5 !py-3.5">
@@ -199,9 +199,9 @@
                                     </td>
                                     <td class="text-center !px-5 !py-3.5">
                                         <p-button icon="pi pi-star" [rounded]="true" [text]="true"
-                                            [pTooltip]="registro.asistencia ? 'Editar Calificación' : 'Calificar'"
+                                            [pTooltip]="estaCalificado(registro) ? 'Editar Calificación' : 'Calificar'"
                                             tooltipPosition="top"
-                                            [severity]="registro.asistencia ? 'secondary' : 'success'"
+                                            [severity]="estaCalificado(registro) ? 'secondary' : 'success'"
                                             (onClick)="abrirCalificacion(registro)" size="small"></p-button>
                                     </td>
                                 </tr>

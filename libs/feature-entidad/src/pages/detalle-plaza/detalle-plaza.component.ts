@@ -279,10 +279,18 @@ export class DetallePlazaComponent implements OnInit {
       });
   }
 
+  estaCalificado(registro: ActividadEstudiante | null | undefined): boolean {
+    return Boolean(
+      registro?.asistencia &&
+      registro?.calificacion != null &&
+      Number(registro.calificacion) !== 0
+    );
+  }
+
   abrirCalificacion(registro: RegistroConEstudiante) {
     this.abrirDialog(
       ModalCalificacionComponent,
-      registro.asistencia ? 'Editar Calificación' : 'Calificar Actividad',
+      this.estaCalificado(registro) ? 'Editar Calificación' : 'Calificar Actividad',
       {
         registro,
         actividad: this.actividadSeleccionada(),
